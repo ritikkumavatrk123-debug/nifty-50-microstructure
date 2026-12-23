@@ -1,0 +1,518 @@
+{
+  "fetched_at": "2026-12-24T00:03:56.785551+05:30",
+  "nse_fii_dii_cash": [
+    {
+      "date": "23-Dec-2026",
+      "category": "DII",
+      "buy_cr": 12905.22,
+      "sell_cr": 12744.72,
+      "net_cr": 160.5,
+      "source": "NSE Provisional Cash"
+    },
+    {
+      "date": "23-Dec-2026",
+      "category": "FII/FPI",
+      "buy_cr": 10367.89,
+      "sell_cr": 10353.56,
+      "net_cr": 14.33,
+      "source": "NSE Provisional Cash"
+    }
+  ],
+  "participant_oi_date": "2026-12-23",
+  "participant_oi": [
+    {
+      "report_date": "2026-12-23",
+      "dataset": "PARTICIPANT_OI",
+      "client_type": "Client",
+      "fut_idx_long": 185377,
+      "fut_idx_short": 65988,
+      "fut_idx_net": 119389,
+      "fut_idx_long_pct": 73.75,
+      "fut_stk_net": 3126429,
+      "opt_idx_call_net": 131333,
+      "opt_idx_put_net": -443359,
+      "total_long": 12935466,
+      "total_short": 8817736,
+      "total_net": 4117730
+    },
+    {
+      "report_date": "2026-12-23",
+      "dataset": "PARTICIPANT_OI",
+      "client_type": "DII",
+      "fut_idx_long": 36381,
+      "fut_idx_short": 29057,
+      "fut_idx_net": 7324,
+      "fut_idx_long_pct": 55.6,
+      "fut_stk_net": -4207633,
+      "opt_idx_call_net": 6347,
+      "opt_idx_put_net": 47986,
+      "total_long": 546366,
+      "total_short": 5207994,
+      "total_net": -4661628
+    },
+    {
+      "report_date": "2026-12-23",
+      "dataset": "PARTICIPANT_OI",
+      "client_type": "FII",
+      "fut_idx_long": 56095,
+      "fut_idx_short": 162681,
+      "fut_idx_net": -106586,
+      "fut_idx_long_pct": 25.64,
+      "fut_stk_net": 744453,
+      "opt_idx_call_net": -169010,
+      "opt_idx_put_net": 327436,
+      "total_long": 5716542,
+      "total_short": 5027524,
+      "total_net": 689018
+    },
+    {
+      "report_date": "2026-12-23",
+      "dataset": "PARTICIPANT_OI",
+      "client_type": "Pro",
+      "fut_idx_long": 33883,
+      "fut_idx_short": 54010,
+      "fut_idx_net": -20127,
+      "fut_idx_long_pct": 38.55,
+      "fut_stk_net": 336751,
+      "opt_idx_call_net": 31330,
+      "opt_idx_put_net": 67937,
+      "total_long": 4984890,
+      "total_short": 5130010,
+      "total_net": -145120
+    },
+    {
+      "report_date": "2026-12-23",
+      "dataset": "PARTICIPANT_OI",
+      "client_type": "TOTAL",
+      "fut_idx_long": 311736,
+      "fut_idx_short": 311736,
+      "fut_idx_net": 0,
+      "fut_idx_long_pct": 50.0,
+      "fut_stk_net": 0,
+      "opt_idx_call_net": 0,
+      "opt_idx_put_net": 0,
+      "total_long": 24183264,
+      "total_short": 24183264,
+      "total_net": 0
+    }
+  ],
+  "participant_vol_date": "2026-12-23",
+  "participant_vol": [
+    {
+      "report_date": "2026-12-23",
+      "dataset": "PARTICIPANT_VOL",
+      "client_type": "Client",
+      "fut_idx_long": 34306,
+      "fut_idx_short": 35280,
+      "fut_idx_net": -974,
+      "fut_idx_long_pct": 49.3,
+      "fut_stk_net": 565,
+      "opt_idx_call_net": -49969,
+      "opt_idx_put_net": 15238,
+      "total_long": 35120265,
+      "total_short": 35179308,
+      "total_net": -59043
+    },
+    {
+      "report_date": "2026-12-23",
+      "dataset": "PARTICIPANT_VOL",
+      "client_type": "DII",
+      "fut_idx_long": 18353,
+      "fut_idx_short": 19542,
+      "fut_idx_net": -1189,
+      "fut_idx_long_pct": 48.43,
+      "fut_stk_net": -27318,
+      "opt_idx_call_net": 370,
+      "opt_idx_put_net": -455,
+      "total_long": 749102,
+      "total_short": 793880,
+      "total_net": -44778
+    },
+    {
+      "report_date": "2026-12-23",
+      "dataset": "PARTICIPANT_VOL",
+      "client_type": "FII",
+      "fut_idx_long": 36933,
+      "fut_idx_short": 38849,
+      "fut_idx_net": -1916,
+      "fut_idx_long_pct": 48.74,
+      "fut_stk_net": 20047,
+      "opt_idx_call_net": -2510,
+      "opt_idx_put_net": -4871,
+      "total_long": 8698642,
+      "total_short": 8672517,
+      "total_net": 26125
+    },
+    {
+      "report_date": "2026-12-23",
+      "dataset": "PARTICIPANT_VOL",
+      "client_type": "Pro",
+      "fut_idx_long": 24191,
+      "fut_idx_short": 20112,
+      "fut_idx_net": 4079,
+      "fut_idx_long_pct": 54.6,
+      "fut_stk_net": 6706,
+      "opt_idx_call_net": 52109,
+      "opt_idx_put_net": -9912,
+      "total_long": 41359351,
+      "total_short": 41281655,
+      "total_net": 77696
+    },
+    {
+      "report_date": "2026-12-23",
+      "dataset": "PARTICIPANT_VOL",
+      "client_type": "TOTAL",
+      "fut_idx_long": 113783,
+      "fut_idx_short": 113783,
+      "fut_idx_net": 0,
+      "fut_idx_long_pct": 50.0,
+      "fut_stk_net": 0,
+      "opt_idx_call_net": 0,
+      "opt_idx_put_net": 0,
+      "total_long": 85927360,
+      "total_short": 85927360,
+      "total_net": 0
+    }
+  ],
+  "nsdl_fpi": {
+    "report_date": "23-Dec-2026",
+    "cash_flows": [
+      {
+        "reporting_date": "23-Dec-2026",
+        "asset_class": "Equity",
+        "route": "Stock Exchange",
+        "gross_buy_cr": 11694.24,
+        "gross_sell_cr": 14247.66,
+        "net_cr": null,
+        "net_usd_mn": null
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "asset_class": "Equity",
+        "route": "Debt-General Limit",
+        "gross_buy_cr": null,
+        "gross_sell_cr": 104.53,
+        "net_cr": 717.05,
+        "net_usd_mn": null
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "asset_class": "Equity",
+        "route": "Debt-VRR",
+        "gross_buy_cr": null,
+        "gross_sell_cr": 194.13,
+        "net_cr": 193.13,
+        "net_usd_mn": 1.0
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "asset_class": "Equity",
+        "route": "Debt-FAR",
+        "gross_buy_cr": null,
+        "gross_sell_cr": 275.24,
+        "net_cr": 264.01,
+        "net_usd_mn": 11.23
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "asset_class": "Equity",
+        "route": "Hybrid",
+        "gross_buy_cr": null,
+        "gross_sell_cr": 29.32,
+        "net_cr": 48.23,
+        "net_usd_mn": null
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "asset_class": "Equity",
+        "route": "Mutual Funds",
+        "gross_buy_cr": null,
+        "gross_sell_cr": 2.76,
+        "net_cr": 1.98,
+        "net_usd_mn": 0.78
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "asset_class": "Equity",
+        "route": "AIFs",
+        "gross_buy_cr": null,
+        "gross_sell_cr": 0.0,
+        "net_cr": 0.0,
+        "net_usd_mn": 0.0
+      }
+    ],
+    "derivative_trades": [
+      {
+        "reporting_date": "23-Dec-2026",
+        "product": "Index Futures",
+        "buy_contracts": 13438.0,
+        "buy_cr": 2321.75,
+        "sell_contracts": 18030.0,
+        "sell_cr": 3119.52,
+        "net_cr": -797.77,
+        "eod_oi_contracts": 197029.0,
+        "eod_oi_cr": 33746.26
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "product": "Index Options",
+        "buy_contracts": 34975281.0,
+        "buy_cr": 5806661.17,
+        "sell_contracts": 34855450.0,
+        "sell_cr": 5785891.54,
+        "net_cr": 20769.63,
+        "eod_oi_contracts": 2788750.0,
+        "eod_oi_cr": 473897.66
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "product": "Stock Futures",
+        "buy_contracts": 500200.0,
+        "buy_cr": 33515.35,
+        "sell_contracts": 478245.0,
+        "sell_cr": 31927.87,
+        "net_cr": 1587.48,
+        "eod_oi_contracts": 6319090.0,
+        "eod_oi_cr": 418579.82
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "product": "Stock Options",
+        "buy_contracts": 414552.0,
+        "buy_cr": 29704.12,
+        "sell_contracts": 406719.0,
+        "sell_cr": 29386.23,
+        "net_cr": 317.89,
+        "eod_oi_contracts": 1507398.0,
+        "eod_oi_cr": 105104.44
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "product": "Interest Rate Futures",
+        "buy_contracts": 0.0,
+        "buy_cr": 0.0,
+        "sell_contracts": 0.0,
+        "sell_cr": 0.0,
+        "net_cr": 0.0,
+        "eod_oi_contracts": 3325.0,
+        "eod_oi_cr": 64.43
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "product": "Currency Futures",
+        "buy_contracts": 42619.0,
+        "buy_cr": 395.15,
+        "sell_contracts": 94519.0,
+        "sell_cr": 875.8,
+        "net_cr": -480.65,
+        "eod_oi_contracts": 413418.0,
+        "eod_oi_cr": 3.85
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "product": "Currency Options",
+        "buy_contracts": 0.0,
+        "buy_cr": 0.0,
+        "sell_contracts": 0.0,
+        "sell_cr": 0.0,
+        "net_cr": 0.0,
+        "eod_oi_contracts": 0.0,
+        "eod_oi_cr": 0.0
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "product": "Commodity Futures",
+        "buy_contracts": 36611.0,
+        "buy_cr": 1043.22,
+        "sell_contracts": 24129.0,
+        "sell_cr": 651.0,
+        "net_cr": 392.22,
+        "eod_oi_contracts": 99493.0,
+        "eod_oi_cr": 2094.72
+      },
+      {
+        "reporting_date": "23-Dec-2026",
+        "product": "Commodity Options",
+        "buy_contracts": 1045951.0,
+        "buy_cr": 25045.41,
+        "sell_contracts": 1032669.0,
+        "sell_cr": 24571.66,
+        "net_cr": 473.75,
+        "eod_oi_contracts": 378360.0,
+        "eod_oi_cr": 11306.4
+      }
+    ]
+  },
+  "macro_indicators": [
+    {
+      "category": "Domestic Index",
+      "name": "NIFTY 50",
+      "ticker": "NIFTY 50",
+      "last": 25526.0,
+      "prev_close": 25465.2,
+      "change": 60.8,
+      "pct_change": 0.24,
+      "as_of_date": "2026-12-24",
+      "source": "NSE allIndices"
+    },
+    {
+      "category": "Domestic Index",
+      "name": "NIFTY BANK",
+      "ticker": "NIFTY BANK",
+      "last": 62990.5,
+      "prev_close": 62739.0,
+      "change": 251.5,
+      "pct_change": 0.4,
+      "as_of_date": "2026-12-24",
+      "source": "NSE allIndices"
+    },
+    {
+      "category": "Domestic Index",
+      "name": "NIFTY FINANCIAL SERVICES",
+      "ticker": "NIFTY FINANCIAL SERVICES",
+      "last": 28378.75,
+      "prev_close": 28250.8,
+      "change": 127.95,
+      "pct_change": 0.45,
+      "as_of_date": "2026-12-24",
+      "source": "NSE allIndices"
+    },
+    {
+      "category": "Volatility",
+      "name": "INDIA VIX",
+      "ticker": "INDIA VIX",
+      "last": 13.07,
+      "prev_close": 13.38,
+      "change": -0.31,
+      "pct_change": -2.27,
+      "as_of_date": "2026-12-24",
+      "source": "NSE allIndices"
+    },
+    {
+      "category": "Domestic Index",
+      "name": "NIFTY IT",
+      "ticker": "NIFTY IT",
+      "last": 32353.1,
+      "prev_close": 32772.1,
+      "change": -419.0,
+      "pct_change": -1.28,
+      "as_of_date": "2026-12-24",
+      "source": "NSE allIndices"
+    },
+    {
+      "category": "FX (Spot)",
+      "name": "USD/INR",
+      "ticker": "INR=X",
+      "last": 92.835,
+      "prev_close": 92.3764,
+      "change": 0.4586,
+      "pct_change": 0.5,
+      "as_of_date": "2026-12-23",
+      "source": "Yahoo Finance"
+    },
+    {
+      "category": "Rates",
+      "name": "US 10Y Treasury Yield (%)",
+      "ticker": "^TNX",
+      "last": 5.032,
+      "prev_close": 5.01,
+      "change": 0.022,
+      "pct_change": 0.44,
+      "as_of_date": "2026-12-23",
+      "source": "Yahoo Finance"
+    },
+    {
+      "category": "Energy",
+      "name": "Brent Crude Oil ($/bbl)",
+      "ticker": "BZ=F",
+      "last": 88.57,
+      "prev_close": 93.9,
+      "change": -5.33,
+      "pct_change": -5.68,
+      "as_of_date": "2026-12-23",
+      "source": "Yahoo Finance"
+    },
+    {
+      "category": "US Equity",
+      "name": "S&P 500",
+      "ticker": "^GSPC",
+      "last": 7356.8999,
+      "prev_close": 7349.1602,
+      "change": 7.7397,
+      "pct_change": 0.11,
+      "as_of_date": "2026-12-23",
+      "source": "Yahoo Finance"
+    },
+    {
+      "category": "US Equity",
+      "name": "Nasdaq Composite",
+      "ticker": "^IXIC",
+      "last": 24934.7402,
+      "prev_close": 25017.2793,
+      "change": -82.5391,
+      "pct_change": -0.33,
+      "as_of_date": "2026-12-23",
+      "source": "Yahoo Finance"
+    },
+    {
+      "category": "Asia Equity",
+      "name": "Nikkei 225",
+      "ticker": "^N225",
+      "last": 61438.7617,
+      "prev_close": 60482.3516,
+      "change": 956.4102,
+      "pct_change": 1.58,
+      "as_of_date": "2026-12-21",
+      "source": "Yahoo Finance"
+    },
+    {
+      "category": "Asia Equity",
+      "name": "Hang Seng",
+      "ticker": "^HSI",
+      "last": 22214.8008,
+      "prev_close": 22006.6406,
+      "change": 208.1602,
+      "pct_change": 0.95,
+      "as_of_date": "2026-12-21",
+      "source": "Yahoo Finance"
+    },
+    {
+      "category": "FX",
+      "name": "US Dollar Index (DXY)",
+      "ticker": "DX-Y.NYB",
+      "last": 106.339,
+      "prev_close": 106.16,
+      "change": 0.179,
+      "pct_change": 0.17,
+      "as_of_date": "2026-12-23",
+      "source": "Yahoo Finance"
+    },
+    {
+      "category": "Commodities",
+      "name": "Gold Futures ($/oz)",
+      "ticker": "GC=F",
+      "last": 3619.7,
+      "prev_close": 3607.3,
+      "change": 12.3999,
+      "pct_change": 0.34,
+      "as_of_date": "2026-12-23",
+      "source": "Yahoo Finance"
+    }
+  ],
+  "central_bank_rates": [
+    {
+      "institution": "RBI (India)",
+      "metric": "Policy Repo Rate",
+      "value": "6.00%",
+      "effective_date": "2026-12-04",
+      "notes": "MPC hiked +50 bps; SDF 5.75%, MSF / Bank Rate 6.25%"
+    },
+    {
+      "institution": "US Federal Reserve",
+      "metric": "Federal Funds Target Range",
+      "value": "4.00% - 4.25%",
+      "effective_date": "2026-12-09",
+      "notes": "FOMC hiked +25 bps on persistent inflation pressures"
+    }
+  ]
+}

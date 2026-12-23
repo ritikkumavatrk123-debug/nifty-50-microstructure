@@ -1,0 +1,92 @@
+{
+  "calls": {
+    "data": [
+      {
+        "change": -11.6,
+        "contract": "NIFTY 29DEC26 25500.00 CE",
+        "identifier": "OPTIDXNIFTY29-12-2026CE25500.00",
+        "lastPrice": 137.3,
+        "perChange": -7.79,
+        "symbol": "NIFTY"
+      },
+      {
+        "change": -7.7,
+        "contract": "NIFTY 29DEC26 25400.00 CE",
+        "identifier": "OPTIDXNIFTY29-12-2026CE25400.00",
+        "lastPrice": 197.5,
+        "perChange": -3.75,
+        "symbol": "NIFTY"
+      },
+      {
+        "change": -9.9,
+        "contract": "NIFTY 29DEC26 25450.00 CE",
+        "identifier": "OPTIDXNIFTY29-12-2026CE25450.00",
+        "lastPrice": 166,
+        "perChange": -5.63,
+        "symbol": "NIFTY"
+      },
+      {
+        "change": -13.15,
+        "contract": "NIFTY 29DEC26 25600.00 CE",
+        "identifier": "OPTIDXNIFTY29-12-2026CE25600.00",
+        "lastPrice": 90.15,
+        "perChange": -12.73,
+        "symbol": "NIFTY"
+      },
+      {
+        "change": -12.2,
+        "contract": "NIFTY 29DEC26 25700.00 CE",
+        "identifier": "OPTIDXNIFTY29-12-2026CE25700.00",
+        "lastPrice": 55.4,
+        "perChange": -18.05,
+        "symbol": "NIFTY"
+      }
+    ],
+    "timestamp": "23-DEC-2026 15:46:26"
+  },
+  "puts": {
+    "data": [
+      {
+        "change": -26.35,
+        "contract": "NIFTY 29DEC26 25400.00 PE",
+        "identifier": "OPTIDXNIFTY29-12-2026PE25400.00",
+        "lastPrice": 82.6,
+        "perChange": -24.19,
+        "symbol": "NIFTY"
+      },
+      {
+        "change": -20.8,
+        "contract": "NIFTY 29DEC26 25300.00 PE",
+        "identifier": "OPTIDXNIFTY29-12-2026PE25300.00",
+        "lastPrice": 54.85,
+        "perChange": -27.5,
+        "symbol": "NIFTY"
+      },
+      {
+        "change": -22.5,
+        "contract": "NIFTY 29DEC26 25350.00 PE",
+        "identifier": "OPTIDXNIFTY29-12-2026PE25350.00",
+        "lastPrice": 68.2,
+        "perChange": -24.81,
+        "symbol": "NIFTY"
+      },
+      {
+        "change": -30.05,
+        "contract": "NIFTY 29DEC26 25500.00 PE",
+        "identifier": "OPTIDXNIFTY29-12-2026PE25500.00",
+        "lastPrice": 122.9,
+        "perChange": -19.65,
+        "symbol": "NIFTY"
+      },
+      {
+        "change": -27.95,
+        "contract": "NIFTY 29DEC26 25450.00 PE",
+        "identifier": "OPTIDXNIFTY29-12-2026PE25450.00",
+        "lastPrice": 101.8,
+        "perChange": -21.54,
+        "symbol": "NIFTY"
+      }
+    ],
+    "timestamp": "23-DEC-2026 15:46:26"
+  }
+}

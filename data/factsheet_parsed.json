@@ -1,0 +1,126 @@
+{
+  "source_url": "https://www.niftyindices.com/Factsheet/ind_nifty50.pdf",
+  "page_count": 2,
+  "as_on_date_detected": "November 30, 2026",
+  "fundamentals_detected": {
+    "pe": 21.3,
+    "pb": 3.21,
+    "dividend_yield": 1.31
+  },
+  "sectors": [
+    {
+      "sector": "Financial Services",
+      "weight_pct": 39.18
+    },
+    {
+      "sector": "Oil, Gas & Consumable Fuels",
+      "weight_pct": 9.15
+    },
+    {
+      "sector": "Information Technology",
+      "weight_pct": 7.91
+    },
+    {
+      "sector": "Automobile and Auto Components",
+      "weight_pct": 6.41
+    },
+    {
+      "sector": "Fast Moving Consumer Goods",
+      "weight_pct": 5.44
+    },
+    {
+      "sector": "Telecommunication",
+      "weight_pct": 5.4
+    },
+    {
+      "sector": "Healthcare",
+      "weight_pct": 4.52
+    },
+    {
+      "sector": "Construction",
+      "weight_pct": 4.07
+    },
+    {
+      "sector": "Metals & Mining",
+      "weight_pct": 4.05
+    },
+    {
+      "sector": "Consumer Services",
+      "weight_pct": 3.2
+    },
+    {
+      "sector": "Consumer Durables",
+      "weight_pct": 2.56
+    },
+    {
+      "sector": "Power",
+      "weight_pct": 2.37
+    },
+    {
+      "sector": "Construction Materials",
+      "weight_pct": 2.27
+    },
+    {
+      "sector": "Services",
+      "weight_pct": 2.26
+    },
+    {
+      "sector": "Capital Goods",
+      "weight_pct": 1.22
+    }
+  ],
+  "sector_sum_pct": 100.01,
+  "top_constituents": [
+    {
+      "name": "HDFC Bank Ltd.",
+      "weight_pct": 11.09
+    },
+    {
+      "name": "ICICI Bank Ltd.",
+      "weight_pct": 9.99
+    },
+    {
+      "name": "Reliance Industries Ltd.",
+      "weight_pct": 7.65
+    },
+    {
+      "name": "Bharti Airtel Ltd.",
+      "weight_pct": 5.4
+    },
+    {
+      "name": "Larsen & Toubro Ltd.",
+      "weight_pct": 4.07
+    },
+    {
+      "name": "State Bank of India",
+      "weight_pct": 3.98
+    },
+    {
+      "name": "Infosys Ltd.",
+      "weight_pct": 3.46
+    },
+    {
+      "name": "Axis Bank Ltd.",
+      "weight_pct": 3.31
+    },
+    {
+      "name": "Kotak Mahindra Bank Ltd.",
+      "weight_pct": 3.12
+    },
+    {
+      "name": "Mahindra & Mahindra Ltd.",
+      "weight_pct": 2.59
+    }
+  ],
+  "top_constituents_sum_pct": 54.66,
+  "fetched_at": "2026-12-23T23:44:44.522338+05:30",
+  "sha256": "37119a7fbe4517fa83ce0202ac1e870a8416be391d8531825a4b96db23a6d79a",
+  "size_bytes": 263281,
+  "http_last_modified": "Tue, 01 Dec 2026 04:30:04 GMT",
+  "http_etag": "\"0aecfa24c81dd1:0\"",
+  "diff_from_previous": {
+    "changed": false,
+    "reason": "identical_sha256",
+    "as_on_date": "November 30, 2026"
+  }
+}

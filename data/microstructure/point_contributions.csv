@@ -1,0 +1,51 @@
+rank,symbol,company_name,industry,weight_pct,prev_close_p0,ltp_pt,price_chg_rs,pct_change,point_contribution,volume,traded_value_cr
+1,HDFCBANK,HDFC Bank Ltd.,Financial Services,11.2355,864.7,865.0,0.3,0.035,0.993,19735004,1696.78
+2,ICICIBANK,ICICI Bank Ltd.,Financial Services,9.916,1620.0,1632.1,12.1,0.747,18.861,8457398,1376.7
+3,RELIANCE,Reliance Industries Ltd.,"Oil, Gas & Consumable Fuels",6.9872,1235.0,1235.0,0.0,0.0,0.0,6463204,793.96
+4,BHARTIARTL,Bharti Airtel Ltd.,Telecommunication,5.1279,1990.0,1990.0,0.0,0.0,0.0,5043776,1000.2
+5,LT,Larsen & Toubro Ltd.,Construction,4.2483,4259.0,4285.4,26.4,0.62,6.706,1134239,483.65
+6,SBIN,State Bank of India,Financial Services,3.8185,1086.2,1091.8,5.6,0.516,5.013,4974957,539.73
+7,AXISBANK,Axis Bank Ltd.,Financial Services,3.4086,1395.0,1401.1,6.1,0.437,3.796,5184802,727.83
+8,INFY,Infosys Ltd.,Information Technology,3.3087,1118.1,1106.0,-12.1,-1.082,-9.118,4656985,515.1
+9,KOTAKBANK,Kotak Mahindra Bank Ltd.,Financial Services,3.1887,514.25,510.6,-3.65,-0.71,-5.763,18125635,925.48
+10,M&M,Mahindra & Mahindra Ltd.,Automobile and Auto Components,2.6489,3478.2,3504.6,26.4,0.759,5.12,1187320,413.32
+11,BAJFINANCE,Bajaj Finance Ltd.,Financial Services,2.559,1067.7,1087.0,19.3,1.808,11.779,3888180,417.65
+12,ETERNAL,Eternal Ltd.,Consumer Services,2.519,397.95,410.5,12.55,3.154,20.23,20786883,843.55
+13,ITC,ITC Ltd.,Fast Moving Consumer Goods,2.479,301.9,303.9,2.0,0.662,4.182,10934500,331.93
+14,TCS,Tata Consultancy Services Ltd.,Information Technology,2.1591,2533.0,2500.0,-33.0,-1.303,-7.163,2248501,563.81
+15,SUNPHARMA,Sun Pharmaceutical Industries Ltd.,Healthcare,1.9292,2150.0,2154.0,4.0,0.186,0.914,1710209,368.99
+16,TITAN,Titan Company Ltd.,Consumer Durables,1.6993,4800.0,4845.0,45.0,0.938,4.057,1099530,530.3
+17,HINDUNILVR,Hindustan Unilever Ltd.,Fast Moving Consumer Goods,1.6393,2152.5,2189.0,36.5,1.696,7.079,818818,177.2
+18,BSE,BSE Ltd.,Financial Services,1.4894,4285.9,4312.1,26.2,0.611,2.319,1957718,840.5
+19,MARUTI,Maruti Suzuki India Ltd.,Automobile and Auto Components,1.4794,13625.0,13450.0,-175.0,-1.284,-4.839,506527,677.68
+20,BEL,Bharat Electronics Ltd.,Capital Goods,1.2895,426.0,423.95,-2.05,-0.481,-1.58,8933181,376.19
+21,NTPC,NTPC Ltd.,Power,1.2895,317.9,319.4,1.5,0.472,1.549,7054238,224.49
+22,HCLTECH,HCL Technologies Ltd.,Information Technology,1.2695,1443.1,1425.0,-18.1,-1.254,-4.055,1152980,164.55
+23,ADANIPORTS,Adani Ports and Special Economic Zone Ltd.,Services,1.2095,1817.9,1823.9,6.0,0.33,1.017,1044842,189.87
+24,ULTRACEMCO,UltraTech Cement Ltd.,Construction Materials,1.1995,11844.0,11930.0,86.0,0.726,2.218,186876,221.41
+25,HINDALCO,Hindalco Industries Ltd.,Metals & Mining,1.1295,921.5,917.75,-3.75,-0.407,-1.17,1945204,178.3
+26,TATASTEEL,Tata Steel Ltd.,Metals & Mining,1.1196,159.6,159.32,-0.28,-0.175,-0.5,9729006,155.31
+27,JSWSTEEL,JSW Steel Ltd.,Metals & Mining,1.0696,1315.2,1307.2,-8.0,-0.608,-1.657,974029,126.77
+28,INDIGO,InterGlobe Aviation Ltd.,Services,1.0396,5473.0,5412.5,-60.5,-1.105,-2.926,2299615,1231.4
+29,SHRIRAMFIN,Shriram Finance Ltd.,Financial Services,1.0396,866.9,874.3,7.4,0.854,2.26,6596698,572.28
+30,POWERGRID,Power Grid Corporation of India Ltd.,Power,1.0296,268.45,268.2,-0.25,-0.093,-0.244,6568326,176.21
+31,TECHM,Tech Mahindra Ltd.,Information Technology,0.9896,950.75,924.1,-26.65,-2.803,-7.064,3750468,347.7
+32,GRASIM,Grasim Industries Ltd.,Construction Materials,0.9896,3061.5,3103.0,41.5,1.356,3.416,781161,240.02
+33,EICHERMOT,Eicher Motors Ltd.,Automobile and Auto Components,0.9796,8362.5,8404.0,41.5,0.496,1.238,247952,207.05
+34,ASIANPAINT,Asian Paints Ltd.,Consumer Durables,0.9596,2485.0,2515.0,30.0,1.207,2.95,1355622,339.34
+35,BAJAJ-AUTO,Bajaj Auto Ltd.,Automobile and Auto Components,0.9596,10359.0,10350.0,-9.0,-0.087,-0.212,259014,267.69
+36,TRENT,Trent Ltd.,Consumer Services,0.8996,3225.2,3203.5,-21.7,-0.673,-1.541,692008,221.89
+37,BAJAJFINSV,Bajaj Finserv Ltd.,Financial Services,0.8996,1817.0,1825.9,8.9,0.49,1.122,477029,86.93
+38,APOLLOHOSP,Apollo Hospitals Enterprise Ltd.,Healthcare,0.8297,9611.5,9484.5,-127.0,-1.321,-2.792,416006,395.63
+39,NESTLEIND,Nestle India Ltd.,Fast Moving Consumer Goods,0.7897,1310.0,1294.1,-15.9,-1.214,-2.441,705511,91.45
+40,COALINDIA,Coal India Ltd.,"Oil, Gas & Consumable Fuels",0.7797,388.35,382.4,-5.95,-1.532,-3.042,8979537,343.05
+41,CIPLA,Cipla Ltd.,Healthcare,0.7497,1513.4,1564.5,51.1,3.377,6.446,2414800,373.63
+42,ONGC,Oil & Natural Gas Corporation Ltd.,"Oil, Gas & Consumable Fuels",0.7197,217.04,217.89,0.85,0.392,0.718,5755212,124.74
+43,MAXHEALTH,Max Healthcare Institute Ltd.,Healthcare,0.6997,1130.0,1109.0,-21.0,-1.858,-3.311,3035480,337.41
+44,DRREDDY,Dr. Reddy's Laboratories Ltd.,Healthcare,0.6997,1321.2,1345.0,23.8,1.801,3.21,2877916,385.47
+45,SBILIFE,SBI Life Insurance Company Ltd.,Financial Services,0.6597,1747.9,1743.9,-4.0,-0.229,-0.384,707626,123.2
+46,ADANIENT,Adani Enterprises Ltd.,Metals & Mining,0.6497,2268.3,2260.0,-8.3,-0.366,-0.605,1501718,338.94
+47,TATACONSUM,Tata Consumer Products Ltd.,Fast Moving Consumer Goods,0.6397,1134.1,1159.7,25.6,2.257,3.677,1089933,124.76
+48,JIOFIN,Jio Financial Services Ltd.,Financial Services,0.5898,201.78,204.5,2.72,1.348,2.025,13170244,268.42
+49,HDFCLIFE,HDFC Life Insurance Company Ltd.,Financial Services,0.5398,587.5,587.3,-0.2,-0.034,-0.047,854841,50.08
+50,TMPV,Tata Motors Passenger Vehicles Ltd.,Automobile and Auto Components,0.4498,250.65,253.0,2.35,0.938,1.074,5888001,147.98

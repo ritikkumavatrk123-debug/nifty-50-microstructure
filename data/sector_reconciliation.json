@@ -1,0 +1,486 @@
+{
+  "sources": {
+    "nse_heatmap_last_updated": "23-Dec-2026 16:00:27",
+    "stockmojo_as_of": "23 Dec 2026",
+    "factsheet_as_on": "November 30, 2026",
+    "factsheet_url": "https://www.niftyindices.com/Factsheet/ind_nifty50.pdf",
+    "factsheet_sha256": "37119a7fbe4517fa83ce0202ac1e870a8416be391d8531825a4b96db23a6d79a",
+    "factsheet_http_last_modified": "Tue, 01 Dec 2026 04:30:04 GMT"
+  },
+  "reconciliation_checks": {
+    "nse_vs_stockmojo_match": true,
+    "nse_vs_csv_match": true,
+    "raw_weight_sum_pct": 100.04,
+    "normalized_weight_sum_pct": 99.9996,
+    "factsheet_sector_sum_pct": 100.01,
+    "factsheet_top10_sum_pct": 54.66,
+    "top6_daily_raw_pct": 41.35,
+    "top6_factsheet_pct": 42.18,
+    "lt_daily_pct": 4.25,
+    "lt_factsheet_pct": 4.07,
+    "ntpc_plus_powergrid_daily_pct": 2.32,
+    "ntpc_plus_powergrid_factsheet_pct": 2.37,
+    "bel_daily_pct": 1.29,
+    "bel_factsheet_pct": 1.22,
+    "bhartiartl_daily_pct": 5.13,
+    "bhartiartl_factsheet_pct": 5.4
+  },
+  "sectors": [
+    {
+      "industry": "Financial Services",
+      "stock_count": 12,
+      "symbols": [
+        "HDFCBANK",
+        "ICICIBANK",
+        "SBIN",
+        "AXISBANK",
+        "KOTAKBANK",
+        "BAJFINANCE",
+        "BSE",
+        "SHRIRAMFIN",
+        "BAJAJFINSV",
+        "SBILIFE",
+        "JIOFIN",
+        "HDFCLIFE"
+      ],
+      "raw_weight_pct": 39.36,
+      "weight_pct": 39.3442,
+      "factsheet_weight_pct": 39.18,
+      "delta_vs_factsheet": 0.18,
+      "sector_weighted_p_change": 0.419,
+      "index_impact_pct": 0.165
+    },
+    {
+      "industry": "Oil, Gas & Consumable Fuels",
+      "stock_count": 3,
+      "symbols": [
+        "RELIANCE",
+        "COALINDIA",
+        "ONGC"
+      ],
+      "raw_weight_pct": 8.49,
+      "weight_pct": 8.4866,
+      "factsheet_weight_pct": 9.15,
+      "delta_vs_factsheet": -0.66,
+      "sector_weighted_p_change": -0.107,
+      "index_impact_pct": -0.0091
+    },
+    {
+      "industry": "Information Technology",
+      "stock_count": 4,
+      "symbols": [
+        "INFY",
+        "TCS",
+        "HCLTECH",
+        "TECHM"
+      ],
+      "raw_weight_pct": 7.73,
+      "weight_pct": 7.7269,
+      "factsheet_weight_pct": 7.91,
+      "delta_vs_factsheet": -0.18,
+      "sector_weighted_p_change": -1.39,
+      "index_impact_pct": -0.1074
+    },
+    {
+      "industry": "Automobile and Auto Components",
+      "stock_count": 5,
+      "symbols": [
+        "M&M",
+        "MARUTI",
+        "EICHERMOT",
+        "BAJAJ-AUTO",
+        "TMPV"
+      ],
+      "raw_weight_pct": 6.52,
+      "weight_pct": 6.5173,
+      "factsheet_weight_pct": 6.41,
+      "delta_vs_factsheet": 0.11,
+      "sector_weighted_p_change": 0.145,
+      "index_impact_pct": 0.0094
+    },
+    {
+      "industry": "Fast Moving Consumer Goods",
+      "stock_count": 4,
+      "symbols": [
+        "ITC",
+        "HINDUNILVR",
+        "NESTLEIND",
+        "TATACONSUM"
+      ],
+      "raw_weight_pct": 5.55,
+      "weight_pct": 5.5477,
+      "factsheet_weight_pct": 5.44,
+      "delta_vs_factsheet": 0.11,
+      "sector_weighted_p_change": 0.886,
+      "index_impact_pct": 0.0492
+    },
+    {
+      "industry": "Telecommunication",
+      "stock_count": 1,
+      "symbols": [
+        "BHARTIARTL"
+      ],
+      "raw_weight_pct": 5.13,
+      "weight_pct": 5.1279,
+      "factsheet_weight_pct": 5.4,
+      "delta_vs_factsheet": -0.27,
+      "sector_weighted_p_change": 0.0,
+      "index_impact_pct": 0.0
+    },
+    {
+      "industry": "Healthcare",
+      "stock_count": 5,
+      "symbols": [
+        "SUNPHARMA",
+        "APOLLOHOSP",
+        "CIPLA",
+        "MAXHEALTH",
+        "DRREDDY"
+      ],
+      "raw_weight_pct": 4.91,
+      "weight_pct": 4.908,
+      "factsheet_weight_pct": 4.52,
+      "delta_vs_factsheet": 0.39,
+      "sector_weighted_p_change": 0.359,
+      "index_impact_pct": 0.0176
+    },
+    {
+      "industry": "Construction",
+      "stock_count": 1,
+      "symbols": [
+        "LT"
+      ],
+      "raw_weight_pct": 4.25,
+      "weight_pct": 4.2483,
+      "factsheet_weight_pct": 4.07,
+      "delta_vs_factsheet": 0.18,
+      "sector_weighted_p_change": 0.62,
+      "index_impact_pct": 0.0263
+    },
+    {
+      "industry": "Metals & Mining",
+      "stock_count": 4,
+      "symbols": [
+        "HINDALCO",
+        "TATASTEEL",
+        "JSWSTEEL",
+        "ADANIENT"
+      ],
+      "raw_weight_pct": 3.97,
+      "weight_pct": 3.9684,
+      "factsheet_weight_pct": 4.05,
+      "delta_vs_factsheet": -0.08,
+      "sector_weighted_p_change": -0.392,
+      "index_impact_pct": -0.0155
+    },
+    {
+      "industry": "Consumer Services",
+      "stock_count": 2,
+      "symbols": [
+        "ETERNAL",
+        "TRENT"
+      ],
+      "raw_weight_pct": 3.42,
+      "weight_pct": 3.4186,
+      "factsheet_weight_pct": 3.2,
+      "delta_vs_factsheet": 0.22,
+      "sector_weighted_p_change": 2.145,
+      "index_impact_pct": 0.0733
+    },
+    {
+      "industry": "Consumer Durables",
+      "stock_count": 2,
+      "symbols": [
+        "TITAN",
+        "ASIANPAINT"
+      ],
+      "raw_weight_pct": 2.66,
+      "weight_pct": 2.6589,
+      "factsheet_weight_pct": 2.56,
+      "delta_vs_factsheet": 0.1,
+      "sector_weighted_p_change": 1.037,
+      "index_impact_pct": 0.0276
+    },
+    {
+      "industry": "Power",
+      "stock_count": 2,
+      "symbols": [
+        "NTPC",
+        "POWERGRID"
+      ],
+      "raw_weight_pct": 2.32,
+      "weight_pct": 2.3191,
+      "factsheet_weight_pct": 2.37,
+      "delta_vs_factsheet": -0.05,
+      "sector_weighted_p_change": 0.221,
+      "index_impact_pct": 0.0052
+    },
+    {
+      "industry": "Services",
+      "stock_count": 2,
+      "symbols": [
+        "ADANIPORTS",
+        "INDIGO"
+      ],
+      "raw_weight_pct": 2.25,
+      "weight_pct": 2.2491,
+      "factsheet_weight_pct": 2.26,
+      "delta_vs_factsheet": -0.01,
+      "sector_weighted_p_change": -0.336,
+      "index_impact_pct": -0.0075
+    },
+    {
+      "industry": "Construction Materials",
+      "stock_count": 2,
+      "symbols": [
+        "ULTRACEMCO",
+        "GRASIM"
+      ],
+      "raw_weight_pct": 2.19,
+      "weight_pct": 2.1891,
+      "factsheet_weight_pct": 2.27,
+      "delta_vs_factsheet": -0.08,
+      "sector_weighted_p_change": 1.015,
+      "index_impact_pct": 0.0223
+    },
+    {
+      "industry": "Capital Goods",
+      "stock_count": 1,
+      "symbols": [
+        "BEL"
+      ],
+      "raw_weight_pct": 1.29,
+      "weight_pct": 1.2895,
+      "factsheet_weight_pct": 1.22,
+      "delta_vs_factsheet": 0.07,
+      "sector_weighted_p_change": -0.48,
+      "index_impact_pct": -0.0062
+    }
+  ],
+  "heatmap_overlap": [
+    {
+      "key": "nifty_50",
+      "label": "NIFTY 50",
+      "user_note": "heatmap",
+      "requested": true,
+      "total_symbols": 50,
+      "in_nifty50_count": 50,
+      "in_nifty50_symbols": [
+        "ADANIENT",
+        "ADANIPORTS",
+        "APOLLOHOSP",
+        "ASIANPAINT",
+        "AXISBANK",
+        "BAJAJ-AUTO",
+        "BAJAJFINSV",
+        "BAJFINANCE",
+        "BEL",
+        "BHARTIARTL",
+        "BSE",
+        "CIPLA",
+        "COALINDIA",
+        "DRREDDY",
+        "EICHERMOT",
+        "ETERNAL",
+        "GRASIM",
+        "HCLTECH",
+        "HDFCBANK",
+        "HDFCLIFE",
+        "HINDALCO",
+        "HINDUNILVR",
+        "ICICIBANK",
+        "INDIGO",
+        "INFY",
+        "ITC",
+        "JIOFIN",
+        "JSWSTEEL",
+        "KOTAKBANK",
+        "LT",
+        "M&M",
+        "MARUTI",
+        "MAXHEALTH",
+        "NESTLEIND",
+        "NTPC",
+        "ONGC",
+        "POWERGRID",
+        "RELIANCE",
+        "SBILIFE",
+        "SBIN",
+        "SHRIRAMFIN",
+        "SUNPHARMA",
+        "TATACONSUM",
+        "TATASTEEL",
+        "TCS",
+        "TECHM",
+        "TITAN",
+        "TMPV",
+        "TRENT",
+        "ULTRACEMCO"
+      ],
+      "in_nifty50_combined_weight_pct": 100.0,
+      "outside_nifty50_count": 0,
+      "avg_p_change": 0.19,
+      "last_updated": "23-Dec-2026 16:00:27"
+    },
+    {
+      "key": "nifty_finsrv25_50",
+      "label": "NIFTY Financial Services 25/50",
+      "user_note": "nifty financial service",
+      "requested": true,
+      "total_symbols": 20,
+      "in_nifty50_count": 12,
+      "in_nifty50_symbols": [
+        "AXISBANK",
+        "BAJAJFINSV",
+        "BAJFINANCE",
+        "BSE",
+        "HDFCBANK",
+        "HDFCLIFE",
+        "ICICIBANK",
+        "JIOFIN",
+        "KOTAKBANK",
+        "SBILIFE",
+        "SBIN",
+        "SHRIRAMFIN"
+      ],
+      "in_nifty50_combined_weight_pct": 39.34,
+      "outside_nifty50_count": 8,
+      "avg_p_change": 0.67,
+      "last_updated": "23-Dec-2026 16:00:27"
+    },
+    {
+      "key": "nifty_oil_and_gas",
+      "label": "NIFTY Oil & Gas",
+      "user_note": "oil and natural gas",
+      "requested": true,
+      "total_symbols": 15,
+      "in_nifty50_count": 2,
+      "in_nifty50_symbols": [
+        "ONGC",
+        "RELIANCE"
+      ],
+      "in_nifty50_combined_weight_pct": 7.71,
+      "outside_nifty50_count": 13,
+      "avg_p_change": 0.6,
+      "last_updated": "23-Dec-2026 16:00:27"
+    },
+    {
+      "key": "nifty_auto",
+      "label": "NIFTY Auto",
+      "user_note": "auto",
+      "requested": true,
+      "total_symbols": 15,
+      "in_nifty50_count": 5,
+      "in_nifty50_symbols": [
+        "BAJAJ-AUTO",
+        "EICHERMOT",
+        "M&M",
+        "MARUTI",
+        "TMPV"
+      ],
+      "in_nifty50_combined_weight_pct": 6.52,
+      "outside_nifty50_count": 10,
+      "avg_p_change": 1.58,
+      "last_updated": "23-Dec-2026 16:00:27"
+    },
+    {
+      "key": "nifty_fmcg",
+      "label": "NIFTY FMCG",
+      "user_note": "fmcg",
+      "requested": true,
+      "total_symbols": 15,
+      "in_nifty50_count": 4,
+      "in_nifty50_symbols": [
+        "HINDUNILVR",
+        "ITC",
+        "NESTLEIND",
+        "TATACONSUM"
+      ],
+      "in_nifty50_combined_weight_pct": 5.55,
+      "outside_nifty50_count": 11,
+      "avg_p_change": 0.38,
+      "last_updated": "23-Dec-2026 16:00:27"
+    },
+    {
+      "key": "nifty_ms_it_telcm",
+      "label": "NIFTY MidSmall IT & Telecom",
+      "user_note": "telecom 5.40%",
+      "requested": true,
+      "total_symbols": 20,
+      "in_nifty50_count": 0,
+      "in_nifty50_symbols": [],
+      "in_nifty50_combined_weight_pct": 0,
+      "outside_nifty50_count": 20,
+      "avg_p_change": -0.33,
+      "last_updated": "23-Dec-2026 16:00:27"
+    },
+    {
+      "key": "nifty_healthcare",
+      "label": "NIFTY Healthcare",
+      "user_note": "healthcare",
+      "requested": true,
+      "total_symbols": 20,
+      "in_nifty50_count": 5,
+      "in_nifty50_symbols": [
+        "APOLLOHOSP",
+        "CIPLA",
+        "DRREDDY",
+        "MAXHEALTH",
+        "SUNPHARMA"
+      ],
+      "in_nifty50_combined_weight_pct": 4.91,
+      "outside_nifty50_count": 15,
+      "avg_p_change": 0.36,
+      "last_updated": "23-Dec-2026 16:00:27"
+    },
+    {
+      "key": "nifty_reits_realty",
+      "label": "NIFTY REITs & Realty",
+      "user_note": "realty (construction)",
+      "requested": true,
+      "total_symbols": 15,
+      "in_nifty50_count": 0,
+      "in_nifty50_symbols": [],
+      "in_nifty50_combined_weight_pct": 0,
+      "outside_nifty50_count": 15,
+      "avg_p_change": 0.88,
+      "last_updated": "23-Dec-2026 16:00:27"
+    },
+    {
+      "key": "nifty_metal",
+      "label": "NIFTY Metal",
+      "user_note": "metal",
+      "requested": true,
+      "total_symbols": 15,
+      "in_nifty50_count": 4,
+      "in_nifty50_symbols": [
+        "ADANIENT",
+        "HINDALCO",
+        "JSWSTEEL",
+        "TATASTEEL"
+      ],
+      "in_nifty50_combined_weight_pct": 3.97,
+      "outside_nifty50_count": 11,
+      "avg_p_change": 0.51,
+      "last_updated": "23-Dec-2026 16:00:27"
+    },
+    {
+      "key": "nifty_it_reference",
+      "label": "NIFTY IT (Supplementary Reference)",
+      "user_note": "supplementary reference for IT sector (7.91%)",
+      "requested": false,
+      "total_symbols": 10,
+      "in_nifty50_count": 4,
+      "in_nifty50_symbols": [
+        "HCLTECH",
+        "INFY",
+        "TCS",
+        "TECHM"
+      ],
+      "in_nifty50_combined_weight_pct": 7.73,
+      "outside_nifty50_count": 6,
+      "avg_p_change": -0.97,
+      "last_updated": "23-Dec-2026 16:00:27"
+    }
+  ]
+}

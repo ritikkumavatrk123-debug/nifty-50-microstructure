@@ -1,0 +1,208 @@
+November 30, 2026
+The Nifty 50 index is a well-diversified 50 companies index reflecting overall market conditions. Nifty 50 Index is computed using
+free float market capitalization method.
+Nifty 50 can be used for a variety of purposes such as benchmarking fund portfolios, launching of index funds, ETFs and structured
+products.
+Index Variants: Nifty50 USD, Nifty50 JPY, Nifty 50 Total Returns Index (Gross and Net) and Nifty50 Dividend Points Index
+Portfolio Characteristics
+Free Float Market Capitalization
+Launch Date
+Base Date
+1000
+50
+Base Value
+Real-Time
+November 03, 1995
+Calculation Frequency
+No. of Constituents
+Methodology
+Semi - Annually
+Index Rebalancing
+April 22, 1996
+Price Return
+15.61
+0.08
+-0.20
+11.07
+9.02
+Std. Deviation *
+13.93
+22.37
+1.00
+1.00
+1.00
+14.84
+1.00
+Correlation (NIFTY 50)
+1.00
+1.00
+Beta (NIFTY 50)
+Fundamentals
+Dividend Yield
+3.21
+P/E
+21.30
+1.31
+P/B
+Sector Representation
+Sector
+Weight(%)
+Financial Services
+39.18
+Oil, Gas & Consumable Fuels
+9.15
+Information Technology
+7.91
+Automobile and Auto Components
+6.41
+Fast Moving Consumer Goods
+5.44
+Telecommunication
+5.40
+Healthcare
+4.52
+Construction
+4.07
+Metals & Mining
+4.05
+Consumer Services
+3.20
+Consumer Durables
+2.56
+Power
+2.37
+Construction Materials
+2.27
+Services
+2.26
+Capital Goods
+1.22
+Company’s Name
+Weight(%)
+Top constituents by weightage
+HDFC Bank Ltd.
+11.09
+ICICI Bank Ltd.
+9.99
+Reliance Industries Ltd.
+7.65
+Bharti Airtel Ltd.
+5.40
+Larsen & Toubro Ltd.
+4.07
+State Bank of India
+3.98
+Infosys Ltd.
+3.46
+Axis Bank Ltd.
+3.31
+Kotak Mahindra Bank Ltd.
+3.12
+Mahindra & Mahindra Ltd.
+2.59
+# QTD,YTD and 1 year returns are absolute returns.Returns for greater than one year are CAGR returns.
+* Average daily standard deviation annualised.
+Disclaimer: All information contained herewith is provided for reference purpose only. NSE Indices Limited (formerly known as India Index Services & Products Limited-IISL) ensures accuracy and reliability of the above
+information to the best of its endeavors. However, NSE Indices Limited makes no warranty or representation as to the accuracy, completeness or reliability of any of the information contained herein and disclaim any and all
+liability whatsoever to any person for any damage or loss of any nature arising from or as a result of reliance on any of the information provided herein. The information contained in this document is not intended to provide any
+professional advice.
+Since
+Inception
+5 Years
+1 Year
+QTD
+YTD
+5 Years
+Since
+Inception
+1 Year
+1
+Total Return
+15.70
+1.10
+0.82
+10.29
+12.57
+Index
+Returns (%) #
+Statistics ##
+## Based on Price Return Index.
+Net Total Return
+15.50
+0.57
+0.29
+9.13
+-
+November 30, 2026
+The Nifty 50 index is a well-diversified 50 companies index reflecting overall market conditions. Nifty 50 Index is computed using
+free float market capitalization method.
+Nifty 50 can be used for a variety of purposes such as benchmarking fund portfolios, launching of index funds, ETFs and structured
+products.
+Index Variants: Nifty50 USD, Nifty50 JPY, Nifty 50 Total Returns Index (Gross and Net) and Nifty50 Dividend Points Index
+Statistics
+
+
+--- PAGE BREAK ---
+
+November 30, 2026
+Bloomberg - NIFTY Index
+Thomson Reuters - .NSEI
+Contact Us:
+Email: indices@nseids.co.in | Tel: +91 22 26598386 | Fax: +91 22 26598120
+Nifty 500
+Nifty 50
+Nifty Midcap 50
+Nifty 200
+Nifty Next 50
+Nifty Midcap 100
+Nifty 100
+Nifty Bank
+Nifty IT
+Nifty Financial Services
+Nifty FMCG
+Nifty Private Bank
+Nifty Metal
+Nifty PSU Bank
+Nifty Shariah 25
+Nifty Corporate Group
+Nifty Energy
+Nifty 100 Liquid15
+Nifty CPSE
+Nifty Commodities
+Nifty Infrastructure
+Nifty Alpha 50
+Nifty100 Quality 30
+Nifty50 PR 2x Leverage
+Nifty Low Volatility 50
+Nifty50 Value 20
+Nifty100 Equal Weight
+Nifty50 PR 1x Inverse
+Nifty Composite G-Sec
+Nifty 8-13 yr G-Sec
+Nifty 10 yr Benchmark G-Sec
+Nifty 4-8 yr G-Sec
+Nifty 1D Rate
+Nifty 15 yr and above G-Sec
+Nifty 11-15 yr G-Sec
+Eligibility Criteria for Selection of Constituent Stocks:
+i. Market impact cost is the best measure of the liquidity of a stock. It accurately reflects the costs faced when actually trading an
+index. For a stock to qualify for possible inclusion into the Nifty50, have traded at an average impact cost of 0.50% or less during the
+last six months for 90% of the observations, for the basket size of Rs. 100 Million.
+ii. Companies that are allowed to trade in F&O segment are only eligible to be constituent of the index.
+iii. The Company should have a minimum listing history of 1 month as on the cutoff date.
+Index Re-Balancing:
+Index is re-balanced on semi-annual basis. The cut-off date is January 31 and July 31 of each year, i.e. For semi-annual review of
+indices, average data for six months ending the cut-off date is considered. Four weeks prior notice is given to market from the date of
+change.
+Index Governance:
+A professional team manages all NSE indices. There is a three-tier governance structure comprising the Board of Directors of NSE
+Indices Limited, the Index Advisory Committee (Equity) and the Index Maintenance Sub-Committee.
+Thematic Indices
+Sectoral Indices
+Strategy Indices
+Fixed Income
+Broad Market Indices
+Index Methodology
+Key Indices
+2
+Learn more at: www.niftyindices.com

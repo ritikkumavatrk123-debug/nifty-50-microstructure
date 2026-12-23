@@ -1,0 +1,19 @@
+# Secrets & local environment
+.env
+*.pem
+*.key
+
+# Python caches
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+
+# Temp files
+*.tmp
+*.part
+~$*.xlsx
+
+# DuckDB WAL/lock files
+*.duckdb.wal
+*.duckdb.tmp

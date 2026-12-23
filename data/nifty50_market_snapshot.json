@@ -1,0 +1,45 @@
+{
+  "fetched_at": "2026-12-23T23:44:47.342439+05:30",
+  "nifty_50_spot": {
+    "last": 25526.0,
+    "previous_close": 25465.2,
+    "open": 25409.6,
+    "high": 25526.0,
+    "low": 25312.4,
+    "variation": 60.8,
+    "percent_change": 0.24,
+    "year_high": 26373.2,
+    "year_low": 22179.9
+  },
+  "lot_size": 65,
+  "lot_size_source": "NSE 2026 F&O contract specification (65 units per Nifty 50 lot)",
+  "futures_contracts": [
+    {
+      "identifier": "FUTIDXNIFTY29-12-2026XX0.00",
+      "expiry_date": "29-Dec-2026",
+      "last_price": 25517.0,
+      "change": 17.1,
+      "p_change": 0.07,
+      "open_interest": 167069,
+      "underlying_value": 25526.0
+    },
+    {
+      "identifier": "FUTIDXNIFTY25-01-2027XX0.00",
+      "expiry_date": "25-Jan-2027",
+      "last_price": 25680.2,
+      "change": 10.4,
+      "p_change": 0.04,
+      "open_interest": 56175,
+      "underlying_value": 25526.0
+    },
+    {
+      "identifier": "FUTIDXNIFTY23-02-2027XX0.00",
+      "expiry_date": "23-Feb-2027",
+      "last_price": 25850.0,
+      "change": 12.3,
+      "p_change": 0.05,
+      "open_interest": 7172,
+      "underlying_value": 25526.0
+    }
+  ]
+}

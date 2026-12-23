@@ -1,0 +1,12 @@
+[
+  {
+    "fetched_at": "2026-12-23T22:18:40.598006+05:30",
+    "sha256": "37119a7fbe4517fa83ce0202ac1e870a8416be391d8531825a4b96db23a6d79a",
+    "as_on_date_detected": "November 30, 2026",
+    "http_last_modified": "Tue, 01 Dec 2026 04:30:04 GMT",
+    "diff": {
+      "changed": true,
+      "reason": "initial_fetch"
+    }
+  }
+]
