@@ -9,9 +9,10 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Temp files
+# Temp & log files
 *.tmp
 *.part
+*.log
 ~$*.xlsx
 
 # DuckDB WAL/lock files
