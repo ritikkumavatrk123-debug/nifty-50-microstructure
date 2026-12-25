@@ -35,7 +35,7 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "nifty_microstructure.duckdb"
 
-app = FastAPI(title="Nifty 50 Microstructure Bot Hub", version="1.0.0")
+app = FastAPI(title="Kautilya · Market Intelligence Platform", version="1.0.0")
 
 _job_lock = threading.Lock()
 _job_state: dict[str, Any] = {
@@ -255,7 +255,7 @@ def download_file(filename: str) -> FileResponse:
 @app.get("/downloads", response_class=HTMLResponse)
 def view_downloads() -> HTMLResponse:
     files = sorted(
-        list(DATA_DIR.glob("*.xlsx")) + [BASE_DIR / "DESK_DECISION_BRIEF.md", BASE_DIR / "DEEPSEEK_R1_VERDICT.md", BASE_DIR / "QWEN3_STRATEGIST_VERDICT.md", DATA_DIR / "heatmap_report.md"],
+        list(DATA_DIR.glob("*.xlsx")) + [BASE_DIR / "DESK_DECISION_BRIEF.md", DATA_DIR / "heatmap_report.md"],
         key=lambda p: p.name,
     )
     items = "".join(
@@ -285,15 +285,15 @@ def view_sql() -> HTMLResponse:
       th,td{padding:6px 8px;border-bottom:1px solid #1e293b;text-align:left;white-space:nowrap} th{color:#94a3b8}
       #out{overflow-x:auto}
     </style></head><body>
-    <h2>DuckDB Live SQL Explorer (Read-Only)</h2>
+    <h2>Kautilya Market Data Explorer (Read-Only)</h2>
     <textarea id="q">SELECT symbol, p_change, delivery_pct, deliv_value_cr, signal FROM whale_delivery_anomalies WHERE signal != 'NORMAL' ORDER BY deliv_value_cr DESC</textarea>
     <div><button onclick="runQ()">Run Query</button>
-      <span class="chip" onclick="setQ('SHOW TABLES')">SHOW TABLES</span>
+      <span class="chip" onclick="setQ('SHOW TABLES')">All Datasets</span>
       <span class="chip" onclick="setQ('SELECT * FROM trade_journal_50k')">Trade Journal</span>
       <span class="chip" onclick="setQ('SELECT * FROM gift_nifty_live_book ORDER BY level')">GIFT 5-Depth</span>
       <span class="chip" onclick="setQ('SELECT * FROM whale_block_deals ORDER BY deal_value_cr DESC LIMIT 15')">Block Deals</span>
-      <span class="chip" onclick="setQ('SELECT * FROM ai_arbiter_verdicts')">AI Verdicts</span>
-      <span class="chip" onclick="setQ('SELECT * FROM data_failover_log')">Failover Health</span>
+      <span class="chip" onclick="setQ('SELECT * FROM agent_decisions_latest')">Desk Signals</span>
+      <span class="chip" onclick="setQ('SELECT * FROM risk_rules_50k')">Risk Rules</span>
     </div>
     <div id="out"></div>
     <script>
@@ -314,7 +314,7 @@ def view_sql() -> HTMLResponse:
 def portal_home() -> HTMLResponse:
     return HTMLResponse("""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Nifty 50 Bot — Unified Live Hub</title>
+<title>Kautilya — Market Intelligence Platform</title>
 <style>
   :root{--bg:#040812;--bar:#0b1224;--border:rgba(148,163,184,0.18);--text:#eef2ff;--muted:#94a3b8;--cyan:#22d3ee;--blue:#60a5fa;--green:#34d399;--red:#f87171;--amber:#fbbf24}
   *{box-sizing:border-box} html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,sans-serif;overflow:hidden}
@@ -341,21 +341,21 @@ def portal_home() -> HTMLResponse:
 <div class="layout">
   <aside class="side">
     <div class="brand">
-      <h1>Nifty 50 Bot Hub</h1>
+      <h1>Kautilya</h1>
+      <div style="font-size:.66rem;letter-spacing:.09em;color:var(--cyan);font-weight:700;text-transform:uppercase;margin-top:1px">Market Intelligence</div>
       <div class="status"><span class="dot"></span><span id="srvClock">Connecting...</span></div>
     </div>
-    <button class="nav-btn active" data-url="/command-center">⚡ Command Center</button>
-    <button class="nav-btn" data-url="/stock">🔍 Stock Search (All NSE)</button>
+    <button class="nav-btn active" data-url="/command-center">⚡ Kautilya Desk</button>
+    <button class="nav-btn" data-url="/stock">🔍 Stock &amp; Index Research</button>
     <button class="nav-btn" data-url="/orderbook">📊 Live 5-Depth Order Book</button>
     <button class="nav-btn" data-url="/microstructure">🧬 Greeks, GEX &amp; Futures</button>
-    <button class="nav-btn" data-url="/heatmap">🔥 Nifty 50 &amp; 9 Heatmaps</button>
-    <button class="nav-btn" data-url="/sql">🗄️ DuckDB SQL Explorer</button>
-    <button class="nav-btn" data-url="/downloads">📥 Excel &amp; Brief Downloads</button>
+    <button class="nav-btn" data-url="/heatmap">🔥 Index &amp; Sector Heatmaps</button>
+    <button class="nav-btn" data-url="/sql">🗄️ Market Data Explorer</button>
+    <button class="nav-btn" data-url="/downloads">📥 Reports &amp; Exports</button>
     <div class="actions">
-      <button class="act" onclick="trigger('quick')">🔄 Quick Live Depth Refresh</button>
-      <button class="act" onclick="trigger('live')">🚀 Full Live Market Refresh</button>
-      <button class="act" onclick="trigger('ai')">🧠 Re-Run DeepSeek-R1 + Qwen3</button>
-      <button class="act" onclick="trigger('autopush')">☁️ Safe GitHub Auto-Push</button>
+      <button class="act" onclick="trigger('quick')">🔄 Quick Market Refresh</button>
+      <button class="act" onclick="trigger('live')">🚀 Full Data Refresh</button>
+      <button class="act" onclick="trigger('ai')">⚖️ Refresh Kautilya Insights</button>
       <div class="job" id="jobBox">Ready</div>
     </div>
   </aside>
@@ -365,9 +365,9 @@ def portal_home() -> HTMLResponse:
         <span>Spot: <b id="mSpot">—</b></span>
         <span>GIFT: <b id="mGift">—</b></span>
         <span>Live 5-Depth Levels: <b id="mDepth">—</b></span>
-        <span>DuckDB Tables: <b id="mTbl">—</b></span>
+        <span>Live Datasets: <b id="mTbl">—</b></span>
       </div>
-      <span style="color:var(--green);font-weight:700;font-size:.74rem">● 100% REAL EXCHANGE DATA</span>
+      <span style="color:var(--green);font-weight:700;font-size:.74rem">● VERIFIED EXCHANGE DATA</span>
     </div>
     <iframe id="frame" src="/command-center"></iframe>
   </main>
@@ -397,7 +397,7 @@ def portal_home() -> HTMLResponse:
       document.getElementById('mDepth').textContent=s.live_equity_depth_levels+'/250';
       document.getElementById('mTbl').textContent=s.tables;
       const j=s.job;
-      document.getElementById('jobBox').textContent=j.running?('⏳ '+j.task+' ('+j.started_at+')'):(j.last_status==='idle'?'Ready · '+s.tables+' tables':(j.last_status+': '+(j.finished_at||'')));
+      document.getElementById('jobBox').textContent=j.running?('⏳ '+j.task+' ('+j.started_at+')'):(j.last_status==='idle'?'Ready · '+s.tables+' datasets':(j.last_status+': '+(j.finished_at||'')));
       if(wasRunning && !j.running && j.last_status==='OK'){ frame.contentWindow.location.reload(); }
       wasRunning=j.running;
     }catch(e){}

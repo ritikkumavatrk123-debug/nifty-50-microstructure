@@ -136,7 +136,7 @@ def render_html(payload: dict[str, Any]) -> str:
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Nifty 50 Command Center — Live Microstructure &amp; Risk Desk</title>
+<title>Kautilya · Market Command Center</title>
 <style>
   :root {{
     --bg: #050914;
@@ -340,18 +340,18 @@ def render_html(payload: dict[str, Any]) -> str:
 
   <header class="hero">
     <div class="brand">
-      <h1>Nifty 50 Microstructure Command Center</h1>
+      <h1>Kautilya · Market Command Center</h1>
       <div class="sub">
         <span class="live-dot"></span>
         <span>Updated <strong id="genAt"></strong></span>
         <span>·</span>
-        <span><strong id="tblCount"></strong> DuckDB Tables</span>
+        <span><strong id="tblCount"></strong> Live Datasets</span>
         <span>·</span>
-        <span>9 Agents + Local DeepSeek-R1 &amp; Qwen3</span>
+        <span>Kautilya Multi-Pillar Research Desk</span>
       </div>
     </div>
     <div class="hero-badges">
-      <span class="chip real">✓ 100% Real Exchange Data</span>
+      <span class="chip real">✓ Verified Exchange Data</span>
       <span class="chip warn">⚠ Dec 25 Christmas Closed</span>
       <span class="chip">₹50,000 Defined-Risk Desk</span>
     </div>
@@ -375,7 +375,7 @@ def render_html(payload: dict[str, Any]) -> str:
   </section>
 
   <nav class="nav">
-    <button class="tab active" data-view="desk">1 · 9-Agent Decision Desk</button>
+    <button class="tab active" data-view="desk">1 · Kautilya Decision Desk</button>
     <button class="tab" data-view="options">2 · GEX &amp; ₹50k Option Risk</button>
     <button class="tab" data-view="whales">3 · Whale Walls &amp; Heatmap</button>
     <button class="tab" data-view="macro">4 · Flows, Macro &amp; History</button>
@@ -405,13 +405,13 @@ def render_html(payload: dict[str, Any]) -> str:
     </div>
 
     <div class="panel">
-      <h2>All 7 Specialist Desk Agents <span class="muted">Click any card to inspect evidence</span></h2>
+      <h2>Kautilya Research Pillars <span class="muted">Hover any card to inspect anchor data</span></h2>
       <div class="grid-3" id="agentGrid"></div>
     </div>
 
     <div class="grid-2">
       <div class="panel">
-        <h2>Local AI Arbiters (Seat #7 DeepSeek-R1 &amp; Seat #8 Qwen3)</h2>
+        <h2>Kautilya Chief Strategist Notes</h2>
         <div id="aiVerdicts"></div>
       </div>
       <div class="panel">
@@ -572,16 +572,24 @@ document.getElementById('agentGrid').innerHTML = D.agents.map((a, i) => `
   </div>
 `).join('');
 
-// Local AI Verdicts
-document.getElementById('aiVerdicts').innerHTML = D.ai_verdicts.map(v => `
+// Kautilya Strategist Notes (commercial display labels — no internal model names exposed)
+document.getElementById('aiVerdicts').innerHTML = D.ai_verdicts.map((v, idx) => {{
+  const s = String(v.seat || '').toLowerCase();
+  const title = (s.includes('7') || s.includes('arbiter') || s.includes('deepseek'))
+    ? 'Kautilya Strategic Review'
+    : (s.includes('8') || s.includes('quant') || s.includes('qwen'))
+      ? 'Kautilya Quant Cross-Check'
+      : `Kautilya Desk Note #${{idx + 1}}`;
+  const tag = (s.includes('7') || s.includes('deepseek')) ? 'MACRO & RISK' : 'QUANT CHECK';
+  return `
   <div style="background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <strong style="font-size:0.86rem;color:var(--cyan);">${{v.seat}}</strong>
-      <span class="pill neut">${{v.model_used}} · ${{v.elapsed_sec}}s</span>
+      <strong style="font-size:0.86rem;color:var(--cyan);">${{title}}</strong>
+      <span class="pill neut">${{tag}}</span>
     </div>
     <pre style="margin:0;white-space:pre-wrap;font-family:inherit;font-size:0.76rem;color:#cbd5e1;line-height:1.45;">${{v.answer.slice(0, 650)}}</pre>
-  </div>
-`).join('');
+  </div>`;
+}}).join('');
 
 // GIFT Sparkline
 (function() {{

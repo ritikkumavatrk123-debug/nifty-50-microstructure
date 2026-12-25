@@ -367,7 +367,7 @@ def compute_stock_opinion(dossier: dict[str, Any]) -> dict[str, Any]:
             "week52_low": yl,
             "week52_high": yh,
         },
-        "disclaimer": "Quantitative decision-support model built strictly from real market data — NOT SEBI-registered investment advice.",
+        "disclaimer": "Kautilya quantitative research & decision-support output based on verified market data — NOT SEBI-registered investment advice.",
     }
 
 
@@ -490,7 +490,7 @@ def compute_index_opinion(index_key: str) -> dict[str, Any]:
     scope_note = (
         ""
         if is_primary_n50
-        else f" (Note: Deep option-chain GEX & 9-agent desk readings come from Nifty 50; live index price/change shown for {ticker}.)"
+        else f" (Note: Deep option-chain GEX & multi-pillar desk signals reference NIFTY 50; live index price and change reflect {ticker}.)"
     )
 
     macro_bits = []
@@ -546,8 +546,8 @@ def compute_index_opinion(index_key: str) -> dict[str, Any]:
                 "score": sw_s,
                 "verdict": _label_from_score(sw_s, ("SWING LONG", "SELECTIVE BUY DIPS", "DEFENSIVE / RANGE", "SWING CAUTION")),
                 "reasons": [
-                    f"FII Index Futures leaned short: {fii_net:+,d} net ({fii_lp:.2f}% Long)" if fii_net is not None and fii_lp is not None else "FII positioning loaded from DuckDB",
-                    "Macro snapshot: " + (" | ".join(macro_bits) if macro_bits else "see Command Center"),
+                    f"FII Index Futures leaned short: {fii_net:+,d} net ({fii_lp:.2f}% Long)" if fii_net is not None and fii_lp is not None else "Institutional F&O positioning synced",
+                    "Macro snapshot: " + (" | ".join(macro_bits) if macro_bits else "see Overview Dashboard"),
                     f"Upside Reclaim: {cmap.get('Upside Reclaim Scenario (> 25,458.50)', 'Mean reversion toward Max Pain')}",
                 ],
             },
@@ -587,7 +587,7 @@ def compute_index_opinion(index_key: str) -> dict[str, Any]:
         },
         "agent_votes": agents.to_dict(orient="records"),
         "ai_arbiters": ai_v.to_dict(orient="records"),
-        "disclaimer": "Quantitative 9-agent decision-support output from real DuckDB data — NOT SEBI-registered investment advice.",
+        "disclaimer": "Kautilya quantitative research & decision-support output based on verified market data — NOT SEBI-registered investment advice.",
     }
 
 

@@ -138,8 +138,8 @@ def search_stocks(query: str, limit: int = 15) -> list[dict[str, str]]:
     # Prepend matching NSE Indices so users can search NIFTY 50 / BANKNIFTY / FINNIFTY directly
     if any(k in q for k in ("NIFTY", "BANK", "FIN", "IDX", "INDEX", "IT")):
         idx_entries = [
-            {"symbol": "NIFTY50", "name": "NIFTY 50 Benchmark Index (9-Agent Desk)", "series": "INDEX"},
-            {"symbol": "BANKNIFTY", "name": "NIFTY BANK Index (Live + Desk Context)", "series": "INDEX"},
+            {"symbol": "NIFTY50", "name": "NIFTY 50 Benchmark Index · Kautilya Desk", "series": "INDEX"},
+            {"symbol": "BANKNIFTY", "name": "NIFTY BANK Index · Live & Desk Context", "series": "INDEX"},
             {"symbol": "FINNIFTY", "name": "NIFTY FINANCIAL SERVICES Index", "series": "INDEX"},
             {"symbol": "NIFTYIT", "name": "NIFTY IT Sector Index", "series": "INDEX"},
         ]

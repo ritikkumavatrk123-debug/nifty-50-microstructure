@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>NSE Stock Research Terminal (Moneycontrol Pro Style)</title>
+<title>Kautilya · Equity &amp; Derivatives Research</title>
 <style>
   :root{
     --bg:#050914;--card:rgba(15,23,42,.82);--card2:rgba(23,33,58,.9);--border:rgba(148,163,184,.18);
@@ -82,7 +82,7 @@
   .news-card a:hover{color:var(--cyan)}
   .loader{text-align:center;padding:42px;color:var(--cyan);font-weight:700;animation:pulse 1.2s infinite}
 
-  /* Bot Opinion Tab */
+  /* Kautilya Opinion Tab */
   .chip.idx{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.45);color:var(--cyan)}
   .chip.idx:hover{background:rgba(34,211,238,.25);color:#fff}
   .tab.op-tab{border:1px solid rgba(34,211,238,.32);color:#bae6fd}
@@ -127,7 +127,7 @@
 
     <div class="tabs" id="tabBar">
       <button class="tab active" data-v="overview">Overview &amp; Chart</button>
-      <button class="tab op-tab" data-v="opinion">🤖 Bot Opinion</button>
+      <button class="tab op-tab" data-v="opinion">⚖️ Kautilya Opinion</button>
       <button class="tab stock-only" data-v="fundamentals">Fundamentals &amp; Ratios</button>
       <button class="tab stock-only" data-v="financials">Financials (₹ Cr)</button>
       <button class="tab stock-only" data-v="shareholding">Shareholding &amp; Whales</button>
@@ -146,8 +146,8 @@
       </div>
       <div class="panel"><h2>Key Levels &amp; Anchors</h2><div class="quick-kpis" style="margin-top:0" id="opLevels"></div></div>
       <div id="opIndexExtra" style="display:none">
-        <div class="panel"><h2>9-Agent Desk Specialist Votes (Real DuckDB)</h2><div class="twrap"><table id="opAgentsTable"></table></div></div>
-        <div class="panel"><h2>Local AI Arbiters (DeepSeek-R1 &amp; Qwen3 Latest Saved)</h2><div id="opAiArbiters"></div></div>
+        <div class="panel"><h2>Kautilya Research Desk — Pillar Signals</h2><div class="twrap"><table id="opAgentsTable"></table></div></div>
+        <div class="panel"><h2>Kautilya Chief Strategist Notes</h2><div id="opAiArbiters"></div></div>
       </div>
       <div class="disc" id="opDisc"></div>
     </section>
@@ -341,13 +341,20 @@ function renderIndexHero(op) {
     <div class="sh-top">
       <div class="sh-title">
         <h1>${op.symbol} <span class="muted" style="font-size:1rem">(${op.index_ticker || op.symbol})</span></h1>
-        <div class="sh-meta"><span class="badge n50">NSE INDEX · 9-AGENT DESK</span><span>Real DuckDB Snapshot</span><span>·</span><span>Updated ${op.generated_at}</span></div>
+        <div class="sh-meta"><span class="badge n50">NSE INDEX · KAUTILYA DESK</span><span>Verified Market Snapshot</span><span>·</span><span>Updated ${op.generated_at}</span></div>
       </div>
       <div class="price-box">
         <div class="price-big">${fmt(op.last_price)}</div>
         <div class="price-chg ${chg>=0?'pos':'neg'}">${sfmt(chg)} (${sfmt(pchg)}%)</div>
       </div>
     </div>`;
+}
+
+function noteLabel(seat, idx) {
+  const s = String(seat || '').toLowerCase();
+  if (s.includes('7') || s.includes('arbiter') || s.includes('deepseek')) return {title: 'Kautilya Strategic Review', tag: 'MACRO & RISK'};
+  if (s.includes('8') || s.includes('quant') || s.includes('qwen')) return {title: 'Kautilya Quant Cross-Check', tag: 'MODEL CHECK'};
+  return {title: `Kautilya Desk Note #${idx + 1}`, tag: 'VERIFIED'};
 }
 
 function renderOpinion(op) {
@@ -364,14 +371,14 @@ function renderOpinion(op) {
         <div class="gauge-val"><strong style="color:${col}">${op.overall_score}</strong><span>/ 100</span></div>
       </div>
       <div>
-        <div class="muted" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.08em">Bot Quantitative Verdict · ${op.symbol}</div>
+        <div class="muted" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.08em">Kautilya Verdict · ${op.symbol}</div>
         <div style="margin:5px 0"><span class="badge ${bcls}" style="font-size:.9rem;padding:5px 13px">${op.overall_verdict}</span></div>
-        <div class="muted" style="font-size:.76rem">Generated ${op.generated_at} · 100% real data scoring across Investors, Swing, F&amp;O &amp; Intraday</div>
+        <div class="muted" style="font-size:.76rem">Updated ${op.generated_at} · Verified scoring across Investors, Swing, F&amp;O &amp; Intraday</div>
         ${scopeHtml}
       </div>
     </div>
     <div>
-      <button class="ai-btn" id="aiSecondBtn" onclick="askAiOpinion()">🧠 Ask Qwen3 / DeepSeek-R1 Second Opinion</button>
+      <button class="ai-btn" id="aiSecondBtn" onclick="askAiOpinion()">⚖️ Ask Kautilya's Second Opinion</button>
     </div>`;
 
   // 4 segment cards
@@ -422,17 +429,18 @@ function renderOpinion(op) {
     .filter(([,v]) => v !== '—')
     .map(([l,v]) => `<div class="qk"><div class="l">${l}</div><div class="v" style="font-size:.94rem">${v}</div></div>`).join('');
 
-  // Index extra: 9-agent votes & AI arbiters
+  // Index extra: Pillar signals & Chief Strategist Notes
   const extraEl = document.getElementById('opIndexExtra');
   if (op.is_index && op.agent_votes && op.agent_votes.length) {
     extraEl.style.display = 'block';
     document.getElementById('opAgentsTable').innerHTML =
-      `<thead><tr><th>Agent</th><th>Verdict</th><th class="num">Conf %</th><th>Key Anchor</th><th>Actionable View</th></tr></thead><tbody>` +
+      `<thead><tr><th>Research Pillar</th><th>Signal</th><th class="num">Conviction</th><th>Key Anchor</th><th>Actionable View</th></tr></thead><tbody>` +
       op.agent_votes.map(a => `<tr><td><strong>${a.agent}</strong></td><td><span class="badge ${String(a.verdict).toUpperCase().includes('BULL')?'bull':String(a.verdict).toUpperCase().includes('BEAR')||String(a.verdict).toUpperCase().includes('CAUT')?'bear':'amb'}">${a.verdict}</span></td><td class="num">${a.confidence_pct}%</td><td style="white-space:normal;max-width:280px">${a.key_anchor}</td><td style="white-space:normal;max-width:300px">${a.actionable_view}</td></tr>`).join('') +
       `</tbody>`;
-    document.getElementById('opAiArbiters').innerHTML = (op.ai_arbiters || []).map(x =>
-      `<div style="background:rgba(7,12,26,.65);border:1px solid var(--border);border-radius:11px;padding:12px 14px;margin-bottom:9px"><div style="margin-bottom:5px"><strong>${x.seat}</strong> · <span class="badge n50">${x.model_used}</span></div><div style="font-size:.82rem;color:#cbd5e1;white-space:pre-wrap">${x.answer}</div></div>`
-    ).join('') || '<div class="muted">No saved AI arbiter verdicts yet.</div>';
+    document.getElementById('opAiArbiters').innerHTML = (op.ai_arbiters || []).map((x, idx) => {
+      const nl = noteLabel(x.seat, idx);
+      return `<div style="background:rgba(7,12,26,.65);border:1px solid var(--border);border-radius:11px;padding:12px 14px;margin-bottom:9px"><div style="margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>${nl.title}</strong><span class="badge n50">${nl.tag}</span></div><div style="font-size:.82rem;color:#cbd5e1;white-space:pre-wrap">${x.answer}</div></div>`;
+    }).join('') || '<div class="muted">No saved strategist notes yet.</div>';
   } else {
     extraEl.style.display = 'none';
   }
@@ -443,20 +451,19 @@ async function askAiOpinion() {
   const btn = document.getElementById('aiSecondBtn');
   const box = document.getElementById('aiSecondBox');
   btn.disabled = true;
-  btn.textContent = '⏳ Running Qwen3 / DeepSeek-R1 on CPU (~15–35s)...';
+  btn.textContent = "⏳ Kautilya is preparing a second opinion...";
   box.style.display = 'block';
-  box.innerHTML = '<span style="color:var(--cyan)">Running local AI failover router on CPU (num_gpu=0) grounded strictly in real computed metrics...</span>';
+  box.innerHTML = '<span style="color:var(--cyan)">Synthesizing verified fundamentals, trend structure, F&amp;O positioning &amp; key risk levels...</span>';
   try {
     const res = await fetch(`/api/stock/${encodeURIComponent(CUR_SYM)}/ai-opinion`, {method: 'POST'});
     const j = await res.json();
-    if (!res.ok) throw new Error(j.detail || 'AI router error');
-    const fb = j.fallback_used ? ' · <span class="badge amb">BACKUP USED</span>' : ' · <span class="badge bull">PRIMARY</span>';
-    box.innerHTML = `<div style="margin-bottom:8px;font-weight:700;color:#c4b5fd">🧠 Local AI Second Opinion (${j.symbol}) · Model: <code>${j.model_used}</code> (${j.elapsed_sec}s)${fb}</div><div>${j.answer.replace(/</g,'&lt;')}</div>`;
+    if (!res.ok) throw new Error(j.detail || 'Unable to generate opinion right now');
+    box.innerHTML = `<div style="margin-bottom:8px;font-weight:700;color:#c4b5fd;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><span>⚖️ Kautilya's Second Opinion · ${j.symbol}</span><span class="badge n50">VERIFIED BRIEF · ${j.elapsed_sec}s</span></div><div>${j.answer.replace(/</g,'&lt;')}</div>`;
   } catch (e) {
-    box.innerHTML = `<span style="color:var(--red)">AI Second Opinion failed: ${e.message}</span>`;
+    box.innerHTML = `<span style="color:var(--red)">Kautilya could not complete the request: ${e.message}</span>`;
   } finally {
     btn.disabled = false;
-    btn.textContent = '🧠 Ask Qwen3 / DeepSeek-R1 Second Opinion';
+    btn.textContent = "⚖️ Ask Kautilya's Second Opinion";
   }
 }
 
