@@ -28,6 +28,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
+import stock_opinion
 import stock_research
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -204,6 +205,41 @@ def api_stock_dossier(symbol: str, force: bool = Query(False)) -> JSONResponse:
 @app.get("/api/stock/{symbol}/chart")
 def api_stock_chart(symbol: str, period: str = Query("1y", pattern="^(1mo|3mo|6mo|1y|5y)$")) -> JSONResponse:
     return JSONResponse(stock_research.get_stock_chart(symbol, period=period))
+
+
+@app.get("/api/stock/{symbol}/opinion")
+def api_stock_opinion(symbol: str) -> JSONResponse:
+    sym = symbol.upper().strip()
+    if sym in {"NIFTY", "NIFTY50", "BANKNIFTY", "NIFTYBANK", "FINNIFTY", "NIFTYIT"}:
+        return JSONResponse(stock_opinion.compute_index_opinion(sym))
+    try:
+        dossier = stock_research.get_stock_dossier(sym)
+        return JSONResponse(dossier.get("opinion") or stock_opinion.compute_stock_opinion(dossier))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/index-opinion/{index_key}")
+def api_index_opinion(index_key: str) -> JSONResponse:
+    try:
+        return JSONResponse(stock_opinion.compute_index_opinion(index_key))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/stock/{symbol}/ai-opinion")
+def api_stock_ai_opinion(symbol: str) -> JSONResponse:
+    sym = symbol.upper().strip()
+    try:
+        if sym in {"NIFTY", "NIFTY50", "BANKNIFTY", "NIFTYBANK", "FINNIFTY", "NIFTYIT"}:
+            op = stock_opinion.compute_index_opinion(sym)
+        else:
+            dossier = stock_research.get_stock_dossier(sym)
+            op = dossier.get("opinion") or stock_opinion.compute_stock_opinion(dossier)
+        ai_res = stock_opinion.generate_ai_second_opinion(op)
+        return JSONResponse(ai_res)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/files/{filename}")

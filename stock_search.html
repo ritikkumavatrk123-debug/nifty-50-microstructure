@@ -81,6 +81,33 @@
   .news-card a{color:#e2e8f0;text-decoration:none;font-weight:600;font-size:.86rem}
   .news-card a:hover{color:var(--cyan)}
   .loader{text-align:center;padding:42px;color:var(--cyan);font-weight:700;animation:pulse 1.2s infinite}
+
+  /* Bot Opinion Tab */
+  .chip.idx{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.45);color:var(--cyan)}
+  .chip.idx:hover{background:rgba(34,211,238,.25);color:#fff}
+  .tab.op-tab{border:1px solid rgba(34,211,238,.32);color:#bae6fd}
+  .op-hero{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(16,42,67,.85));border:1px solid rgba(34,211,238,.3);border-radius:16px;padding:18px 22px;margin-bottom:14px}
+  .gauge-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .gauge{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;box-shadow:0 0 24px rgba(34,211,238,.2)}
+  .gauge::after{content:'';position:absolute;inset:9px;background:#091122;border-radius:50%}
+  .gauge-val{position:relative;z-index:2;text-align:center;line-height:1.05}
+  .gauge-val strong{font-size:1.65rem;font-weight:900;display:block}
+  .gauge-val span{font-size:.66rem;color:var(--muted);letter-spacing:.05em}
+  .seg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:13px;margin-bottom:14px}
+  .seg-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;transition:border-color .2s,transform .2s}
+  .seg-card:hover{border-color:rgba(34,211,238,.45);transform:translateY(-2px)}
+  .seg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .seg-title{font-weight:800;font-size:.93rem}
+  .seg-bar{height:9px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden}
+  .seg-fill{height:100%;border-radius:999px;transition:width .75s cubic-bezier(.22,1,.36,1)}
+  .seg-list{margin:2px 0 0;padding-left:17px;font-size:.8rem;color:#cbd5e1;display:flex;flex-direction:column;gap:5px}
+  .ai-btn{background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#06101f;border:none;border-radius:11px;padding:11px 16px;font-weight:800;font-size:.84rem;cursor:pointer;box-shadow:0 6px 20px rgba(139,92,246,.32);transition:.2s}
+  .ai-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .ai-btn:disabled{opacity:.55;cursor:wait}
+  .ai-box{background:rgba(9,16,34,.92);border:1px solid rgba(139,92,246,.42);border-radius:13px;padding:14px 16px;margin-bottom:14px;white-space:pre-wrap;font-size:.84rem;line-height:1.55;display:none}
+  .disc{font-size:.74rem;color:var(--muted);padding:10px 13px;border-radius:10px;background:rgba(15,23,42,.6);border:1px dashed rgba(148,163,184,.28);text-align:center}
+  .bull-list,.bear-list{margin:0;padding-left:18px;font-size:.82rem;display:flex;flex-direction:column;gap:6px}
+  .bull-list li::marker{color:var(--green)} .bear-list li::marker{color:var(--red)}
 </style>
 </head>
 <body>
@@ -98,15 +125,32 @@
   <div id="content" style="display:none">
     <div class="stock-hero" id="hero"></div>
 
-    <div class="tabs">
+    <div class="tabs" id="tabBar">
       <button class="tab active" data-v="overview">Overview &amp; Chart</button>
-      <button class="tab" data-v="fundamentals">Fundamentals &amp; Ratios</button>
-      <button class="tab" data-v="financials">Financials (₹ Cr)</button>
-      <button class="tab" data-v="shareholding">Shareholding &amp; Whales</button>
-      <button class="tab" data-v="fno">F&amp;O &amp; Live 5-Depth</button>
-      <button class="tab" data-v="risk">Risk, Tech &amp; Macro</button>
-      <button class="tab" data-v="news">Latest News</button>
+      <button class="tab op-tab" data-v="opinion">🤖 Bot Opinion</button>
+      <button class="tab stock-only" data-v="fundamentals">Fundamentals &amp; Ratios</button>
+      <button class="tab stock-only" data-v="financials">Financials (₹ Cr)</button>
+      <button class="tab stock-only" data-v="shareholding">Shareholding &amp; Whales</button>
+      <button class="tab stock-only" data-v="fno">F&amp;O &amp; Live 5-Depth</button>
+      <button class="tab stock-only" data-v="risk">Risk, Tech &amp; Macro</button>
+      <button class="tab stock-only" data-v="news">Latest News</button>
     </div>
+
+    <section id="v-opinion" class="view">
+      <div class="op-hero" id="opHero"></div>
+      <div class="ai-box" id="aiSecondBox"></div>
+      <div class="seg-grid" id="opSegments"></div>
+      <div class="grid-2">
+        <div class="panel" style="border-color:rgba(52,211,153,.3)"><h2 style="color:var(--green)">Bull Case Triggers</h2><ul class="bull-list" id="opBull"></ul></div>
+        <div class="panel" style="border-color:rgba(248,113,113,.3)"><h2 style="color:var(--red)">Bear Case &amp; Risk Flags</h2><ul class="bear-list" id="opBear"></ul></div>
+      </div>
+      <div class="panel"><h2>Key Levels &amp; Anchors</h2><div class="quick-kpis" style="margin-top:0" id="opLevels"></div></div>
+      <div id="opIndexExtra" style="display:none">
+        <div class="panel"><h2>9-Agent Desk Specialist Votes (Real DuckDB)</h2><div class="twrap"><table id="opAgentsTable"></table></div></div>
+        <div class="panel"><h2>Local AI Arbiters (DeepSeek-R1 &amp; Qwen3 Latest Saved)</h2><div id="opAiArbiters"></div></div>
+      </div>
+      <div class="disc" id="opDisc"></div>
+    </section>
 
     <section id="v-overview" class="view active">
       <div class="panel">
@@ -180,12 +224,39 @@
 </div>
 
 <script>
+const INDEX_SYMS = new Set(['NIFTY','NIFTY50','BANKNIFTY','NIFTYBANK','FINNIFTY','NIFTYIT']);
+const IDX_CHIPS = [
+  {key:'NIFTY50', label:'📊 NIFTY 50'},
+  {key:'BANKNIFTY', label:'🏦 BANKNIFTY'},
+  {key:'FINNIFTY', label:'💳 FINNIFTY'},
+  {key:'NIFTYIT', label:'💻 NIFTY IT'},
+];
 const QUICK = ['RELIANCE','HDFCBANK','ICICIBANK','ETERNAL','TCS','INFY','BHARTIARTL','LT','SBIN','BAJFINANCE','TATAPOWER','HAL','BEL','TRENT','INDIGO'];
-document.getElementById('quickChips').innerHTML = QUICK.map(s => `<span class="chip" onclick="loadStock('${s}')">${s}</span>`).join('');
+document.getElementById('quickChips').innerHTML =
+  IDX_CHIPS.map(x => `<span class="chip idx" onclick="loadStock('${x.key}')">${x.label}</span>`).join('') +
+  QUICK.map(s => `<span class="chip" onclick="loadStock('${s}')">${s}</span>`).join('');
 
 const fmt = (n, d=2) => n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-IN', {minimumFractionDigits:d, maximumFractionDigits:d});
 const sfmt = (n, d=2) => n == null || isNaN(n) ? '—' : (n > 0 ? '+' : '') + Number(n).toFixed(d);
 const kv = (l, v, cls='') => `<div class="kv"><span>${l}</span><strong class="${cls}">${v ?? '—'}</strong></div>`;
+
+function scoreColor(s) {
+  if (s >= 68) return '#34d399';
+  if (s >= 56) return '#22d3ee';
+  if (s >= 44) return '#fbbf24';
+  return '#f87171';
+}
+function scoreBadgeCls(s) {
+  if (s >= 68) return 'bull';
+  if (s >= 56) return 'n50';
+  if (s >= 44) return 'amb';
+  return 'bear';
+}
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.v === name));
+  const tgt = 'v-' + name;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === tgt));
+}
 
 let CUR = null, CUR_SYM = 'RELIANCE', searchTimer = null;
 
@@ -208,12 +279,7 @@ function pick(sym) { qEl.value = sym; ddEl.style.display = 'none'; loadStock(sym
 
 // Sub-tabs
 document.querySelectorAll('.tab').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-    btn.classList.add('active');
-    const tgt = 'v-' + btn.dataset.v;
-    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === tgt));
-  };
+  btn.onclick = () => switchTab(btn.dataset.v);
 });
 
 // Timeframe buttons
@@ -227,20 +293,170 @@ document.querySelectorAll('.tf-btn[data-p]').forEach(btn => {
 });
 
 async function loadStock(rawSym) {
-  const sym = (rawSym || '').trim().toUpperCase().replace('.NS','');
+  const sym = (rawSym || '').trim().toUpperCase().replace(/\s+/g,'').replace('.NS','');
   if (!sym) return;
   CUR_SYM = sym; qEl.value = sym; ddEl.style.display = 'none';
+  document.getElementById('aiSecondBox').style.display = 'none';
+  document.getElementById('aiSecondBox').innerHTML = '';
+
+  if (INDEX_SYMS.has(sym)) {
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('content').style.display = 'none';
+    try {
+      const op = await (await fetch('/api/index-opinion/' + encodeURIComponent(sym))).json();
+      CUR = {symbol: op.symbol, is_index: true, opinion: op};
+      document.querySelectorAll('.stock-only, .tab[data-v="overview"]').forEach(el => el.style.display = 'none');
+      renderIndexHero(op);
+      renderOpinion(op);
+      switchTab('opinion');
+      document.getElementById('content').style.display = 'block';
+    } catch (e) {
+      alert('Failed to load index opinion ' + sym + ': ' + e);
+    } finally {
+      document.getElementById('loading').style.display = 'none';
+    }
+    return;
+  }
+
+  document.querySelectorAll('.stock-only, .tab[data-v="overview"]').forEach(el => el.style.display = '');
   document.getElementById('loading').style.display = 'block';
   document.getElementById('content').style.display = 'none';
   try {
     const res = await fetch('/api/stock/' + encodeURIComponent(sym));
     CUR = await res.json();
     renderAll(CUR);
+    renderOpinion(CUR.opinion);
+    if (document.querySelector('.tab.active')?.style.display === 'none') switchTab('overview');
     document.getElementById('content').style.display = 'block';
   } catch (e) {
     alert('Failed to load ' + sym + ': ' + e);
   } finally {
     document.getElementById('loading').style.display = 'none';
+  }
+}
+
+function renderIndexHero(op) {
+  const chg = op.change ?? 0, pchg = op.p_change ?? 0;
+  document.getElementById('hero').innerHTML = `
+    <div class="sh-top">
+      <div class="sh-title">
+        <h1>${op.symbol} <span class="muted" style="font-size:1rem">(${op.index_ticker || op.symbol})</span></h1>
+        <div class="sh-meta"><span class="badge n50">NSE INDEX · 9-AGENT DESK</span><span>Real DuckDB Snapshot</span><span>·</span><span>Updated ${op.generated_at}</span></div>
+      </div>
+      <div class="price-box">
+        <div class="price-big">${fmt(op.last_price)}</div>
+        <div class="price-chg ${chg>=0?'pos':'neg'}">${sfmt(chg)} (${sfmt(pchg)}%)</div>
+      </div>
+    </div>`;
+}
+
+function renderOpinion(op) {
+  if (!op) {
+    document.getElementById('opHero').innerHTML = '<div class="muted">Opinion data unavailable.</div>';
+    return;
+  }
+  const col = scoreColor(op.overall_score);
+  const bcls = scoreBadgeCls(op.overall_score);
+  const scopeHtml = op.scope_note ? `<div class="muted" style="font-size:.76rem;margin-top:5px">${op.scope_note}</div>` : '';
+  document.getElementById('opHero').innerHTML = `
+    <div class="gauge-wrap">
+      <div class="gauge" style="background:conic-gradient(${col} ${op.overall_score*3.6}deg, rgba(255,255,255,.08) 0deg)">
+        <div class="gauge-val"><strong style="color:${col}">${op.overall_score}</strong><span>/ 100</span></div>
+      </div>
+      <div>
+        <div class="muted" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.08em">Bot Quantitative Verdict · ${op.symbol}</div>
+        <div style="margin:5px 0"><span class="badge ${bcls}" style="font-size:.9rem;padding:5px 13px">${op.overall_verdict}</span></div>
+        <div class="muted" style="font-size:.76rem">Generated ${op.generated_at} · 100% real data scoring across Investors, Swing, F&amp;O &amp; Intraday</div>
+        ${scopeHtml}
+      </div>
+    </div>
+    <div>
+      <button class="ai-btn" id="aiSecondBtn" onclick="askAiOpinion()">🧠 Ask Qwen3 / DeepSeek-R1 Second Opinion</button>
+    </div>`;
+
+  // 4 segment cards
+  document.getElementById('opSegments').innerHTML = (op.segments || []).map(seg => {
+    const sc = scoreColor(seg.score);
+    const sbc = scoreBadgeCls(seg.score);
+    const notFno = seg.verdict === 'NOT F&O ELIGIBLE';
+    return `<div class="seg-card">
+      <div class="seg-head">
+        <div>
+          <div class="seg-title">${seg.segment}</div>
+          <div style="margin-top:5px"><span class="badge ${notFno?'':sbc}">${seg.verdict}</span></div>
+        </div>
+        <strong style="font-size:1.35rem;color:${notFno?'var(--muted)':sc};font-variant-numeric:tabular-nums">${notFno?'N/A':seg.score}</strong>
+      </div>
+      <div class="seg-bar"><div class="seg-fill" style="width:${notFno?0:seg.score}%;background:${sc}"></div></div>
+      <ul class="seg-list">${(seg.reasons||[]).filter(Boolean).map(r=>`<li>${r}</li>`).join('')}</ul>
+    </div>`;
+  }).join('');
+
+  // Bull & Bear
+  document.getElementById('opBull').innerHTML = (op.bull_case||[]).map(x=>`<li>${x}</li>`).join('');
+  document.getElementById('opBear').innerHTML = (op.bear_case||[]).map(x=>`<li>${x}</li>`).join('');
+
+  // Key levels
+  const kl = op.key_levels || {};
+  const levelItems = op.is_index ? [
+    ['Last Level', fmt(kl.current_price)],
+    ['India VIX', kl.vix != null ? fmt(kl.vix) : '—'],
+    ['Gamma Flip', kl.gamma_flip != null ? fmt(kl.gamma_flip) : '—'],
+    ['Near Futures', kl.near_futures != null ? fmt(kl.near_futures) : '—'],
+    ['Fair Value', kl.near_fair_value != null ? fmt(kl.near_fair_value) : '—'],
+    ['Brent Crude', kl.brent_usd != null ? '$'+fmt(kl.brent_usd) : '—'],
+    ['US 10Y Yield', kl.us10y_pct != null ? fmt(kl.us10y_pct,3)+'%' : '—'],
+    ['Nifty 50 Ref', kl.nifty50_ref != null ? fmt(kl.nifty50_ref) : '—'],
+  ] : [
+    ['Current Price', kl.current_price != null ? '₹'+fmt(kl.current_price) : '—'],
+    ['VWAP', kl.vwap != null ? '₹'+fmt(kl.vwap) : '—'],
+    ['Key Support', kl.support != null ? '₹'+fmt(kl.support) : '—'],
+    ['Key Resistance', kl.resistance != null ? '₹'+fmt(kl.resistance) : '—'],
+    ['SMA 20', kl.sma20 != null ? '₹'+fmt(kl.sma20) : '—'],
+    ['SMA 50', kl.sma50 != null ? '₹'+fmt(kl.sma50) : '—'],
+    ['SMA 200', kl.sma200 != null ? '₹'+fmt(kl.sma200) : '—'],
+    ['Analyst Target', kl.analyst_target_mean != null ? '₹'+fmt(kl.analyst_target_mean) : '—'],
+    ['52W Low / High', (kl.week52_low!=null && kl.week52_high!=null) ? `₹${fmt(kl.week52_low,0)} / ₹${fmt(kl.week52_high,0)}` : '—'],
+  ];
+  document.getElementById('opLevels').innerHTML = levelItems
+    .filter(([,v]) => v !== '—')
+    .map(([l,v]) => `<div class="qk"><div class="l">${l}</div><div class="v" style="font-size:.94rem">${v}</div></div>`).join('');
+
+  // Index extra: 9-agent votes & AI arbiters
+  const extraEl = document.getElementById('opIndexExtra');
+  if (op.is_index && op.agent_votes && op.agent_votes.length) {
+    extraEl.style.display = 'block';
+    document.getElementById('opAgentsTable').innerHTML =
+      `<thead><tr><th>Agent</th><th>Verdict</th><th class="num">Conf %</th><th>Key Anchor</th><th>Actionable View</th></tr></thead><tbody>` +
+      op.agent_votes.map(a => `<tr><td><strong>${a.agent}</strong></td><td><span class="badge ${String(a.verdict).toUpperCase().includes('BULL')?'bull':String(a.verdict).toUpperCase().includes('BEAR')||String(a.verdict).toUpperCase().includes('CAUT')?'bear':'amb'}">${a.verdict}</span></td><td class="num">${a.confidence_pct}%</td><td style="white-space:normal;max-width:280px">${a.key_anchor}</td><td style="white-space:normal;max-width:300px">${a.actionable_view}</td></tr>`).join('') +
+      `</tbody>`;
+    document.getElementById('opAiArbiters').innerHTML = (op.ai_arbiters || []).map(x =>
+      `<div style="background:rgba(7,12,26,.65);border:1px solid var(--border);border-radius:11px;padding:12px 14px;margin-bottom:9px"><div style="margin-bottom:5px"><strong>${x.seat}</strong> · <span class="badge n50">${x.model_used}</span></div><div style="font-size:.82rem;color:#cbd5e1;white-space:pre-wrap">${x.answer}</div></div>`
+    ).join('') || '<div class="muted">No saved AI arbiter verdicts yet.</div>';
+  } else {
+    extraEl.style.display = 'none';
+  }
+  document.getElementById('opDisc').textContent = op.disclaimer || '';
+}
+
+async function askAiOpinion() {
+  const btn = document.getElementById('aiSecondBtn');
+  const box = document.getElementById('aiSecondBox');
+  btn.disabled = true;
+  btn.textContent = '⏳ Running Qwen3 / DeepSeek-R1 on CPU (~15–35s)...';
+  box.style.display = 'block';
+  box.innerHTML = '<span style="color:var(--cyan)">Running local AI failover router on CPU (num_gpu=0) grounded strictly in real computed metrics...</span>';
+  try {
+    const res = await fetch(`/api/stock/${encodeURIComponent(CUR_SYM)}/ai-opinion`, {method: 'POST'});
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.detail || 'AI router error');
+    const fb = j.fallback_used ? ' · <span class="badge amb">BACKUP USED</span>' : ' · <span class="badge bull">PRIMARY</span>';
+    box.innerHTML = `<div style="margin-bottom:8px;font-weight:700;color:#c4b5fd">🧠 Local AI Second Opinion (${j.symbol}) · Model: <code>${j.model_used}</code> (${j.elapsed_sec}s)${fb}</div><div>${j.answer.replace(/</g,'&lt;')}</div>`;
+  } catch (e) {
+    box.innerHTML = `<span style="color:var(--red)">AI Second Opinion failed: ${e.message}</span>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🧠 Ask Qwen3 / DeepSeek-R1 Second Opinion';
   }
 }
 

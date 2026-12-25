@@ -31,6 +31,8 @@ import requests
 import yfinance as yf
 from bs4 import BeautifulSoup
 
+import stock_opinion
+
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "nifty_microstructure.duckdb"
@@ -133,6 +135,16 @@ def search_stocks(query: str, limit: int = 15) -> list[dict[str, str]]:
         elif q in nm:
             contains_name.append(s)
     hits = (exact + prefix + contains_sym + contains_name)[:limit]
+    # Prepend matching NSE Indices so users can search NIFTY 50 / BANKNIFTY / FINNIFTY directly
+    if any(k in q for k in ("NIFTY", "BANK", "FIN", "IDX", "INDEX", "IT")):
+        idx_entries = [
+            {"symbol": "NIFTY50", "name": "NIFTY 50 Benchmark Index (9-Agent Desk)", "series": "INDEX"},
+            {"symbol": "BANKNIFTY", "name": "NIFTY BANK Index (Live + Desk Context)", "series": "INDEX"},
+            {"symbol": "FINNIFTY", "name": "NIFTY FINANCIAL SERVICES Index", "series": "INDEX"},
+            {"symbol": "NIFTYIT", "name": "NIFTY IT Sector Index", "series": "INDEX"},
+        ]
+        idx_hits = [e for e in idx_entries if q in e["symbol"] or q in e["name"].upper() or q in ("IDX", "INDEX")]
+        hits = (idx_hits + hits)[:limit]
     return hits
 
 
@@ -555,5 +567,6 @@ def get_stock_dossier(symbol: str, force: bool = False) -> dict[str, Any]:
         "duckdb_context": db_ctx,
         "news": news,
     }
+    payload["opinion"] = stock_opinion.compute_stock_opinion(payload)
     _dossier_cache[sym] = (now, payload)
     return payload
