@@ -162,12 +162,9 @@ def main() -> None:
     fut_df = pd.read_csv(MICRO_DIR / "futures_term_structure.csv")
     opt_df = pd.read_csv(MICRO_DIR / "option_chain_greeks.csv")
 
-    # Combined Point Contribution + Sensitivity table
-    pts_sens_df = pts_df.merge(
-        sens_df[["symbol", "full_mcap_cr", "iwf_yf", "implied_iwf", "ff_mcap_nse_est_cr", "pts_per_rs1", "pts_per_1pct", "rs_move_for_1pt"]],
-        on="symbol",
-        how="left",
-    )
+    # Combined Point Contribution + Official NSE Sensitivity table
+    sens_cols = [c for c in ["symbol", "total_mcap_cr", "official_iwf", "official_ffmc_cr", "pts_per_rs1", "pts_per_1pct", "rs_move_for_1pt", "impact_cost_pct", "delivery_pct"] if c in sens_df.columns]
+    pts_sens_df = pts_df.merge(sens_df[sens_cols], on="symbol", how="left")
 
     weights_df = pd.read_csv(DATA_DIR / "nifty50_master.csv")
     fii_dii_df = _clean_df(flows["nse_fii_dii_cash"])
@@ -194,9 +191,7 @@ def main() -> None:
         "12_Option_Chain_GEX": opt_df,
     }
 
-    # 3. Write DuckDB database + Parquet archive
-    if DB_PATH.exists():
-        DB_PATH.unlink()
+    # 3. Write DuckDB database + Parquet archive (CREATE OR REPLACE preserves all other layer tables!)
     con = duckdb.connect(str(DB_PATH))
     try:
         for tbl_name, df in sheets.items():
@@ -204,14 +199,14 @@ def main() -> None:
             if df.empty:
                 continue
             con.register("_tmp_df", df)
-            con.execute(f"CREATE TABLE {sql_name} AS SELECT * FROM _tmp_df")
+            con.execute(f"CREATE OR REPLACE TABLE {sql_name} AS SELECT * FROM _tmp_df")
             con.unregister("_tmp_df")
             df.to_parquet(PARQUET_DIR / f"{sql_name}.parquet", index=False)
         # Benchmark one analytical join query in DuckDB
         tq0 = time.perf_counter()
         sample_q = con.execute(
             """
-            SELECT p.symbol, p.industry, p.weight_pct, p.point_contribution, p.pts_per_1pct, p.implied_iwf
+            SELECT p.symbol, p.industry, p.weight_pct, p.point_contribution, p.pts_per_1pct, p.official_iwf
             FROM point_contrib_sens p
             ORDER BY ABS(p.point_contribution) DESC
             LIMIT 5

@@ -67,6 +67,11 @@ def export_payload() -> dict[str, Any]:
     # Load live summary numbers cleanly
     micro_sum = json.loads((DATA_DIR / "microstructure" / "microstructure_summary.json").read_text(encoding="utf-8"))
     l5 = micro_sum["layer_5_options_greeks_gex"]
+    n50_row = next((m for m in macro if m.get("ticker") == "NIFTY 50"), {})
+    spot_last = float(n50_row.get("last") or l5.get("spot_price") or 0.0)
+    spot_prev = float(n50_row.get("prev_close") or spot_last)
+    spot_chg = float(n50_row.get("change") or (spot_last - spot_prev))
+    spot_pct = float(n50_row.get("pct_change") or ((spot_chg / spot_prev * 100.0) if spot_prev else 0.0))
 
     # Add Seat #9 Whale Specialist card dynamically
     whale_card = {
@@ -75,8 +80,8 @@ def export_payload() -> dict[str, Any]:
         "verdict": "PIN-BATTLE",
         "bias_score": 0,
         "confidence_pct": 76,
-        "key_anchor": "HDFCBANK & BHARTIARTL Absorption Walls; ICICIBANK Accum; NETWORK18 ₹1,779 Cr Block; 25500 CE/25400 PE Traps",
-        "actionable_view": "Respect 25,400-25,500 pin; fade breakouts until GIFT clears ask walls or absorption resolves.",
+        "key_anchor": "Live NSE delivery/absorption walls + Bulk/Block/SAST + Option ΔOI traps",
+        "actionable_view": "Monitor live absorption walls & option ΔOI spikes around Gamma Flip.",
     }
     agents.append(whale_card)
 
@@ -84,10 +89,10 @@ def export_payload() -> dict[str, Any]:
         "generated_at": dt.datetime.now().strftime("%d-%b-%Y %H:%M IST"),
         "table_count": table_count,
         "spot": {
-            "last": 25526.0,
-            "prev_close": 25465.2,
-            "change": 60.8,
-            "pct_change": 0.24,
+            "last": spot_last,
+            "prev_close": spot_prev,
+            "change": spot_chg,
+            "pct_change": spot_pct,
             "gamma_flip": l5["gamma_flip_level"],
             "call_wall": l5["call_wall_strike"],
             "put_wall": l5["put_wall_strike"],

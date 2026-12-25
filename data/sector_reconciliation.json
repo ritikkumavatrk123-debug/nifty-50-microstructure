@@ -1,6 +1,6 @@
 {
   "sources": {
-    "nse_heatmap_last_updated": "23-Dec-2026 16:00:27",
+    "nse_heatmap_last_updated": "24-Dec-2026 11:15:52",
     "stockmojo_as_of": "23 Dec 2026",
     "factsheet_as_on": "November 30, 2026",
     "factsheet_url": "https://www.niftyindices.com/Factsheet/ind_nifty50.pdf",
@@ -47,8 +47,8 @@
       "weight_pct": 39.3442,
       "factsheet_weight_pct": 39.18,
       "delta_vs_factsheet": 0.18,
-      "sector_weighted_p_change": 0.419,
-      "index_impact_pct": 0.165
+      "sector_weighted_p_change": -0.378,
+      "index_impact_pct": -0.1488
     },
     {
       "industry": "Oil, Gas & Consumable Fuels",
@@ -62,8 +62,8 @@
       "weight_pct": 8.4866,
       "factsheet_weight_pct": 9.15,
       "delta_vs_factsheet": -0.66,
-      "sector_weighted_p_change": -0.107,
-      "index_impact_pct": -0.0091
+      "sector_weighted_p_change": -0.551,
+      "index_impact_pct": -0.0468
     },
     {
       "industry": "Information Technology",
@@ -78,8 +78,8 @@
       "weight_pct": 7.7269,
       "factsheet_weight_pct": 7.91,
       "delta_vs_factsheet": -0.18,
-      "sector_weighted_p_change": -1.39,
-      "index_impact_pct": -0.1074
+      "sector_weighted_p_change": -0.987,
+      "index_impact_pct": -0.0762
     },
     {
       "industry": "Automobile and Auto Components",
@@ -95,8 +95,8 @@
       "weight_pct": 6.5173,
       "factsheet_weight_pct": 6.41,
       "delta_vs_factsheet": 0.11,
-      "sector_weighted_p_change": 0.145,
-      "index_impact_pct": 0.0094
+      "sector_weighted_p_change": -0.722,
+      "index_impact_pct": -0.047
     },
     {
       "industry": "Fast Moving Consumer Goods",
@@ -111,8 +111,8 @@
       "weight_pct": 5.5477,
       "factsheet_weight_pct": 5.44,
       "delta_vs_factsheet": 0.11,
-      "sector_weighted_p_change": 0.886,
-      "index_impact_pct": 0.0492
+      "sector_weighted_p_change": -1.59,
+      "index_impact_pct": -0.0883
     },
     {
       "industry": "Telecommunication",
@@ -124,8 +124,8 @@
       "weight_pct": 5.1279,
       "factsheet_weight_pct": 5.4,
       "delta_vs_factsheet": -0.27,
-      "sector_weighted_p_change": 0.0,
-      "index_impact_pct": 0.0
+      "sector_weighted_p_change": -2.7,
+      "index_impact_pct": -0.1385
     },
     {
       "industry": "Healthcare",
@@ -141,8 +141,8 @@
       "weight_pct": 4.908,
       "factsheet_weight_pct": 4.52,
       "delta_vs_factsheet": 0.39,
-      "sector_weighted_p_change": 0.359,
-      "index_impact_pct": 0.0176
+      "sector_weighted_p_change": -0.388,
+      "index_impact_pct": -0.019
     },
     {
       "industry": "Construction",
@@ -154,8 +154,8 @@
       "weight_pct": 4.2483,
       "factsheet_weight_pct": 4.07,
       "delta_vs_factsheet": 0.18,
-      "sector_weighted_p_change": 0.62,
-      "index_impact_pct": 0.0263
+      "sector_weighted_p_change": -1.55,
+      "index_impact_pct": -0.0658
     },
     {
       "industry": "Metals & Mining",
@@ -170,8 +170,8 @@
       "weight_pct": 3.9684,
       "factsheet_weight_pct": 4.05,
       "delta_vs_factsheet": -0.08,
-      "sector_weighted_p_change": -0.392,
-      "index_impact_pct": -0.0155
+      "sector_weighted_p_change": 0.189,
+      "index_impact_pct": 0.0075
     },
     {
       "industry": "Consumer Services",
@@ -184,8 +184,8 @@
       "weight_pct": 3.4186,
       "factsheet_weight_pct": 3.2,
       "delta_vs_factsheet": 0.22,
-      "sector_weighted_p_change": 2.145,
-      "index_impact_pct": 0.0733
+      "sector_weighted_p_change": -0.814,
+      "index_impact_pct": -0.0278
     },
     {
       "industry": "Consumer Durables",
@@ -198,8 +198,8 @@
       "weight_pct": 2.6589,
       "factsheet_weight_pct": 2.56,
       "delta_vs_factsheet": 0.1,
-      "sector_weighted_p_change": 1.037,
-      "index_impact_pct": 0.0276
+      "sector_weighted_p_change": -0.942,
+      "index_impact_pct": -0.0251
     },
     {
       "industry": "Power",
@@ -212,8 +212,8 @@
       "weight_pct": 2.3191,
       "factsheet_weight_pct": 2.37,
       "delta_vs_factsheet": -0.05,
-      "sector_weighted_p_change": 0.221,
-      "index_impact_pct": 0.0052
+      "sector_weighted_p_change": -0.093,
+      "index_impact_pct": -0.0021
     },
     {
       "industry": "Services",
@@ -226,8 +226,8 @@
       "weight_pct": 2.2491,
       "factsheet_weight_pct": 2.26,
       "delta_vs_factsheet": -0.01,
-      "sector_weighted_p_change": -0.336,
-      "index_impact_pct": -0.0075
+      "sector_weighted_p_change": -0.271,
+      "index_impact_pct": -0.0061
     },
     {
       "industry": "Construction Materials",
@@ -240,8 +240,8 @@
       "weight_pct": 2.1891,
       "factsheet_weight_pct": 2.27,
       "delta_vs_factsheet": -0.08,
-      "sector_weighted_p_change": 1.015,
-      "index_impact_pct": 0.0223
+      "sector_weighted_p_change": -0.976,
+      "index_impact_pct": -0.0214
     },
     {
       "industry": "Capital Goods",
@@ -253,8 +253,8 @@
       "weight_pct": 1.2895,
       "factsheet_weight_pct": 1.22,
       "delta_vs_factsheet": 0.07,
-      "sector_weighted_p_change": -0.48,
-      "index_impact_pct": -0.0062
+      "sector_weighted_p_change": -0.8,
+      "index_impact_pct": -0.0103
     }
   ],
   "heatmap_overlap": [
@@ -319,8 +319,8 @@
       ],
       "in_nifty50_combined_weight_pct": 100.0,
       "outside_nifty50_count": 0,
-      "avg_p_change": 0.19,
-      "last_updated": "23-Dec-2026 16:00:27"
+      "avg_p_change": -0.56,
+      "last_updated": "24-Dec-2026 11:15:52"
     },
     {
       "key": "nifty_finsrv25_50",
@@ -345,8 +345,8 @@
       ],
       "in_nifty50_combined_weight_pct": 39.34,
       "outside_nifty50_count": 8,
-      "avg_p_change": 0.67,
-      "last_updated": "23-Dec-2026 16:00:27"
+      "avg_p_change": 0.19,
+      "last_updated": "24-Dec-2026 11:16:33"
     },
     {
       "key": "nifty_oil_and_gas",
@@ -361,8 +361,8 @@
       ],
       "in_nifty50_combined_weight_pct": 7.71,
       "outside_nifty50_count": 13,
-      "avg_p_change": 0.6,
-      "last_updated": "23-Dec-2026 16:00:27"
+      "avg_p_change": -0.24,
+      "last_updated": "24-Dec-2026 11:16:56"
     },
     {
       "key": "nifty_auto",
@@ -380,8 +380,8 @@
       ],
       "in_nifty50_combined_weight_pct": 6.52,
       "outside_nifty50_count": 10,
-      "avg_p_change": 1.58,
-      "last_updated": "23-Dec-2026 16:00:27"
+      "avg_p_change": -1.22,
+      "last_updated": "24-Dec-2026 11:16:52"
     },
     {
       "key": "nifty_fmcg",
@@ -398,8 +398,8 @@
       ],
       "in_nifty50_combined_weight_pct": 5.55,
       "outside_nifty50_count": 11,
-      "avg_p_change": 0.38,
-      "last_updated": "23-Dec-2026 16:00:27"
+      "avg_p_change": -1.26,
+      "last_updated": "24-Dec-2026 11:15:20"
     },
     {
       "key": "nifty_ms_it_telcm",
@@ -411,8 +411,8 @@
       "in_nifty50_symbols": [],
       "in_nifty50_combined_weight_pct": 0,
       "outside_nifty50_count": 20,
-      "avg_p_change": -0.33,
-      "last_updated": "23-Dec-2026 16:00:27"
+      "avg_p_change": -1.3,
+      "last_updated": "24-Dec-2026 11:15:45"
     },
     {
       "key": "nifty_healthcare",
@@ -430,8 +430,8 @@
       ],
       "in_nifty50_combined_weight_pct": 4.91,
       "outside_nifty50_count": 15,
-      "avg_p_change": 0.36,
-      "last_updated": "23-Dec-2026 16:00:27"
+      "avg_p_change": -0.23,
+      "last_updated": "24-Dec-2026 11:17:03"
     },
     {
       "key": "nifty_reits_realty",
@@ -443,8 +443,8 @@
       "in_nifty50_symbols": [],
       "in_nifty50_combined_weight_pct": 0,
       "outside_nifty50_count": 15,
-      "avg_p_change": 0.88,
-      "last_updated": "23-Dec-2026 16:00:27"
+      "avg_p_change": -0.84,
+      "last_updated": "24-Dec-2026 11:16:25"
     },
     {
       "key": "nifty_metal",
@@ -461,8 +461,8 @@
       ],
       "in_nifty50_combined_weight_pct": 3.97,
       "outside_nifty50_count": 11,
-      "avg_p_change": 0.51,
-      "last_updated": "23-Dec-2026 16:00:27"
+      "avg_p_change": -0.07,
+      "last_updated": "24-Dec-2026 11:15:45"
     },
     {
       "key": "nifty_it_reference",
@@ -479,8 +479,8 @@
       ],
       "in_nifty50_combined_weight_pct": 7.73,
       "outside_nifty50_count": 6,
-      "avg_p_change": -0.97,
-      "last_updated": "23-Dec-2026 16:00:27"
+      "avg_p_change": -1.52,
+      "last_updated": "24-Dec-2026 11:15:51"
     }
   ]
 }

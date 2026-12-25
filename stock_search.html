@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NSE Stock Research Terminal (Moneycontrol Pro Style)</title>
+<style>
+  :root{
+    --bg:#050914;--card:rgba(15,23,42,.82);--card2:rgba(23,33,58,.9);--border:rgba(148,163,184,.18);
+    --text:#eef2ff;--muted:#94a3b8;--cyan:#22d3ee;--blue:#60a5fa;--green:#34d399;--red:#f87171;--amber:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:18px 20px 36px;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .wrap{max-width:1440px;margin:0 auto}
+
+  /* Search Bar */
+  .search-hero{background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(20,34,64,.88));border:1px solid var(--border);border-radius:18px;padding:18px 20px;margin-bottom:14px;position:relative;z-index:50;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+  .search-row{display:flex;gap:10px;align-items:center;position:relative}
+  .search-input{flex:1;background:#070c1a;border:1px solid rgba(96,165,250,.38);color:var(--text);border-radius:12px;padding:13px 16px;font-size:1rem;font-weight:600;outline:none;transition:.2s}
+  .search-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+  .search-btn{background:linear-gradient(135deg,#60a5fa,#22d3ee);color:#06101f;border:none;border-radius:12px;padding:13px 22px;font-weight:800;font-size:.92rem;cursor:pointer}
+  .dropdown{position:absolute;top:52px;left:0;right:120px;background:#0c1428;border:1px solid rgba(96,165,250,.4);border-radius:12px;max-height:320px;overflow-y:auto;display:none;box-shadow:0 20px 50px rgba(0,0,0,.6);z-index:99}
+  .dd-item{padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(148,163,184,.1);font-size:.86rem}
+  .dd-item:hover{background:rgba(34,211,238,.12)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{padding:4px 10px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;font-size:.73rem;font-weight:700;cursor:pointer;color:#cbd5e1;transition:.16s}
+  .chip:hover{border-color:var(--cyan);color:var(--cyan)}
+
+  /* Hero Stock Banner */
+  .stock-hero{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin-bottom:14px;animation:fadeUp .35s ease}
+  .sh-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  .sh-title h1{margin:0;font-size:1.55rem;letter-spacing:-.02em}
+  .sh-meta{font-size:.78rem;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .badge{padding:3px 9px;border-radius:999px;font-size:.7rem;font-weight:800;border:1px solid var(--border);background:var(--card2)}
+  .badge.n50{background:rgba(34,211,238,.16);color:var(--cyan);border-color:rgba(34,211,238,.4)}
+  .badge.bull{background:rgba(52,211,153,.18);color:var(--green);border-color:rgba(52,211,153,.4)}
+  .badge.bear{background:rgba(248,113,113,.18);color:var(--red);border-color:rgba(248,113,113,.4)}
+  .badge.amb{background:rgba(251,191,36,.16);color:var(--amber);border-color:rgba(251,191,36,.4)}
+  .price-box{text-align:right;font-variant-numeric:tabular-nums}
+  .price-big{font-size:2rem;font-weight:800;line-height:1.1}
+  .price-chg{font-size:.95rem;font-weight:700;margin-top:3px}
+  .pos{color:var(--green)} .neg{color:var(--red)} .amb{color:var(--amber)} .muted{color:var(--muted)}
+
+  .range-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+  .rbox{background:rgba(7,12,26,.65);border:1px solid var(--border);border-radius:11px;padding:10px 13px;font-size:.74rem}
+  .rtrack{height:7px;border-radius:999px;background:linear-gradient(90deg,rgba(248,113,113,.5),rgba(251,191,36,.5),rgba(52,211,153,.5));position:relative;margin:10px 0 6px}
+  .rdot{position:absolute;top:-4px;width:15px;height:15px;border-radius:50%;background:#fff;border:2px solid var(--cyan);transform:translateX(-50%);box-shadow:0 0 10px var(--cyan)}
+  .quick-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin-top:14px}
+  .qk{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
+  .qk .l{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .qk .v{font-size:1.02rem;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+
+  /* Sub-tabs */
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding:5px;border-radius:13px;background:rgba(15,23,42,.7);border:1px solid var(--border)}
+  .tab{flex:1 1 130px;border:none;background:transparent;color:var(--muted);padding:9px 12px;border-radius:9px;font-weight:700;font-size:.81rem;cursor:pointer;transition:.18s}
+  .tab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  .tab.active{background:linear-gradient(135deg,#60a5fa,#22d3ee);color:#06101f;box-shadow:0 4px 16px rgba(56,189,248,.3)}
+
+  .view{display:none;animation:fadeUp .3s ease} .view.active{display:block}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin-bottom:14px}
+  .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px 17px;margin-bottom:14px}
+  .panel h2{margin:0 0 10px;font-size:.98rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(148,163,184,.1);font-size:.81rem;gap:12px}
+  .kv:last-child{border:none}
+  .kv span{color:var(--muted)} .kv strong{font-variant-numeric:tabular-nums;text-align:right}
+  .twrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  th{color:var(--muted);font-weight:700;background:#0c1428}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tf-btn{background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:4px 10px;border-radius:7px;font-size:.74rem;font-weight:700;cursor:pointer}
+  .tf-btn.active{background:var(--cyan);color:#06101f;border-color:var(--cyan)}
+  svg{width:100%;height:auto;display:block;border-radius:11px;background:#070c1a;border:1px solid var(--border)}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 68px;gap:8px;align-items:center;margin-bottom:8px;font-size:.8rem}
+  .bar-t{height:12px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden}
+  .bar-f{height:100%;border-radius:999px;transition:width .7s ease}
+  .news-card{padding:11px 13px;border-bottom:1px solid rgba(148,163,184,.12);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .news-card a{color:#e2e8f0;text-decoration:none;font-weight:600;font-size:.86rem}
+  .news-card a:hover{color:var(--cyan)}
+  .loader{text-align:center;padding:42px;color:var(--cyan);font-weight:700;animation:pulse 1.2s infinite}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="search-hero">
+    <div class="search-row">
+      <input id="q" class="search-input" placeholder="Search ANY NSE Stock — e.g. RELIANCE, HDFCBANK, ETERNAL, TCS, TATAPOWER, SUZLON, HAL..." autocomplete="off" />
+      <button class="search-btn" onclick="loadStock(document.getElementById('q').value)">Search</button>
+      <div id="dd" class="dropdown"></div>
+    </div>
+    <div class="chips" id="quickChips"></div>
+  </div>
+
+  <div id="loading" class="loader" style="display:none">Fetching live NSE quote, 5-depth book, F&amp;O chain, financials &amp; news...</div>
+  <div id="content" style="display:none">
+    <div class="stock-hero" id="hero"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-v="overview">Overview &amp; Chart</button>
+      <button class="tab" data-v="fundamentals">Fundamentals &amp; Ratios</button>
+      <button class="tab" data-v="financials">Financials (₹ Cr)</button>
+      <button class="tab" data-v="shareholding">Shareholding &amp; Whales</button>
+      <button class="tab" data-v="fno">F&amp;O &amp; Live 5-Depth</button>
+      <button class="tab" data-v="risk">Risk, Tech &amp; Macro</button>
+      <button class="tab" data-v="news">Latest News</button>
+    </div>
+
+    <section id="v-overview" class="view active">
+      <div class="panel">
+        <h2>
+          <span id="chartTitle">Price Chart &amp; Moving Averages</span>
+          <div style="display:flex;gap:6px">
+            <button class="tf-btn" data-p="1mo">1M</button>
+            <button class="tf-btn" data-p="3mo">3M</button>
+            <button class="tf-btn" data-p="6mo">6M</button>
+            <button class="tf-btn active" data-p="1y">1Y</button>
+            <button class="tf-btn" data-p="5y">5Y</button>
+          </div>
+        </h2>
+        <div id="priceChart"></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel"><h2>Company Profile</h2><div id="profileBox"></div></div>
+        <div class="panel"><h2>Exchange Microstructure &amp; Nifty 50 Link</h2><div id="microBox"></div></div>
+      </div>
+    </section>
+
+    <section id="v-fundamentals" class="view">
+      <div class="panel"><h2>Analyst Consensus &amp; Price Target</h2><div id="analystBox"></div></div>
+      <div class="grid-4" id="ratioCards"></div>
+    </section>
+
+    <section id="v-financials" class="view">
+      <div class="panel">
+        <h2>
+          <span>Financial Statements (₹ Cr)</span>
+          <div style="display:flex;gap:6px">
+            <button class="tf-btn active" id="finQ" onclick="renderFin('q')">Quarterly</button>
+            <button class="tf-btn" id="finA" onclick="renderFin('a')">Annual</button>
+          </div>
+        </h2>
+        <div id="finChart" style="margin-bottom:14px"></div>
+        <div class="twrap"><table id="finTable"></table></div>
+      </div>
+    </section>
+
+    <section id="v-shareholding" class="view">
+      <div class="grid-2">
+        <div class="panel"><h2>Shareholding Pattern</h2><div id="shBars"></div></div>
+        <div class="panel"><h2>Institutional Delivery &amp; Whale Signal</h2><div id="delivBox"></div></div>
+      </div>
+      <div class="panel"><h2>Named Bulk &amp; Block Deals (NSE Official)</h2><div class="twrap"><table id="dealsTable"></table></div></div>
+    </section>
+
+    <section id="v-fno" class="view">
+      <div class="grid-2">
+        <div class="panel"><h2>Live 5-Depth Order Book (NSE Official)</h2><div id="depthBox"></div></div>
+        <div class="panel"><h2>Active Stock Futures (Near / Next / Far)</h2><div class="twrap"><table id="futTable"></table></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel"><h2>Option Chain — Top Call OI Walls (Resistance)</h2><div class="twrap"><table id="ceTable"></table></div></div>
+        <div class="panel"><h2>Option Chain — Top Put OI Walls (Support)</h2><div class="twrap"><table id="peTable"></table></div></div>
+      </div>
+    </section>
+
+    <section id="v-risk" class="view">
+      <div class="grid-2">
+        <div class="panel"><h2>Volatility, Margins &amp; Technicals</h2><div id="riskBox"></div></div>
+        <div class="panel"><h2>5-Year Nifty Beta &amp; Macro Correlations</h2><div id="macroCorrBox"></div></div>
+      </div>
+    </section>
+
+    <section id="v-news" class="view">
+      <div class="panel"><h2>Latest Real Headlines</h2><div id="newsBox"></div></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const QUICK = ['RELIANCE','HDFCBANK','ICICIBANK','ETERNAL','TCS','INFY','BHARTIARTL','LT','SBIN','BAJFINANCE','TATAPOWER','HAL','BEL','TRENT','INDIGO'];
+document.getElementById('quickChips').innerHTML = QUICK.map(s => `<span class="chip" onclick="loadStock('${s}')">${s}</span>`).join('');
+
+const fmt = (n, d=2) => n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-IN', {minimumFractionDigits:d, maximumFractionDigits:d});
+const sfmt = (n, d=2) => n == null || isNaN(n) ? '—' : (n > 0 ? '+' : '') + Number(n).toFixed(d);
+const kv = (l, v, cls='') => `<div class="kv"><span>${l}</span><strong class="${cls}">${v ?? '—'}</strong></div>`;
+
+let CUR = null, CUR_SYM = 'RELIANCE', searchTimer = null;
+
+// Autocomplete
+const qEl = document.getElementById('q'), ddEl = document.getElementById('dd');
+qEl.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  const val = qEl.value.trim();
+  if (!val) { ddEl.style.display = 'none'; return; }
+  searchTimer = setTimeout(async () => {
+    const r = await (await fetch('/api/stock-search?q=' + encodeURIComponent(val))).json();
+    if (!r.results.length) { ddEl.style.display = 'none'; return; }
+    ddEl.innerHTML = r.results.map(x => `<div class="dd-item" onclick="pick('${x.symbol}')"><span><strong>${x.symbol}</strong> · <span class="muted">${x.name}</span></span><span class="badge">${x.series}</span></div>`).join('');
+    ddEl.style.display = 'block';
+  }, 160);
+});
+qEl.addEventListener('keydown', e => { if (e.key === 'Enter') { ddEl.style.display = 'none'; loadStock(qEl.value); } });
+document.addEventListener('click', e => { if (!e.target.closest('.search-row')) ddEl.style.display = 'none'; });
+function pick(sym) { qEl.value = sym; ddEl.style.display = 'none'; loadStock(sym); }
+
+// Sub-tabs
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    const tgt = 'v-' + btn.dataset.v;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === tgt));
+  };
+});
+
+// Timeframe buttons
+document.querySelectorAll('.tf-btn[data-p]').forEach(btn => {
+  btn.onclick = async () => {
+    document.querySelectorAll('.tf-btn[data-p]').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    const ch = await (await fetch(`/api/stock/${encodeURIComponent(CUR_SYM)}/chart?period=${btn.dataset.p}`)).json();
+    renderChart(ch);
+  };
+});
+
+async function loadStock(rawSym) {
+  const sym = (rawSym || '').trim().toUpperCase().replace('.NS','');
+  if (!sym) return;
+  CUR_SYM = sym; qEl.value = sym; ddEl.style.display = 'none';
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('content').style.display = 'none';
+  try {
+    const res = await fetch('/api/stock/' + encodeURIComponent(sym));
+    CUR = await res.json();
+    renderAll(CUR);
+    document.getElementById('content').style.display = 'block';
+  } catch (e) {
+    alert('Failed to load ' + sym + ': ' + e);
+  } finally {
+    document.getElementById('loading').style.display = 'none';
+  }
+}
+
+function rangeBar(label, low, high, cur, subL='', subH='') {
+  if (low == null || high == null || cur == null || high <= low) return '';
+  const pct = Math.max(2, Math.min(98, ((cur - low) / (high - low)) * 100));
+  return `<div class="rbox"><div style="display:flex;justify-content:space-between"><span class="muted">${label}</span><strong>${pct.toFixed(0)}% of range</strong></div>
+    <div class="rtrack"><div class="rdot" style="left:${pct}%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-variant-numeric:tabular-nums"><span>₹${fmt(low)} ${subL}</span><span>₹${fmt(high)} ${subH}</span></div></div>`;
+}
+
+function renderAll(d) {
+  const n = d.nse || {}, f = d.fundamentals || {}, v = f.valuation || {}, p = f.profitability || {}, h = f.health || {}, an = f.analysts || {}, sh = f.shareholding || {}, db = d.duckdb_context || {};
+  const px = n.last_price ?? f.price_yf;
+  const chg = n.change ?? 0, pchg = n.p_change ?? 0;
+  const n50Badge = db.is_nifty50 ? `<span class="badge n50">NIFTY 50 #${db.nifty50_meta.rank} · ${db.nifty50_meta.official_weight_pct}% Wt</span>` : '';
+  const fnoBadge = d.fno?.is_fno ? `<span class="badge bull">F&amp;O ACTIVE</span>` : `<span class="badge">CASH ONLY</span>`;
+
+  document.getElementById('hero').innerHTML = `
+    <div class="sh-top">
+      <div class="sh-title">
+        <h1>${n.company_name || d.symbol} <span class="muted" style="font-size:1rem">(${d.symbol})</span></h1>
+        <div class="sh-meta">${n50Badge}${fnoBadge}<span>${n.sector || f.profile?.sector || ''}</span><span>·</span><span>${n.industry || f.profile?.industry || ''}</span><span>·</span><span>ISIN: ${n.isin || '—'}</span><span>·</span><span>Updated ${d.fetched_at}</span></div>
+      </div>
+      <div class="price-box">
+        <div class="price-big">₹${fmt(px)}</div>
+        <div class="price-chg ${chg>=0?'pos':'neg'}">${sfmt(chg)} (${sfmt(pchg)}%)</div>
+      </div>
+    </div>
+    <div class="range-grid">
+      ${rangeBar("Day's Range", n.day_low, n.day_high, px)}
+      ${rangeBar("52-Week Range", n.year_low, n.year_high, px, n.year_low_dt?`(${n.year_low_dt})`:'', n.year_high_dt?`(${n.year_high_dt})`:'')}
+    </div>
+    <div class="quick-kpis">
+      <div class="qk"><div class="l">Market Cap</div><div class="v">₹${fmt(n.total_mcap_cr,0)} Cr</div></div>
+      <div class="qk"><div class="l">Free-Float MCap</div><div class="v">₹${fmt(n.ffmc_cr,0)} Cr</div></div>
+      <div class="qk"><div class="l">Official IWF</div><div class="v">${n.iwf ?? '—'}</div></div>
+      <div class="qk"><div class="l">P/E vs Sector</div><div class="v">${n.symbol_pe || v.trailing_pe || '—'} / ${n.sector_pe || '—'}</div></div>
+      <div class="qk"><div class="l">P/B Ratio</div><div class="v">${v.price_to_book ?? '—'}</div></div>
+      <div class="qk"><div class="l">ROE</div><div class="v ${p.roe_pct>15?'pos':''}">${p.roe_pct!=null?p.roe_pct+'%':'—'}</div></div>
+      <div class="qk"><div class="l">Delivery %</div><div class="v">${n.delivery_pct!=null?n.delivery_pct+'%':'—'}</div></div>
+      <div class="qk"><div class="l">Impact Cost</div><div class="v">${n.impact_cost_pct!=null?n.impact_cost_pct+'%':'—'}</div></div>
+      <div class="qk"><div class="l">Circuit Band</div><div class="v" style="font-size:.86rem">${n.price_band || '—'}</div></div>
+    </div>`;
+
+  // Chart
+  renderChart(d.chart_1y);
+
+  // Profile & Micro
+  const pr = f.profile || {};
+  document.getElementById('profileBox').innerHTML = `
+    <p style="font-size:.82rem;color:#cbd5e1;margin:0 0 10px">${pr.summary || 'Company summary unavailable.'}</p>
+    ${kv('Basic Industry', n.basic_industry || pr.industry)}
+    ${kv('Listing Date', n.listing_date)}
+    ${kv('Employees', pr.employees ? fmt(pr.employees,0) : '—')}
+    ${kv('Website', pr.website ? `<a href="${pr.website}" target="_blank" style="color:var(--cyan)">${pr.website}</a>` : '—')}
+    ${kv('Indices', (n.indices || []).slice(0,5).join(', ') || '—')}`;
+
+  const nm = db.nifty50_meta;
+  document.getElementById('microBox').innerHTML = `
+    ${kv('Open / Prev Close', `₹${fmt(n.open)} / ₹${fmt(n.prev_close)}`)}
+    ${kv('VWAP', `₹${fmt(n.vwap)}`)}
+    ${kv('Volume / Turnover', `${fmt(n.volume,0)} · ₹${fmt(n.turnover_cr,1)} Cr`)}
+    ${kv('Issued Shares / Face Value', `${fmt(n.issued_shares,0)} · ₹${n.face_value ?? '—'}`)}
+    ${kv('Delivery Qty / %', `${fmt(n.delivery_qty,0)} (${n.delivery_pct ?? '—'}%)`)}
+    ${nm ? kv('Nifty 50 Weight / Rank', `${nm.official_weight_pct}% (#${nm.rank})`, 'pos') : ''}
+    ${nm ? kv('Index Pts per ₹1 / per 1%', `${nm.pts_per_rs1} / ${nm.pts_per_1pct} pts`) : ''}
+    ${nm ? kv('Today Nifty Impact', `${sfmt(nm.pts_contrib_today,2)} pts`, nm.pts_contrib_today>=0?'pos':'neg') : ''}`;
+
+  // Analyst Target
+  const upCls = (an.upside_pct||0) >= 0 ? 'pos' : 'neg';
+  document.getElementById('analystBox').innerHTML = `
+    <div class="grid-4" style="margin-bottom:0">
+      ${kv('Consensus Rating', an.recommendation ? `<span class="badge ${an.recommendation.includes('BUY')?'bull':'amb'}">${an.recommendation}</span>` : '—')}
+      ${kv('Analysts Covering', an.analyst_count ?? '—')}
+      ${kv('Mean Target / Upside', an.target_mean ? `₹${fmt(an.target_mean)} (${sfmt(an.upside_pct)}%)` : '—', upCls)}
+      ${kv('Low / High Target', `₹${fmt(an.target_low)} / ₹${fmt(an.target_high)}`)}
+    </div>`;
+
+  document.getElementById('ratioCards').innerHTML = `
+    <div class="panel"><h2>Valuation</h2>${kv('Trailing P/E', v.trailing_pe)}${kv('Forward P/E', v.forward_pe)}${kv('Price / Book', v.price_to_book)}${kv('EV / EBITDA', v.ev_to_ebitda)}${kv('EV / Revenue', v.ev_to_revenue)}${kv('Price / Sales', v.price_to_sales)}${kv('Dividend Yield', v.dividend_yield_pct!=null?v.dividend_yield_pct+'%':'—')}</div>
+    <div class="panel"><h2>Profitability</h2>${kv('ROE', p.roe_pct!=null?p.roe_pct+'%':'—')}${kv('ROA', p.roa_pct!=null?p.roa_pct+'%':'—')}${kv('Gross Margin', p.gross_margin_pct!=null?p.gross_margin_pct+'%':'—')}${kv('Operating Margin', p.operating_margin_pct!=null?p.operating_margin_pct+'%':'—')}${kv('Net Profit Margin', p.net_margin_pct!=null?p.net_margin_pct+'%':'—')}</div>
+    <div class="panel"><h2>Growth &amp; Per Share</h2>${kv('Revenue Growth (YoY)', p.revenue_growth_pct!=null?sfmt(p.revenue_growth_pct)+'%':'—', (p.revenue_growth_pct||0)>=0?'pos':'neg')}${kv('Earnings Growth (YoY)', p.earnings_growth_pct!=null?sfmt(p.earnings_growth_pct)+'%':'—', (p.earnings_growth_pct||0)>=0?'pos':'neg')}${kv('Trailing EPS', v.trailing_eps!=null?'₹'+fmt(v.trailing_eps):'—')}${kv('Forward EPS', v.forward_eps!=null?'₹'+fmt(v.forward_eps):'—')}${kv('Book Value / Sh', v.book_value!=null?'₹'+fmt(v.book_value):'—')}</div>
+    <div class="panel"><h2>Balance Sheet Health</h2>${kv('Debt / Equity', h.debt_to_equity)}${kv('Current Ratio', h.current_ratio)}${kv('Quick Ratio', h.quick_ratio)}${kv('Total Cash', h.total_cash_cr!=null?'₹'+fmt(h.total_cash_cr,0)+' Cr':'—')}${kv('Total Debt', h.total_debt_cr!=null?'₹'+fmt(h.total_debt_cr,0)+' Cr':'—')}${kv('Free Cash Flow', h.free_cashflow_cr!=null?'₹'+fmt(h.free_cashflow_cr,0)+' Cr':'—')}</div>`;
+
+  // Financials
+  renderFin('q');
+
+  // Shareholding & Whales
+  document.getElementById('shBars').innerHTML = [
+    ['Promoters / Insiders', sh.promoter_insider_pct, '#60a5fa'],
+    ['Institutions (FII+DII)', sh.institutions_pct, '#34d399'],
+    ['Public & Others', sh.public_others_pct, '#fbbf24'],
+  ].map(([l, val, col]) => `<div class="bar-row"><span>${l}</span><div class="bar-t"><div class="bar-f" style="width:${val||0}%;background:${col}"></div></div><strong>${val!=null?val+'%':'—'}</strong></div>`).join('');
+
+  const ds = db.delivery_signal;
+  document.getElementById('delivBox').innerHTML = `
+    ${kv('Official Delivery %', n.delivery_pct!=null?n.delivery_pct+'%':'—')}
+    ${kv('Delivery Qty', fmt(n.delivery_qty,0))}
+    ${ds ? kv('Delivery Value (₹ Cr)', '₹'+fmt(ds.deliv_value_cr,1)) : ''}
+    ${ds ? kv('Whale Signal', `<span class="badge ${ds.signal==='ACCUMULATION'?'bull':ds.signal==='DISTRIBUTION'?'bear':'amb'}">${ds.signal}</span>`) : ''}
+    ${ds ? kv('Absorption Ratio', fmt(ds.whale_abs_ratio,1)+'x') : ''}
+    ${kv('Short Selling Qty (latest NSE)', fmt(db.short_qty || 0, 0))}`;
+
+  document.getElementById('dealsTable').innerHTML = (db.whale_deals && db.whale_deals.length)
+    ? `<thead><tr><th>Date</th><th>Type</th><th>Client</th><th>Side</th><th class="num">Qty</th><th class="num">Avg Px</th><th class="num">₹ Cr</th></tr></thead><tbody>${db.whale_deals.map(x=>`<tr><td>${x.date}</td><td>${x.deal_type}</td><td>${x.client_name}</td><td><span class="badge ${x.buy_sell==='BUY'?'bull':'bear'}">${x.buy_sell}</span></td><td class="num">${fmt(x.qty,0)}</td><td class="num">₹${fmt(x.avg_price)}</td><td class="num"><strong>₹${fmt(x.deal_value_cr,1)}</strong></td></tr>`).join('')}</tbody>`
+    : '<tbody><tr><td class="muted">No Bulk/Block deals recorded in latest NSE snapshot for this stock.</td></tr></tbody>';
+
+  // F&O & Live Depth
+  const depth = n.depth_5 || [];
+  const hasDepth = depth.some(x => x.bid_qty > 0 || x.ask_qty > 0);
+  const maxQ = Math.max(...depth.map(x => Math.max(x.bid_qty, x.ask_qty)), 1);
+  document.getElementById('depthBox').innerHTML = hasDepth
+    ? `<div class="muted" style="margin-bottom:8px">Live 5-Depth OBI: <strong class="${(n.obi_l5||0)>=0?'pos':'neg'}">${sfmt(n.obi_l5,3)}</strong> · Total Buy ${fmt(n.total_buy_qty,0)} vs Sell ${fmt(n.total_sell_qty,0)}</div>` +
+      depth.map(r => `<div style="display:grid;grid-template-columns:1fr 82px 82px 1fr;gap:8px;align-items:center;margin-bottom:6px;font-size:.8rem;font-variant-numeric:tabular-nums">
+        <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center"><span class="pos">${fmt(r.bid_qty,0)}</span><div style="height:14px;border-radius:3px;background:rgba(52,211,153,.58);width:${(r.bid_qty/maxQ*100).toFixed(0)}%"></div></div>
+        <strong class="pos" style="text-align:right">${fmt(r.bid_price)}</strong>
+        <strong class="neg">${fmt(r.ask_price)}</strong>
+        <div style="display:flex;gap:6px;align-items:center"><div style="height:14px;border-radius:3px;background:rgba(248,113,113,.58);width:${(r.ask_qty/maxQ*100).toFixed(0)}%"></div><span class="neg">${fmt(r.ask_qty,0)}</span></div>
+      </div>`).join('')
+    : '<div class="muted">Market is currently closed — live NSE 5-depth populates automatically during 09:15–15:30 IST.</div>';
+
+  const fno = d.fno || {};
+  document.getElementById('futTable').innerHTML = fno.is_fno
+    ? `<thead><tr><th>Expiry</th><th class="num">LTP</th><th class="num">Basis</th><th class="num">OI</th><th class="num">Δ OI</th></tr></thead><tbody>${fno.futures.map(x=>`<tr><td><strong>${x.expiry}</strong></td><td class="num">₹${fmt(x.last_price)}</td><td class="num ${(x.basis||0)>=0?'pos':'neg'}">${sfmt(x.basis)}</td><td class="num">${fmt(x.oi,0)}</td><td class="num ${(x.oi_chg||0)>=0?'pos':'neg'}">${sfmt(x.oi_chg,0)}</td></tr>`).join('')}</tbody>`
+    : '<tbody><tr><td class="muted">Not an F&amp;O eligible stock.</td></tr></tbody>';
+
+  const optRows = (arr, title) => (arr && arr.length)
+    ? `<thead><tr><th class="num">Strike</th><th class="num">LTP</th><th class="num">OI</th><th class="num">Δ OI</th></tr></thead><tbody>${arr.map(x=>`<tr><td class="num"><strong>${fmt(x.strike,0)}</strong></td><td class="num">₹${fmt(x.ltp)}</td><td class="num">${fmt(x.oi,0)}</td><td class="num ${(x.oi_chg||0)>=0?'pos':'neg'}">${sfmt(x.oi_chg,0)}</td></tr>`).join('')}</tbody>`
+    : '<tbody><tr><td class="muted">No active option chain.</td></tr></tbody>';
+  document.getElementById('ceTable').innerHTML = optRows(fno.top_calls);
+  document.getElementById('peTable').innerHTML = optRows(fno.top_puts);
+
+  // Risk & Macro
+  const ch = d.chart_1y || {};
+  document.getElementById('riskBox').innerHTML = `
+    ${kv('Daily Volatility', n.daily_vol_pct!=null?n.daily_vol_pct+'%':'—')}
+    ${kv('Annual Volatility', n.annual_vol_pct!=null?n.annual_vol_pct+'%':'—')}
+    ${kv('VaR Margin / Applicable', `${n.var_margin_pct ?? '—'}% / ${n.applicable_margin_pct ?? '—'}%`)}
+    ${kv('Tick Size / Price Band', `₹${n.tick_size ?? '—'} / ${n.price_band || '—'}`)}
+    ${kv('SMA 20 / 50 / 200', `₹${fmt(ch.last_sma20)} / ₹${fmt(ch.last_sma50)} / ₹${fmt(ch.last_sma200)}`)}
+    ${kv('Yahoo Beta', v.beta_yf ?? '—')}`;
+
+  const b5 = db.betas_5y;
+  document.getElementById('macroCorrBox').innerHTML = b5
+    ? `${kv('5Y Beta vs Nifty 50', b5.beta_vs_nifty)}${kv('5Y Approx CAGR', b5.cagr_approx_pct+'%', b5.cagr_approx_pct>=0?'pos':'neg')}${kv('5Y Max Drawdown', b5.max_drawdown_pct+'%', 'neg')}${kv('Best / Worst 1D', `${sfmt(b5.best_1d_pct)}% / ${sfmt(b5.worst_1d_pct)}%`)}${kv('Corr vs Brent Crude', b5.corr_brent)}${kv('Corr vs USD/INR', b5.corr_usdinr)}${kv('Corr vs US 10Y', b5.corr_us10y)}${kv('Corr vs Nasdaq', b5.corr_nasdaq)}`
+    : '<div class="muted">5-year Nifty macro beta matrix is currently computed for Nifty 50 constituents.</div>';
+
+  // News
+  document.getElementById('newsBox').innerHTML = (d.news && d.news.length)
+    ? d.news.map(x => `<div class="news-card"><div><a href="${x.link}" target="_blank">${x.title}</a><div class="muted" style="font-size:.73rem;margin-top:3px">${x.source} · ${x.date}</div></div></div>`).join('')
+    : '<div class="muted">No recent headlines found.</div>';
+}
+
+function renderFin(mode) {
+  document.getElementById('finQ').classList.toggle('active', mode==='q');
+  document.getElementById('finA').classList.toggle('active', mode==='a');
+  const fin = mode === 'q' ? CUR.fundamentals.quarterly_financials : CUR.fundamentals.annual_financials;
+  if (!fin || !fin.rows || !fin.rows.length) {
+    document.getElementById('finTable').innerHTML = '<tbody><tr><td class="muted">Financial statement data unavailable.</td></tr></tbody>';
+    document.getElementById('finChart').innerHTML = '';
+    return;
+  }
+  const periods = [...fin.periods].reverse();
+  document.getElementById('finTable').innerHTML = `<thead><tr><th>Metric</th>${periods.map(p=>`<th class="num">${p}</th>`).join('')}</tr></thead><tbody>${
+    fin.rows.map(r => `<tr><td><strong>${r.metric}</strong></td>${periods.map(p=>`<td class="num ${(r.values[p]||0)<0?'neg':''}">${fmt(r.values[p], r.metric.includes('EPS')?2:0)}</td>`).join('')}</tr>`).join('')
+  }</tbody>`;
+
+  const revRow = fin.rows.find(r => r.metric.startsWith('Revenue'));
+  const npRow = fin.rows.find(r => r.metric.startsWith('Net Profit'));
+  if (revRow) {
+    const W = 760, H = 200, pad = 42;
+    const vals = periods.flatMap(p => [Math.abs(revRow.values[p]||0), npRow?Math.abs(npRow.values[p]||0):0]);
+    const mx = Math.max(...vals, 1);
+    const gw = (W - 2*pad) / periods.length;
+    const bars = periods.map((p, i) => {
+      const rv = revRow.values[p]||0, nv = npRow?(npRow.values[p]||0):0;
+      const rh = Math.abs(rv)/mx*(H-56), nh = Math.abs(nv)/mx*(H-56);
+      const x = pad + i*gw + gw*0.18;
+      return `<rect x="${x}" y="${H-28-rh}" width="${gw*0.28}" height="${rh}" rx="3" fill="#60a5fa"><title>Rev ${p}: ₹${fmt(rv,0)} Cr</title></rect>
+              <rect x="${x+gw*0.32}" y="${H-28-nh}" width="${gw*0.28}" height="${nh}" rx="3" fill="${nv>=0?'#34d399':'#f87171'}"><title>NP ${p}: ₹${fmt(nv,0)} Cr</title></rect>
+              <text x="${pad+i*gw+gw/2}" y="${H-10}" fill="#94a3b8" font-size="10" text-anchor="middle">${p}</text>`;
+    }).join('');
+    document.getElementById('finChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${bars}
+      <text x="${pad}" y="16" fill="#60a5fa" font-size="11">■ Revenue (₹ Cr)</text>
+      <text x="${pad+125}" y="16" fill="#34d399" font-size="11">■ Net Profit (₹ Cr)</text></svg>`;
+  }
+}
+
+function renderChart(ch) {
+  const pts = (ch && ch.points) || [];
+  if (!pts.length) { document.getElementById('priceChart').innerHTML = '<div class="muted">No chart data available.</div>'; return; }
+  document.getElementById('chartTitle').innerHTML = `${ch.symbol} (${ch.period.toUpperCase()}) · <span class="${ch.period_return_pct>=0?'pos':'neg'}">${sfmt(ch.period_return_pct)}%</span>`;
+  const W = 960, H = 290, pad = 46;
+  const closes = pts.map(x => x.close);
+  const allV = pts.flatMap(x => [x.close, x.sma50, x.sma200]).filter(v => v != null);
+  const minV = Math.min(...allV) * 0.99, maxV = Math.max(...allV) * 1.01;
+  const sx = i => pad + (i / Math.max(1, pts.length-1)) * (W - 2*pad);
+  const sy = v => H - 34 - ((v - minV) / Math.max(0.01, maxV - minV)) * (H - 58);
+  const isUp = closes[closes.length-1] >= closes[0];
+  const col = isUp ? '#34d399' : '#f87171';
+  const line = pts.map((x,i) => `${sx(i).toFixed(1)},${sy(x.close).toFixed(1)}`).join(' ');
+  const smaLine = key => {
+    let out = '', started = false;
+    pts.forEach((x,i) => { if (x[key] != null) { out += `${started?'L':'M'}${sx(i).toFixed(1)},${sy(x[key]).toFixed(1)} `; started = true; } });
+    return out;
+  };
+  document.getElementById('priceChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.32"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    <polygon points="${pad},${H-34} ${line} ${W-pad},${H-34}" fill="url(#pg)"/>
+    <polyline points="${line}" fill="none" stroke="${col}" stroke-width="2.3"/>
+    <path d="${smaLine('sma50')}" fill="none" stroke="#fbbf24" stroke-width="1.3" opacity="0.85"/>
+    <path d="${smaLine('sma200')}" fill="none" stroke="#60a5fa" stroke-width="1.4" opacity="0.85"/>
+    <text x="${pad}" y="16" fill="${col}" font-size="11">● Close ₹${fmt(closes[closes.length-1])}</text>
+    <text x="${pad+125}" y="16" fill="#fbbf24" font-size="11">— SMA 50</text>
+    <text x="${pad+200}" y="16" fill="#60a5fa" font-size="11">— SMA 200</text>
+    <text x="${pad}" y="${H-10}" fill="#94a3b8" font-size="10">${pts[0].date}</text>
+    <text x="${W-pad}" y="${H-10}" fill="#94a3b8" font-size="10" text-anchor="end">${pts[pts.length-1].date}</text>
+    <text x="${pad-6}" y="${sy(maxV)+4}" fill="#94a3b8" font-size="9" text-anchor="end">${fmt(maxV,0)}</text>
+    <text x="${pad-6}" y="${sy(minV)+4}" fill="#94a3b8" font-size="9" text-anchor="end">${fmt(minV,0)}</text>
+  </svg>`;
+}
+
+// Auto-load RELIANCE on open so screen is immediately rich!
+loadStock('RELIANCE');
+</script>
+</body>
+</html>

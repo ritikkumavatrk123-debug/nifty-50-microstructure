@@ -44,7 +44,7 @@ def fetch_daily_snapshot_csv(session: requests.Session, ref_date: dt.date | None
         tag = d.strftime("%d%m%Y")
         url = f"https://www.niftyindices.com/Daily_Snapshot/ind_close_all_{tag}.csv"
         resp = session.get(url, headers=HEADERS, timeout=15)
-        if resp.status_code == 200 and len(resp.content) > 500:
+        if resp.status_code == 200 and "Index Name" in resp.text:
             csv_path = MICRO_DIR / f"ind_close_all_{tag}.csv"
             csv_path.write_bytes(resp.content)
             rows = list(csv.DictReader(io.StringIO(resp.text)))
