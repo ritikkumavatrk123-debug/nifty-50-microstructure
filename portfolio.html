@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Kautilya · Portfolio Lab &amp; Concentration X-Ray</title>
+<style>
+  :root{--bg:#050914;--card:rgba(15,23,42,.86);--card2:rgba(23,33,58,.92);--border:rgba(148,163,184,.18);--text:#eef2ff;--muted:#94a3b8;--cyan:#22d3ee;--blue:#60a5fa;--green:#34d399;--red:#f87171;--amber:#fbbf24;--purple:#a78bfa}
+  *{box-sizing:border-box}
+  body{margin:0;padding:18px 20px 36px;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.4}
+  .wrap{max-width:1400px;margin:0 auto}
+  .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+  .head h1{margin:0;font-size:1.35rem;background:linear-gradient(90deg,#fff,#93c5fd,#22d3ee);-webkit-background-clip:text;color:transparent}
+  .sub{font-size:.77rem;color:var(--muted)}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px 17px;margin-bottom:14px}
+  .panel h2{margin:0 0 10px;font-size:.96rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .add-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+  .fg label{display:block;font-size:.7rem;color:var(--muted);margin-bottom:4px;font-weight:700}
+  select,input{background:#070c1a;border:1px solid rgba(96,165,250,.35);color:var(--text);border-radius:9px;padding:8px 11px;font-size:.84rem}
+  .btn{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:9px;font-size:.8rem;font-weight:700;cursor:pointer}
+  .btn.pri{background:linear-gradient(135deg,#60a5fa,#22d3ee);color:#06101f;border:none}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px 15px}
+  .kpi .l{font-size:.69rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .kpi .v{font-size:1.3rem;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+  .pos{color:var(--green)} .neg{color:var(--red)} .amb{color:var(--amber)}
+  .warn{background:rgba(248,113,113,.13);border:1px solid rgba(248,113,113,.4);color:#fecaca;border-radius:11px;padding:10px 13px;font-size:.82rem;margin-bottom:10px}
+  .ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#bbf7d0;border-radius:11px;padding:10px 13px;font-size:.82rem;margin-bottom:10px}
+  .twrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  th{background:#0c1428;color:var(--muted)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .bar-r{display:grid;grid-template-columns:165px 1fr 64px;gap:8px;align-items:center;margin-bottom:8px;font-size:.79rem}
+  .bar-t{height:11px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden}
+  .bar-f{height:100%;border-radius:999px}
+  svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Kautilya · Portfolio Lab &amp; Concentration X-Ray</h1>
+      <div class="sub">Saved privately in your browser · Real-time Nifty 50 prices, weighted Snowflake health, Beta, P/E &amp; sector overlap risk alerts</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" onclick="exportPortfolio()">⬇ Export CSV</button>
+      <button class="btn" onclick="clearPortfolio()">Clear All</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Add Real Holding (Nifty 50 Universe)</h2>
+    <div class="add-row">
+      <div class="fg" style="min-width:200px"><label>Stock Symbol</label><select id="pSym" onchange="prefillPx()"></select></div>
+      <div class="fg"><label>Quantity (Shares)</label><input id="pQty" type="number" min="1" value="10" style="width:120px"/></div>
+      <div class="fg"><label>Avg Buy Price (₹)</label><input id="pAvg" type="number" min="0.1" step="0.05" placeholder="e.g. 1220" style="width:140px"/></div>
+      <button class="btn pri" onclick="addHolding()">+ Add Holding</button>
+    </div>
+  </div>
+
+  <div id="emptyState" class="panel" style="text-align:center;padding:34px;color:var(--muted)">
+    No holdings added yet. Select any real Nifty 50 stock above to inspect its live P&amp;L, Snowflake health score, weighted Beta, and sector concentration X-Ray.
+  </div>
+
+  <div id="portBody" style="display:none">
+    <div class="kpis" id="pKpis"></div>
+    <div id="xrayAlerts"></div>
+    <div class="grid-2">
+      <div class="panel"><h2>Sector Concentration X-Ray</h2><div id="secBars"></div></div>
+      <div class="panel"><h2>Weighted Portfolio Snowflake (5 Pillars)</h2><div id="pRadar"></div></div>
+    </div>
+    <div class="panel">
+      <h2>Holdings Breakdown</h2>
+      <div class="twrap"><table id="pTable"></table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY = 'kautilya_portfolio_v1';
+let MAP = {};
+const fmt = (n, d=2) => n==null||isNaN(n)?'—':Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sfmt = (n, d=2) => n==null||isNaN(n)?'—':(n>0?'+':'')+Number(n).toFixed(d);
+const getH = () => JSON.parse(localStorage.getItem(KEY) || '[]');
+const saveH = arr => localStorage.setItem(KEY, JSON.stringify(arr));
+
+function prefillPx() {
+  const s = document.getElementById('pSym').value;
+  if (MAP[s]?.last_price) document.getElementById('pAvg').value = MAP[s].last_price;
+}
+function addHolding() {
+  const sym = document.getElementById('pSym').value;
+  const qty = Number(document.getElementById('pQty').value);
+  const avg = Number(document.getElementById('pAvg').value);
+  if (!sym || qty <= 0 || avg <= 0) { alert('Enter valid quantity and buy price.'); return; }
+  const arr = getH();
+  const idx = arr.findIndex(x=>x.symbol===sym);
+  if (idx >= 0) {
+    const old = arr[idx];
+    const nq = old.qty + qty;
+    arr[idx] = {symbol:sym, qty:nq, avg:((old.qty*old.avg)+(qty*avg))/nq};
+  } else {
+    arr.push({symbol:sym, qty, avg});
+  }
+  saveH(arr);
+  render();
+}
+function removeHolding(sym) {
+  saveH(getH().filter(x=>x.symbol!==sym));
+  render();
+}
+function clearPortfolio() {
+  if (confirm('Remove all holdings from your browser?')) { saveH([]); render(); }
+}
+
+function render() {
+  const arr = getH();
+  if (!arr.length) {
+    document.getElementById('emptyState').style.display='block';
+    document.getElementById('portBody').style.display='none';
+    return;
+  }
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('portBody').style.display='block';
+
+  let totVal=0, totCost=0, wSf=0, wBeta=0, wPe=0, wDiv=0, peWt=0, betaWt=0;
+  let wP = [0,0,0,0,0];
+  const secVal = {};
+  const enriched = arr.map(h => {
+    const m = MAP[h.symbol] || {};
+    const px = m.last_price || h.avg;
+    const val = h.qty * px;
+    const cost = h.qty * h.avg;
+    const pnl = val - cost;
+    totVal += val; totCost += cost;
+    const sec = m.sector || 'Other';
+    secVal[sec] = (secVal[sec] || 0) + val;
+    return {...h, m, px, val, cost, pnl, pnl_pct: cost?pnl/cost*100:0, sec};
+  });
+  enriched.forEach(x => {
+    const w = x.val / Math.max(1, totVal);
+    wSf += w * (x.m.snowflake_total || 0);
+    wDiv += w * (x.m.div_yield_pct || 0);
+    if (x.m.beta != null) { wBeta += w * x.m.beta; betaWt += w; }
+    if (x.m.pe != null && x.m.pe > 0) { wPe += w * x.m.pe; peWt += w; }
+    wP[0] += w*(x.m.s_val||0); wP[1] += w*(x.m.s_gro||0); wP[2] += w*(x.m.s_per||0); wP[3] += w*(x.m.s_hlt||0); wP[4] += w*(x.m.s_div||0);
+  });
+  const totPnl = totVal - totCost;
+  const pnlPct = totCost ? totPnl / totCost * 100 : 0;
+
+  document.getElementById('pKpis').innerHTML = [
+    ['Portfolio Value', '₹'+fmt(totVal,0), ''],
+    ['Total Invested', '₹'+fmt(totCost,0), ''],
+    ['Unrealized P&L', `${totPnl>=0?'+':''}₹${fmt(totPnl,0)} (${sfmt(pnlPct,1)}%)`, totPnl>=0?'pos':'neg'],
+    ['Weighted Snowflake', `${fmt(wSf,1)} / 30`, wSf>=18?'pos':wSf>=14?'amb':'neg'],
+    ['Portfolio Beta', betaWt>0?fmt(wBeta/betaWt,2):'—', ''],
+    ['Weighted P/E / Div%', `${peWt>0?fmt(wPe/peWt,1)+'x':'—'} · ${fmt(wDiv,2)}%`, ''],
+  ].map(([l,v,c])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('');
+
+  // Concentration X-Ray alerts
+  const secsSorted = Object.entries(secVal).sort((a,b)=>b[1]-a[1]);
+  const alerts = [];
+  secsSorted.forEach(([s,v]) => {
+    const pct = v/totVal*100;
+    if (pct >= 35) alerts.push(`<div class="warn">⚠ <strong>Concentration Risk:</strong> <strong>${pct.toFixed(1)}%</strong> of your portfolio is exposed to <strong>${s}</strong> (threshold 35%). Consider diversifying into uncorrelated sectors.</div>`);
+  });
+  enriched.forEach(x => {
+    const pct = x.val/totVal*100;
+    if (pct >= 30 && enriched.length >= 2) alerts.push(`<div class="warn">⚠ <strong>Single-Stock Risk:</strong> <strong>${x.symbol}</strong> represents <strong>${pct.toFixed(1)}%</strong> of total value.</div>`);
+  });
+  if (!alerts.length) alerts.push(`<div class="ok">✓ <strong>Balanced Allocation:</strong> No single sector exceeds 35% of your portfolio value.</div>`);
+  document.getElementById('xrayAlerts').innerHTML = alerts.join('');
+
+  const palette = ['#22d3ee','#34d399','#60a5fa','#fbbf24','#a78bfa','#f87171'];
+  document.getElementById('secBars').innerHTML = secsSorted.map(([s,v],i)=>{
+    const pct = v/totVal*100;
+    return `<div class="bar-r"><span title="${s}">${s.slice(0,22)}</span><div class="bar-t"><div class="bar-f" style="width:${pct}%;background:${pct>=35?'#f87171':palette[i%palette.length]}"></div></div><strong>${pct.toFixed(1)}%</strong></div>`;
+  }).join('');
+
+  // Portfolio Radar
+  const cx=165, cy=145, R=100;
+  const labels=['Valuation','Growth','Performance','Health','Dividends'];
+  const rings=[2,4,6].map(lv=>`<polygon points="${labels.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return `${cx+Math.cos(a)*R*(lv/6)},${cy+Math.sin(a)*R*(lv/6)}`;}).join(' ')}" fill="none" stroke="rgba(148,163,184,.22)"/>`).join('');
+  const axes=labels.map((l,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return `<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a)*R}" y2="${cy+Math.sin(a)*R}" stroke="rgba(148,163,184,.18)"/><text x="${cx+Math.cos(a)*(R+20)}" y="${cy+Math.sin(a)*(R+18)}" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="middle">${l}</text>`;}).join('');
+  const poly=wP.map((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return `${cx+Math.cos(a)*R*(Math.max(0.3,v)/6)},${cy+Math.sin(a)*R*(Math.max(0.3,v)/6)}`;}).join(' ');
+  const dots=wP.map((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return `<circle cx="${cx+Math.cos(a)*R*(Math.max(0.3,v)/6)}" cy="${cy+Math.sin(a)*R*(Math.max(0.3,v)/6)}" r="3.5" fill="#22d3ee"/>`;}).join('');
+  document.getElementById('pRadar').innerHTML = `<svg viewBox="0 0 330 290" style="background:#070c1a;border-radius:12px;border:1px solid var(--border);max-width:340px;margin:0 auto">${rings}${axes}<polygon points="${poly}" fill="rgba(34,211,238,.28)" stroke="#22d3ee" stroke-width="2.2"/>${dots}</svg>`;
+
+  document.getElementById('pTable').innerHTML = `<thead><tr><th>Symbol</th><th>Sector</th><th class="num">Qty</th><th class="num">Avg ₹</th><th class="num">LTP ₹</th><th class="num">Value ₹</th><th class="num">Weight</th><th class="num">P&amp;L ₹ (%)</th><th class="num">Snowflake</th><th></th></tr></thead><tbody>${
+    enriched.map(x=>`<tr><td><a href="/stock?sym=${x.symbol}" style="color:var(--cyan);font-weight:800;text-decoration:none">${x.symbol}</a></td><td>${x.sec.slice(0,20)}</td><td class="num">${x.qty}</td><td class="num">₹${fmt(x.avg)}</td><td class="num">₹${fmt(x.px)}</td><td class="num">₹${fmt(x.val,0)}</td><td class="num">${(x.val/totVal*100).toFixed(1)}%</td><td class="num ${x.pnl>=0?'pos':'neg'}">${x.pnl>=0?'+':''}₹${fmt(x.pnl,0)} (${sfmt(x.pnl_pct,1)}%)</td><td class="num">${x.m.snowflake_total??'—'}/30</td><td><button class="btn" style="padding:3px 8px;font-size:.7rem" onclick="removeHolding('${x.symbol}')">✕</button></td></tr>`).join('')
+  }</tbody>`;
+}
+
+function exportPortfolio() {
+  const arr = getH(); if (!arr.length) return;
+  const csv = ['symbol,qty,avg_buy,last_price,sector', ...arr.map(x=>`${x.symbol},${x.qty},${x.avg},${MAP[x.symbol]?.last_price||''},"${MAP[x.symbol]?.sector||''}"`)].join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='kautilya_portfolio.csv'; a.click();
+}
+
+(async function init(){
+  const j = await (await fetch('/api/screener')).json();
+  const rows = j.rows || [];
+  rows.forEach(r => { MAP[r.symbol] = r; });
+  document.getElementById('pSym').innerHTML = rows.map(r=>`<option value="${r.symbol}">${r.symbol} — ₹${fmt(r.last_price)}</option>`).join('');
+  prefillPx();
+  render();
+})();
+</script>
+</body>
+</html>

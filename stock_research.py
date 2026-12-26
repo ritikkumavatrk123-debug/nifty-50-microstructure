@@ -32,6 +32,7 @@ import yfinance as yf
 from bs4 import BeautifulSoup
 
 import stock_opinion
+import stock_snowflake
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -310,28 +311,51 @@ def _fetch_nse_fno(symbol: str) -> dict[str, Any]:
         return {"is_fno": False}
 
 
-def _extract_statement_table(df: pd.DataFrame | None) -> list[dict[str, Any]]:
+def _extract_statement_table(df: pd.DataFrame | None, wanted: list[tuple[str, str]] | None = None) -> dict[str, Any]:
     if df is None or df.empty:
-        return []
-    wanted = [
-        ("Total Revenue", "Revenue (₹ Cr)"),
-        ("Operating Revenue", "Operating Rev (₹ Cr)"),
-        ("EBITDA", "EBITDA (₹ Cr)"),
-        ("Normalized EBITDA", "Norm EBITDA (₹ Cr)"),
-        ("EBIT", "EBIT (₹ Cr)"),
-        ("Net Income", "Net Profit (₹ Cr)"),
-        ("Diluted EPS", "Diluted EPS (₹)"),
-    ]
+        return {"periods": [], "rows": []}
+    if wanted is None:
+        wanted = [
+            ("Total Revenue", "Revenue (₹ Cr)"),
+            ("Operating Revenue", "Operating Rev (₹ Cr)"),
+            ("EBITDA", "EBITDA (₹ Cr)"),
+            ("Normalized EBITDA", "Norm EBITDA (₹ Cr)"),
+            ("EBIT", "EBIT (₹ Cr)"),
+            ("Net Income", "Net Profit (₹ Cr)"),
+            ("Diluted EPS", "Diluted EPS (₹)"),
+        ]
     rows: list[dict[str, Any]] = []
     cols = [str(c.date()) if hasattr(c, "date") else str(c)[:10] for c in list(df.columns)[:5]]
     for raw_key, label in wanted:
         if raw_key in df.index:
-            scale = 1.0 if "EPS" in label else 1e-7  # Rs -> Rs Cr
+            scale = 1.0 if ("EPS" in label or "Shares" in label) else 1e-7  # Rs -> Rs Cr
             vals = {}
             for orig_c, c_str in zip(list(df.columns)[:5], cols):
                 vals[c_str] = _clean_num(df.loc[raw_key, orig_c], scale, 2)
             rows.append({"metric": label, "values": vals})
-    return {"periods": cols, "rows": rows}  # type: ignore[return-value]
+    return {"periods": cols, "rows": rows}
+
+
+_BS_WANTED = [
+    ("Total Assets", "Total Assets (₹ Cr)"),
+    ("Current Assets", "Short-Term Assets (₹ Cr)"),
+    ("Cash And Cash Equivalents", "Cash & Equivalents (₹ Cr)"),
+    ("Current Liabilities", "Short-Term Liab (₹ Cr)"),
+    ("Total Debt", "Total Debt (₹ Cr)"),
+    ("Net Debt", "Net Debt (₹ Cr)"),
+    ("Total Liabilities Net Minority Interest", "Total Liabilities (₹ Cr)"),
+    ("Stockholders Equity", "Stockholders Equity (₹ Cr)"),
+    ("Retained Earnings", "Retained Earnings (₹ Cr)"),
+]
+
+_CF_WANTED = [
+    ("Operating Cash Flow", "Operating Cash Flow (₹ Cr)"),
+    ("Capital Expenditure", "CapEx (₹ Cr)"),
+    ("Free Cash Flow", "Free Cash Flow (₹ Cr)"),
+    ("Investing Cash Flow", "Investing Cash Flow (₹ Cr)"),
+    ("Financing Cash Flow", "Financing Cash Flow (₹ Cr)"),
+    ("Cash Dividends Paid", "Dividends Paid (₹ Cr)"),
+]
 
 
 def _fetch_yf_fundamentals(symbol: str) -> dict[str, Any]:
@@ -348,14 +372,107 @@ def _fetch_yf_fundamentals(symbol: str) -> dict[str, Any]:
     inst_pct = _clean_num(info.get("heldPercentInstitutions"), 100.0, 2)
     pub_pct = round(max(0.0, 100.0 - (ins_pct or 0.0) - (inst_pct or 0.0)), 2) if (ins_pct is not None or inst_pct is not None) else None
 
-    q_fin = {}
-    a_fin = {}
+    q_fin, a_fin, a_bs, q_bs, a_cf, q_cf = {}, {}, {}, {}, {}, {}
+    bs_snap: dict[str, Any] = {}
     try:
-        q_fin = _extract_statement_table(tk.quarterly_financials)  # type: ignore[assignment]
+        q_fin = _extract_statement_table(tk.quarterly_financials)
     except Exception:
         pass
     try:
-        a_fin = _extract_statement_table(tk.financials)  # type: ignore[assignment]
+        a_fin = _extract_statement_table(tk.financials)
+    except Exception:
+        pass
+    try:
+        bs_df = tk.balance_sheet
+        a_bs = _extract_statement_table(bs_df, _BS_WANTED)
+        if bs_df is not None and not bs_df.empty:
+            c0 = bs_df.columns[0]
+            def _bget(*keys: str) -> float | None:
+                for k in keys:
+                    if k in bs_df.index:
+                        return _clean_num(bs_df.loc[k, c0], 1e-7, 1)
+                return None
+            bs_snap = {
+                "period": str(c0.date()) if hasattr(c0, "date") else str(c0)[:10],
+                "total_assets_cr": _bget("Total Assets"),
+                "current_assets_cr": _bget("Current Assets"),
+                "cash_cr": _bget("Cash And Cash Equivalents", "Cash Cash Equivalents And Short Term Investments"),
+                "current_liabilities_cr": _bget("Current Liabilities"),
+                "total_debt_cr": _bget("Total Debt", "Long Term Debt"),
+                "total_liabilities_cr": _bget("Total Liabilities Net Minority Interest"),
+                "equity_cr": _bget("Stockholders Equity", "Common Stock Equity"),
+            }
+    except Exception:
+        pass
+    try:
+        q_bs = _extract_statement_table(tk.quarterly_balance_sheet, _BS_WANTED)
+    except Exception:
+        pass
+    try:
+        a_cf = _extract_statement_table(tk.cashflow, _CF_WANTED)
+    except Exception:
+        pass
+    try:
+        q_cf = _extract_statement_table(tk.quarterly_cashflow, _CF_WANTED)
+    except Exception:
+        pass
+
+    # Governance / Officers
+    officers = []
+    for off in (info.get("companyOfficers") or [])[:8]:
+        officers.append({
+            "name": off.get("name"),
+            "title": off.get("title"),
+            "age": off.get("age"),
+            "fiscal_year": off.get("fiscalYear"),
+            "total_pay_cr": _clean_num(off.get("totalPay"), 1e-7, 2),
+        })
+
+    # Real Dividend history (last 8)
+    div_hist = []
+    try:
+        dv = tk.dividends
+        if dv is not None and not dv.empty:
+            for dt_idx, amt in dv.tail(8).items():
+                div_hist.append({
+                    "date": str(dt_idx.date()) if hasattr(dt_idx, "date") else str(dt_idx)[:10],
+                    "amount": _clean_num(amt, 1.0, 2),
+                })
+    except Exception:
+        pass
+
+    # Upcoming Calendar (Earnings / Ex-Dividend)
+    cal_out: dict[str, Any] = {}
+    try:
+        cal = tk.calendar or {}
+        if isinstance(cal, dict):
+            ed = cal.get("Earnings Date")
+            if isinstance(ed, list) and ed:
+                cal_out["earnings_date"] = str(ed[0])
+            elif ed:
+                cal_out["earnings_date"] = str(ed)
+            if cal.get("Ex-Dividend Date"):
+                cal_out["ex_dividend_date"] = str(cal["Ex-Dividend Date"])
+            cal_out["eps_avg_est"] = _clean_num(cal.get("Earnings Average"))
+            cal_out["rev_avg_est_cr"] = _clean_num(cal.get("Revenue Average"), 1e-7, 1)
+    except Exception:
+        pass
+
+    # Insider transactions (last 8)
+    insider_tx = []
+    try:
+        itx = tk.insider_transactions
+        if itx is not None and not itx.empty:
+            for _, row in itx.head(8).iterrows():
+                sd = row.get("Start Date")
+                insider_tx.append({
+                    "date": str(sd.date()) if hasattr(sd, "date") else str(sd)[:10],
+                    "insider": str(row.get("Insider") or ""),
+                    "position": str(row.get("Position") or ""),
+                    "shares": int(_clean_num(row.get("Shares"), 1, 0) or 0),
+                    "value_cr": _clean_num(row.get("Value"), 1e-7, 2),
+                    "text": str(row.get("Text") or ""),
+                })
     except Exception:
         pass
 
@@ -366,6 +483,7 @@ def _fetch_yf_fundamentals(symbol: str) -> dict[str, Any]:
         "valuation": {
             "trailing_pe": _clean_num(info.get("trailingPE")),
             "forward_pe": _clean_num(info.get("forwardPE")),
+            "peg_ratio": _clean_num(info.get("pegRatio") or info.get("trailingPegRatio")),
             "price_to_book": _clean_num(info.get("priceToBook")),
             "ev_to_ebitda": _clean_num(info.get("enterpriseToEbitda")),
             "ev_to_revenue": _clean_num(info.get("enterpriseToRevenue")),
@@ -418,6 +536,15 @@ def _fetch_yf_fundamentals(symbol: str) -> dict[str, Any]:
         },
         "quarterly_financials": q_fin,
         "annual_financials": a_fin,
+        "annual_balance_sheet": a_bs,
+        "quarterly_balance_sheet": q_bs,
+        "annual_cashflow": a_cf,
+        "quarterly_cashflow": q_cf,
+        "balance_sheet_snapshot": bs_snap,
+        "officers": officers,
+        "dividends_history": div_hist,
+        "calendar": cal_out,
+        "insider_transactions": insider_tx,
     }
 
 
@@ -557,6 +684,25 @@ def _fetch_duckdb_context(symbol: str) -> dict[str, Any]:
         if "whale_short_selling" in tables:
             sr = con.execute("SELECT COALESCE(SUM(short_qty), 0) FROM whale_short_selling WHERE symbol = ?", [symbol]).fetchone()
             out["short_qty"] = int(sr[0] or 0)
+        # Peer Comparison Matrix from cached real fundamental_screener_50
+        out["peers"] = []
+        if "fundamental_screener_50" in tables:
+            srow = con.execute("SELECT sector FROM fundamental_screener_50 WHERE symbol = ?", [symbol]).fetchone()
+            if srow and srow[0]:
+                pdf = con.execute(
+                    "SELECT symbol, company_name, sector, last_price, mcap_cr, pe, pb, roe_pct, debt_to_equity, "
+                    "rev_growth_pct, div_yield_pct, snowflake_total, dcf_status "
+                    "FROM fundamental_screener_50 WHERE sector = ? ORDER BY mcap_cr DESC LIMIT 6",
+                    [srow[0]],
+                ).df()
+                out["peers"] = pdf.to_dict(orient="records")
+            else:
+                pdf = con.execute(
+                    "SELECT symbol, company_name, sector, last_price, mcap_cr, pe, pb, roe_pct, debt_to_equity, "
+                    "rev_growth_pct, div_yield_pct, snowflake_total, dcf_status "
+                    "FROM fundamental_screener_50 ORDER BY snowflake_total DESC LIMIT 5"
+                ).df()
+                out["peers"] = pdf.to_dict(orient="records")
     finally:
         con.close()
     return out
@@ -597,5 +743,6 @@ def get_stock_dossier(symbol: str, force: bool = False) -> dict[str, Any]:
         "news": news,
     }
     payload["opinion"] = stock_opinion.compute_stock_opinion(payload)
+    payload["snowflake"] = stock_snowflake.compute_snowflake(payload)
     _dossier_cache[sym] = (now, payload)
     return payload

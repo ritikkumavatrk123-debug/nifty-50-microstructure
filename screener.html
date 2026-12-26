@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Kautilya · Screener, Watchlist &amp; Peer Compare</title>
+<style>
+  :root{--bg:#050914;--card:rgba(15,23,42,.86);--card2:rgba(23,33,58,.92);--border:rgba(148,163,184,.18);--text:#eef2ff;--muted:#94a3b8;--cyan:#22d3ee;--blue:#60a5fa;--green:#34d399;--red:#f87171;--amber:#fbbf24;--purple:#a78bfa}
+  *{box-sizing:border-box}
+  body{margin:0;padding:18px 20px 36px;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.4}
+  .wrap{max-width:1460px;margin:0 auto}
+  .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+  .head h1{margin:0;font-size:1.35rem;background:linear-gradient(90deg,#fff,#93c5fd,#22d3ee);-webkit-background-clip:text;color:transparent}
+  .sub{font-size:.77rem;color:var(--muted)}
+  .presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .preset{background:var(--card2);border:1px solid var(--border);color:#cbd5e1;padding:7px 12px;border-radius:999px;font-size:.76rem;font-weight:700;cursor:pointer;transition:.15s}
+  .preset:hover,.preset.active{background:linear-gradient(135deg,#60a5fa,#22d3ee);color:#06101f;border-color:transparent}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px 17px;margin-bottom:14px}
+  .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;align-items:end}
+  .fg label{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:4px;font-weight:600}
+  .fg input[type=range]{width:100%;accent-color:var(--cyan)}
+  .fg select,.fg input[type=text]{width:100%;background:#070c1a;border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:8px;font-size:.8rem}
+  .btn{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:9px;font-size:.76rem;font-weight:700;cursor:pointer}
+  .btn.pri{background:linear-gradient(135deg,#60a5fa,#22d3ee);color:#06101f;border:none}
+  .btn:hover{border-color:var(--cyan)}
+  .twrap{overflow-x:auto;max-height:540px;overflow-y:auto}
+  table{width:100%;border-collapse:collapse;font-size:.79rem}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  th{background:#0c1428;color:var(--muted);position:sticky;top:0;cursor:pointer;z-index:2;user-select:none}
+  th:hover{color:var(--cyan)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pos{color:var(--green)} .neg{color:var(--red)} .amb{color:var(--amber)}
+  .badge{padding:2px 8px;border-radius:999px;font-size:.69rem;font-weight:800}
+  .badge.bull{background:rgba(52,211,153,.16);color:var(--green);border:1px solid rgba(52,211,153,.4)}
+  .badge.amb{background:rgba(251,191,36,.16);color:var(--amber);border:1px solid rgba(251,191,36,.4)}
+  .badge.bear{background:rgba(248,113,113,.16);color:var(--red);border:1px solid rgba(248,113,113,.4)}
+  .star{cursor:pointer;font-size:1rem;opacity:.45} .star.on{opacity:1;color:#fbbf24}
+  .sym-link{color:var(--cyan);font-weight:800;text-decoration:none;cursor:pointer}
+  .sym-link:hover{text-decoration:underline}
+  .cmp-grid{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:center}
+  @media(max-width:900px){.cmp-grid{grid-template-columns:1fr}}
+  svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Kautilya · Screener, Watchlist &amp; Peer Compare</h1>
+      <div class="sub">Real-data multi-criteria screening across all 50 Nifty constituents · 5-Axis Snowflake scores · Side-by-side comparison</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="exportCsv()">⬇ Export CSV</button>
+      <button class="btn pri" onclick="toggleCompareDrawer()">⚖ Compare Selected (<span id="cmpCnt">0</span>/4)</button>
+    </div>
+  </div>
+
+  <div class="presets" id="presets">
+    <button class="preset active" data-p="all">All Nifty 50</button>
+    <button class="preset" data-p="watchlist">★ My Watchlist (<span id="wlCnt">0</span>)</button>
+    <button class="preset" data-p="undervalued">💎 Undervalued + Low Debt</button>
+    <button class="preset" data-p="compounders">🚀 High ROE Compounders</button>
+    <button class="preset" data-p="growth">📈 Strong Growth</button>
+    <button class="preset" data-p="dividend">💰 Dividend Leaders</button>
+    <button class="preset" data-p="breakout">🔥 Near 52W High</button>
+  </div>
+
+  <div class="panel">
+    <div class="filters">
+      <div class="fg"><label>Search Symbol / Name</label><input id="fSearch" type="text" placeholder="e.g. HDFC, TATA, INF..." oninput="renderTable()"/></div>
+      <div class="fg"><label>Sector</label><select id="fSector" onchange="renderTable()"><option value="">All Sectors</option></select></div>
+      <div class="fg"><label><span>Min Snowflake Score</span><strong id="lSf">0 / 30</strong></label><input id="fSf" type="range" min="0" max="26" value="0" oninput="document.getElementById('lSf').textContent=this.value+' / 30';renderTable()"/></div>
+      <div class="fg"><label><span>Max Trailing P/E</span><strong id="lPe">150x</strong></label><input id="fPe" type="range" min="10" max="150" step="5" value="150" oninput="document.getElementById('lPe').textContent=this.value+'x';renderTable()"/></div>
+      <div class="fg"><label><span>Min ROE %</span><strong id="lRoe">0%</strong></label><input id="fRoe" type="range" min="0" max="40" value="0" oninput="document.getElementById('lRoe').textContent=this.value+'%';renderTable()"/></div>
+      <div class="fg"><label><span>Min Div Yield %</span><strong id="lDiv">0%</strong></label><input id="fDiv" type="range" min="0" max="6" step="0.5" value="0" oninput="document.getElementById('lDiv').textContent=this.value+'%';renderTable()"/></div>
+      <div><button class="btn" onclick="resetFilters()" style="width:100%">Reset Filters</button></div>
+    </div>
+  </div>
+
+  <!-- SIDE-BY-SIDE COMPARE PANEL -->
+  <div class="panel" id="cmpPanel" style="display:none;border-color:rgba(34,211,238,.4)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <strong>Side-by-Side Peer Comparison (Snowflake Overlay &amp; Key Ratios)</strong>
+      <button class="btn" onclick="clearCompare()">Clear Selection</button>
+    </div>
+    <div class="cmp-grid">
+      <div id="cmpRadar"></div>
+      <div class="twrap"><table id="cmpTable"></table></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong id="resCount" style="font-size:.86rem">Loading...</strong>
+      <span class="sub">Click any column header to sort · Click ★ for Watchlist · Tick checkbox to compare up to 4 peers</span>
+    </div>
+    <div class="twrap"><table id="scrTable"></table></div>
+  </div>
+</div>
+
+<script>
+let ROWS = [], SORT_COL = 'snowflake_total', SORT_DIR = -1, PRESET = 'all';
+const WL_KEY = 'kautilya_watchlist_v1';
+const getWL = () => new Set(JSON.parse(localStorage.getItem(WL_KEY) || '[]'));
+const saveWL = s => { localStorage.setItem(WL_KEY, JSON.stringify([...s])); document.getElementById('wlCnt').textContent = s.size; };
+let CMP = new Set();
+
+const fmt = (n, d=2) => n==null||isNaN(n)?'—':Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sfmt = (n, d=1) => n==null||isNaN(n)?'—':(n>0?'+':'')+Number(n).toFixed(d);
+
+function openStock(sym) {
+  // Works both inside portal iframe and standalone
+  window.location.href = '/stock?sym=' + encodeURIComponent(sym);
+}
+
+function toggleWL(sym) {
+  const wl = getWL();
+  wl.has(sym) ? wl.delete(sym) : wl.add(sym);
+  saveWL(wl);
+  renderTable();
+}
+
+function toggleCmp(sym, el) {
+  if (el.checked) {
+    if (CMP.size >= 4) { el.checked = false; alert('Select up to 4 stocks to compare side-by-side.'); return; }
+    CMP.add(sym);
+  } else {
+    CMP.delete(sym);
+  }
+  document.getElementById('cmpCnt').textContent = CMP.size;
+  if (CMP.size >= 2) { document.getElementById('cmpPanel').style.display = 'block'; renderCompare(); }
+  else if (CMP.size === 0) document.getElementById('cmpPanel').style.display = 'none';
+}
+
+function toggleCompareDrawer() {
+  if (CMP.size < 2) { alert('Tick at least 2 stocks using the left checkboxes to compare.'); return; }
+  const p = document.getElementById('cmpPanel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  if (p.style.display === 'block') renderCompare();
+}
+function clearCompare() { CMP.clear(); document.getElementById('cmpCnt').textContent='0'; document.getElementById('cmpPanel').style.display='none'; renderTable(); }
+
+function resetFilters() {
+  PRESET = 'all';
+  document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('active', b.dataset.p==='all'));
+  document.getElementById('fSearch').value='';
+  document.getElementById('fSector').value='';
+  document.getElementById('fSf').value=0; document.getElementById('lSf').textContent='0 / 30';
+  document.getElementById('fPe').value=150; document.getElementById('lPe').textContent='150x';
+  document.getElementById('fRoe').value=0; document.getElementById('lRoe').textContent='0%';
+  document.getElementById('fDiv').value=0; document.getElementById('lDiv').textContent='0%';
+  renderTable();
+}
+
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    PRESET = b.dataset.p;
+    renderTable();
+  };
+});
+
+function getFiltered() {
+  const q = document.getElementById('fSearch').value.trim().toUpperCase();
+  const sec = document.getElementById('fSector').value;
+  const minSf = Number(document.getElementById('fSf').value);
+  const maxPe = Number(document.getElementById('fPe').value);
+  const minRoe = Number(document.getElementById('fRoe').value);
+  const minDiv = Number(document.getElementById('fDiv').value);
+  const wl = getWL();
+
+  return ROWS.filter(r => {
+    if (q && !(r.symbol.includes(q) || (r.company_name||'').toUpperCase().includes(q))) return false;
+    if (sec && r.sector !== sec) return false;
+    if ((r.snowflake_total||0) < minSf) return false;
+    if (maxPe < 150 && (r.pe == null || r.pe > maxPe)) return false;
+    if (minRoe > 0 && (r.roe_pct == null || r.roe_pct < minRoe)) return false;
+    if (minDiv > 0 && (r.div_yield_pct == null || r.div_yield_pct < minDiv)) return false;
+    if (PRESET === 'watchlist') return wl.has(r.symbol);
+    if (PRESET === 'undervalued') return (r.dcf_status === 'UNDERVALUED' || (r.pe!=null && r.pe<22)) && (r.debt_to_equity==null || r.debt_to_equity<65);
+    if (PRESET === 'compounders') return (r.roe_pct||0) >= 18 && (r.snowflake_total||0) >= 16;
+    if (PRESET === 'growth') return (r.rev_growth_pct||0) >= 12 || (r.earn_growth_pct||0) >= 15;
+    if (PRESET === 'dividend') return (r.div_yield_pct||0) >= 1.5;
+    if (PRESET === 'breakout') return r.pct_from_52w_high != null && r.pct_from_52w_high >= -6;
+    return true;
+  }).sort((a,b) => {
+    const va = a[SORT_COL], vb = b[SORT_COL];
+    if (va == null && vb == null) return 0;
+    if (va == null) return 1;
+    if (vb == null) return -1;
+    return typeof va === 'string' ? va.localeCompare(vb)*SORT_DIR : (va - vb)*SORT_DIR;
+  });
+}
+
+function sortBy(col) {
+  if (SORT_COL === col) SORT_DIR *= -1;
+  else { SORT_COL = col; SORT_DIR = col==='symbol'||col==='sector' ? 1 : -1; }
+  renderTable();
+}
+
+function miniHex(r) {
+  const vals=[r.s_val,r.s_gro,r.s_per,r.s_hlt,r.s_div].map(v=>(v||0)/6);
+  const cx=20, cy=20, rad=16;
+  const pts=vals.map((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/5; return `${(cx+Math.cos(a)*rad*v).toFixed(1)},${(cy+Math.sin(a)*rad*v).toFixed(1)}`;}).join(' ');
+  const col=r.snowflake_total>=20?'#34d399':r.snowflake_total>=15?'#22d3ee':r.snowflake_total>=11?'#fbbf24':'#f87171';
+  return `<svg viewBox="0 0 40 40" style="width:30px;height:30px;display:inline-block;vertical-align:middle"><circle cx="20" cy="20" r="16" fill="rgba(255,255,255,.04)" stroke="rgba(148,163,184,.25)"/><polygon points="${pts}" fill="${col}" fill-opacity=".42" stroke="${col}" stroke-width="1.3"/></svg>`;
+}
+
+function renderTable() {
+  const list = getFiltered();
+  const wl = getWL();
+  document.getElementById('resCount').textContent = `Showing ${list.length} of ${ROWS.length} Nifty 50 stocks`;
+  const cols = [
+    ['',''], ['symbol','Symbol'], ['sector','Sector'], ['snowflake_total','Snowflake'], ['last_price','Price ₹'],
+    ['p_change_1d','1D%'], ['mcap_cr','MCap Cr'], ['dcf_status','Fair Value'], ['pe','P/E'], ['pb','P/B'],
+    ['roe_pct','ROE%'], ['rev_growth_pct','Rev Gr%'], ['debt_to_equity','D/E%'], ['div_yield_pct','Div%'], ['upside_pct','Target%']
+  ];
+  const thead = `<thead><tr><th>Cmp</th>${cols.slice(1).map(([k,l])=>`<th class="${k==='symbol'||k==='sector'||k==='dcf_status'?'':'num'}" onclick="sortBy('${k}')">${l}${SORT_COL===k?(SORT_DIR<0?' ▼':' ▲'):''}</th>`).join('')}</tr></thead>`;
+  const tbody = list.map(r => {
+    const dCls = r.dcf_status==='UNDERVALUED'?'bull':r.dcf_status==='OVERVALUED'?'bear':'amb';
+    return `<tr>
+      <td><input type="checkbox" ${CMP.has(r.symbol)?'checked':''} onchange="toggleCmp('${r.symbol}',this)"/> <span class="star ${wl.has(r.symbol)?'on':''}" onclick="toggleWL('${r.symbol}')">★</span></td>
+      <td><a class="sym-link" onclick="openStock('${r.symbol}')">${r.symbol}</a><div class="sub" style="font-size:.66rem">${(r.company_name||'').slice(0,22)}</div></td>
+      <td class="sub">${(r.sector||'').slice(0,18)}</td>
+      <td class="num">${miniHex(r)} <strong>${r.snowflake_total}</strong>/30</td>
+      <td class="num">₹${fmt(r.last_price)}</td>
+      <td class="num ${(r.p_change_1d||0)>=0?'pos':'neg'}">${sfmt(r.p_change_1d,2)}%</td>
+      <td class="num">₹${fmt(r.mcap_cr,0)}</td>
+      <td><span class="badge ${dCls}">${r.dcf_status}</span></td>
+      <td class="num">${r.pe!=null?fmt(r.pe,1):'—'}</td>
+      <td class="num">${r.pb!=null?fmt(r.pb,2):'—'}</td>
+      <td class="num ${(r.roe_pct||0)>=15?'pos':''}">${r.roe_pct!=null?fmt(r.roe_pct,1)+'%':'—'}</td>
+      <td class="num ${(r.rev_growth_pct||0)>=10?'pos':(r.rev_growth_pct||0)<0?'neg':''}">${r.rev_growth_pct!=null?sfmt(r.rev_growth_pct,1)+'%':'—'}</td>
+      <td class="num">${r.debt_to_equity!=null?fmt(r.debt_to_equity,0)+'%':'—'}</td>
+      <td class="num">${r.div_yield_pct!=null?fmt(r.div_yield_pct,2)+'%':'—'}</td>
+      <td class="num ${(r.upside_pct||0)>=10?'pos':(r.upside_pct||0)<0?'neg':''}">${r.upside_pct!=null?sfmt(r.upside_pct,1)+'%':'—'}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('scrTable').innerHTML = thead + '<tbody>' + tbody + '</tbody>';
+}
+
+function renderCompare() {
+  const sel = ROWS.filter(r => CMP.has(r.symbol));
+  const palette = ['#22d3ee','#34d399','#fbbf24','#a78bfa'];
+  const cx=165, cy=155, R=108;
+  const labels = ['Valuation','Growth','Performance','Health','Dividends'];
+  const rings = [2,4,6].map(lv=>{
+    const p=labels.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/5; return `${cx+Math.cos(a)*R*(lv/6)},${cy+Math.sin(a)*R*(lv/6)}`;}).join(' ');
+    return `<polygon points="${p}" fill="none" stroke="rgba(148,163,184,.2)"/>`;
+  }).join('');
+  const axes = labels.map((l,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/5;
+    return `<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a)*R}" y2="${cy+Math.sin(a)*R}" stroke="rgba(148,163,184,.18)"/>
+      <text x="${cx+Math.cos(a)*(R+20)}" y="${cy+Math.sin(a)*(R+18)}" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="middle">${l}</text>`;
+  }).join('');
+  const polys = sel.map((r,idx)=>{
+    const c=palette[idx%palette.length];
+    const pts=[r.s_val,r.s_gro,r.s_per,r.s_hlt,r.s_div].map((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/5; return `${cx+Math.cos(a)*R*(Math.max(0.4,v||0)/6)},${cy+Math.sin(a)*R*(Math.max(0.4,v||0)/6)}`;}).join(' ');
+    return `<polygon points="${pts}" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="2.2"/>`;
+  }).join('');
+  const leg = sel.map((r,idx)=>`<text x="${14+idx*84}" y="298" fill="${palette[idx%palette.length]}" font-size="11" font-weight="800">● ${r.symbol}</text>`).join('');
+  document.getElementById('cmpRadar').innerHTML = `<svg viewBox="0 0 330 310" style="background:#070c1a;border-radius:12px;border:1px solid var(--border)">${rings}${axes}${polys}${leg}</svg>`;
+
+  const metrics = [
+    ['Snowflake Total', r=>`<strong>${r.snowflake_total}/30</strong>`],
+    ['Price (₹)', r=>'₹'+fmt(r.last_price)],
+    ['Market Cap (Cr)', r=>'₹'+fmt(r.mcap_cr,0)],
+    ['Fair Value Status', r=>`<span class="badge ${r.dcf_status==='UNDERVALUED'?'bull':r.dcf_status==='OVERVALUED'?'bear':'amb'}">${r.dcf_status}</span>`],
+    ['Trailing P/E', r=>r.pe!=null?fmt(r.pe,1)+'x':'—'],
+    ['Price / Book', r=>r.pb!=null?fmt(r.pb,2)+'x':'—'],
+    ['ROE %', r=>r.roe_pct!=null?fmt(r.roe_pct,1)+'%':'—'],
+    ['Revenue Growth %', r=>r.rev_growth_pct!=null?sfmt(r.rev_growth_pct,1)+'%':'—'],
+    ['Debt / Equity %', r=>r.debt_to_equity!=null?fmt(r.debt_to_equity,0)+'%':'—'],
+    ['Dividend Yield %', r=>r.div_yield_pct!=null?fmt(r.div_yield_pct,2)+'%':'—'],
+    ['Analyst Upside %', r=>r.upside_pct!=null?sfmt(r.upside_pct,1)+'%':'—'],
+    ['5Y Beta vs Nifty', r=>r.beta!=null?fmt(r.beta,2):'—'],
+  ];
+  document.getElementById('cmpTable').innerHTML = `<thead><tr><th>Metric</th>${sel.map(r=>`<th class="num">${r.symbol}</th>`).join('')}</tr></thead><tbody>${
+    metrics.map(([lbl,fn])=>`<tr><td><strong>${lbl}</strong></td>${sel.map(r=>`<td class="num">${fn(r)}</td>`).join('')}</tr>`).join('')
+  }</tbody>`;
+}
+
+function exportCsv() {
+  const list = getFiltered();
+  if (!list.length) return;
+  const keys = ['symbol','sector','snowflake_total','last_price','mcap_cr','pe','pb','roe_pct','rev_growth_pct','debt_to_equity','div_yield_pct','dcf_status','upside_pct'];
+  const csv = [keys.join(','), ...list.map(r=>keys.map(k=>`"${r[k]??''}"`).join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'kautilya_screener.csv';
+  a.click();
+}
+
+(async function init(){
+  document.getElementById('wlCnt').textContent = getWL().size;
+  const j = await (await fetch('/api/screener')).json();
+  ROWS = j.rows || [];
+  const secs = [...new Set(ROWS.map(r=>r.sector).filter(Boolean))].sort();
+  document.getElementById('fSector').innerHTML = '<option value="">All Sectors</option>' + secs.map(s=>`<option value="${s}">${s}</option>`).join('');
+  renderTable();
+})();
+</script>
+</body>
+</html>

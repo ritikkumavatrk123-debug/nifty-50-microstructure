@@ -231,6 +231,59 @@ def api_deriv_chart(identifier: str = Query(..., min_length=5, max_length=60), i
     return JSONResponse(deriv_charts.get_derivative_candlesticks(identifier, interval_min=interval))
 
 
+@app.get("/screener", response_class=FileResponse)
+def view_screener() -> FileResponse:
+    return _safe_file(BASE_DIR / "screener.html", "text/html")
+
+
+@app.get("/portfolio", response_class=FileResponse)
+def view_portfolio() -> FileResponse:
+    return _safe_file(BASE_DIR / "portfolio.html", "text/html")
+
+
+@app.get("/api/screener")
+def api_screener() -> JSONResponse:
+    con = duckdb.connect(str(DB_PATH), read_only=True)
+    try:
+        tables = {t[0] for t in con.execute("SHOW TABLES").fetchall()}
+        if "fundamental_screener_50" not in tables:
+            return JSONResponse({"rows": [], "error": "Screener cache not built yet"})
+        df = con.execute("SELECT * FROM fundamental_screener_50 ORDER BY rank").df()
+        return JSONResponse({"rows": json.loads(df.to_json(orient="records"))})
+    finally:
+        con.close()
+
+
+@app.get("/api/compare")
+def api_compare(symbols: str = Query(..., max_length=120)) -> JSONResponse:
+    syms = [s.strip().upper() for s in symbols.split(",") if s.strip()][:5]
+    con = duckdb.connect(str(DB_PATH), read_only=True)
+    try:
+        placeholders = ",".join("?" for _ in syms)
+        df = con.execute(f"SELECT * FROM fundamental_screener_50 WHERE symbol IN ({placeholders})", syms).df()
+        return JSONResponse({"rows": json.loads(df.to_json(orient="records"))})
+    finally:
+        con.close()
+
+
+@app.get("/api/fx")
+def api_fx() -> JSONResponse:
+    rate = None
+    try:
+        import requests as _rq
+        j = _rq.get("https://query1.finance.yahoo.com/v8/finance/chart/INR=X?range=1d&interval=1d", headers={"User-Agent": "Mozilla/5.0"}, timeout=6).json()
+        rate = float(j["chart"]["result"][0]["meta"]["regularMarketPrice"])
+    except Exception:
+        con = duckdb.connect(str(DB_PATH), read_only=True)
+        try:
+            r = con.execute("SELECT last FROM macro_catalysts WHERE ticker IN ('USD/INR','INR=X')").fetchone()
+            if r:
+                rate = float(r[0])
+        finally:
+            con.close()
+    return JSONResponse({"usdinr": round(rate, 4) if rate else None})
+
+
 @app.get("/api/stock/{symbol}/opinion")
 def api_stock_opinion(symbol: str) -> JSONResponse:
     sym = symbol.upper().strip()
@@ -370,8 +423,10 @@ def portal_home() -> HTMLResponse:
       <div class="status"><span class="dot"></span><span id="srvClock">Connecting...</span></div>
     </div>
     <button class="nav-btn active" data-url="/command-center">⚡ Kautilya Desk</button>
+    <button class="nav-btn" data-url="/stock">🔍 Fundamental Research</button>
+    <button class="nav-btn" data-url="/screener">🔎 Screener &amp; Compare</button>
+    <button class="nav-btn" data-url="/portfolio">💼 Portfolio Lab &amp; X-Ray</button>
     <button class="nav-btn" data-url="/charts">📈 Charts Terminal</button>
-    <button class="nav-btn" data-url="/stock">🔍 Stock &amp; Index Research</button>
     <button class="nav-btn" data-url="/orderbook">📊 Live 5-Depth Order Book</button>
     <button class="nav-btn" data-url="/microstructure">🧬 Greeks, GEX &amp; Futures</button>
     <button class="nav-btn" data-url="/heatmap">🔥 Index &amp; Sector Heatmaps</button>
@@ -389,22 +444,63 @@ def portal_home() -> HTMLResponse:
       <div class="metrics">
         <span>Spot: <b id="mSpot">—</b></span>
         <span>GIFT: <b id="mGift">—</b></span>
-        <span>Live 5-Depth Levels: <b id="mDepth">—</b></span>
-        <span>Live Datasets: <b id="mTbl">—</b></span>
+        <span>Depth: <b id="mDepth">—</b></span>
+        <span>Datasets: <b id="mTbl">—</b></span>
       </div>
-      <span style="color:var(--green);font-weight:700;font-size:.74rem">● VERIFIED EXCHANGE DATA</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button onclick="openCmdK()" style="background:#131d35;border:1px solid rgba(96,165,250,.35);color:#cbd5e1;padding:5px 12px;border-radius:8px;font-size:.75rem;cursor:pointer;font-weight:600">🔍 Search Stock / Index <kbd style="background:#070c1a;padding:1px 5px;border-radius:4px;font-size:.66rem;color:#22d3ee;margin-left:5px">Ctrl+K</kbd></button>
+        <select id="unitSel" onchange="setUnit(this.value)" title="Currency & Units" style="background:#131d35;border:1px solid var(--border);color:#eef2ff;padding:4px 8px;border-radius:7px;font-size:.73rem;font-weight:700">
+          <option value="INR_CR">₹ INR (Cr)</option>
+          <option value="INR_L">₹ INR (Lakh)</option>
+          <option value="USD_M">$ USD (M)</option>
+        </select>
+        <button onclick="goNav('/screener')" style="background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.4);color:#22d3ee;padding:4px 10px;border-radius:7px;font-size:.73rem;font-weight:700;cursor:pointer">⚖ Compare</button>
+      </div>
     </div>
     <iframe id="frame" src="/command-center"></iframe>
   </main>
 </div>
+<!-- UNIVERSAL CTRL+K SEARCH MODAL -->
+<div id="cmdK" onclick="if(event.target===this) closeCmdK()" style="position:fixed;inset:0;background:rgba(2,6,16,.84);backdrop-filter:blur(7px);z-index:9999;display:none;align-items:flex-start;justify-content:center;padding-top:11vh">
+  <div style="width:92vw;max-width:560px;background:#0b1224;border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:14px;box-shadow:0 30px 90px rgba(0,0,0,.75)">
+    <input id="cmdInp" placeholder="Type ticker, company name, or index (RELIANCE, NIFTY50, TCS)..." style="width:100%;background:#070c1a;border:1px solid rgba(96,165,250,.4);color:#eef2ff;padding:11px 14px;border-radius:10px;font-size:.95rem;font-weight:600;outline:none" autocomplete="off"/>
+    <div id="cmdRes" style="margin-top:8px;max-height:320px;overflow-y:auto"></div>
+    <div style="margin-top:8px;font-size:.69rem;color:#64748b;display:flex;justify-content:space-between"><span>Enter or click to open Fundamental Research</span><span>Esc to close</span></div>
+  </div>
+</div>
 <script>
   const frame=document.getElementById('frame');
-  document.querySelectorAll('.nav-btn').forEach(b=>{
-    b.onclick=()=>{
-      document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
-      b.classList.add('active');
-      frame.src=b.dataset.url;
-    };
+  function goNav(url){
+    document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active', x.dataset.url===url.split('?')[0]));
+    frame.src=url;
+  }
+  document.querySelectorAll('.nav-btn').forEach(b=>{ b.onclick=()=>goNav(b.dataset.url); });
+
+  // Currency / Units preference shared via localStorage & postMessage
+  window.KAUTILYA_FX = null;
+  fetch('/api/fx').then(r=>r.json()).then(j=>{ window.KAUTILYA_FX = j.usdinr; }).catch(()=>{});
+  function setUnit(u){
+    localStorage.setItem('kautilya_unit', u);
+    try { frame.contentWindow.postMessage({type:'kautilya_unit', unit:u, usdinr:window.KAUTILYA_FX}, '*'); } catch(e){}
+  }
+  const savedU = localStorage.getItem('kautilya_unit');
+  if (savedU) document.getElementById('unitSel').value = savedU;
+
+  // Universal Ctrl+K / Cmd+K Quick Search
+  const cmdK=document.getElementById('cmdK'), cmdInp=document.getElementById('cmdInp'), cmdRes=document.getElementById('cmdRes');
+  let kTimer=null;
+  function openCmdK(){ cmdK.style.display='flex'; cmdInp.value=''; cmdInp.focus(); runCmdSearch(''); }
+  function closeCmdK(){ cmdK.style.display='none'; }
+  async function runCmdSearch(q){
+    const r = await (await fetch('/api/stock-search?q='+encodeURIComponent(q))).json();
+    cmdRes.innerHTML = (r.results||[]).map(x=>`<div onclick="jumpSym('${x.symbol}')" style="padding:9px 11px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(148,163,184,.08);font-size:.83rem" onmouseover="this.style.background='rgba(34,211,238,.12)'" onmouseout="this.style.background=''"><span style="color:#eef2ff"><strong>${x.symbol}</strong> · <span style="color:#94a3b8">${x.name}</span></span><span style="font-size:.66rem;padding:2px 7px;border-radius:999px;background:#17213a;color:#22d3ee">${x.series}</span></div>`).join('');
+  }
+  function jumpSym(sym){ closeCmdK(); goNav('/stock?sym='+encodeURIComponent(sym)); }
+  cmdInp.addEventListener('input', ()=>{ clearTimeout(kTimer); kTimer=setTimeout(()=>runCmdSearch(cmdInp.value.trim()), 150); });
+  cmdInp.addEventListener('keydown', e=>{ if(e.key==='Enter' && cmdInp.value.trim()) jumpSym(cmdInp.value.trim().toUpperCase()); });
+  document.addEventListener('keydown', e=>{
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openCmdK(); }
+    if(e.key==='Escape') closeCmdK();
   });
   async function trigger(mode){
     document.getElementById('jobBox').textContent='Starting '+mode+'...';
