@@ -15,6 +15,7 @@ Serves EVERY feature from one URL: http://127.0.0.1:8080
 
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 import json
 import subprocess
@@ -25,8 +26,9 @@ from typing import Any
 
 import duckdb
 import uvicorn
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from pydantic import BaseModel
 
 import cost_and_sizing
 import deriv_charts
@@ -434,6 +436,174 @@ def view_constitution() -> HTMLResponse:
     </style></head><body>{body}</body></html>""")
 
 
+@app.get("/static/{filename}")
+def serve_static(filename: str) -> FileResponse:
+    safe = Path(filename).name
+    p = BASE_DIR / "static" / safe
+    if not p.is_file():
+        raise HTTPException(status_code=404, detail="Static asset not found")
+    mt = "application/javascript" if p.suffix == ".js" else ("image/svg+xml" if p.suffix == ".svg" else None)
+    return FileResponse(p, media_type=mt)
+
+
+@app.get("/tv", response_class=FileResponse)
+def view_tv_studio() -> FileResponse:
+    return _safe_file(BASE_DIR / "tv_studio.html", "text/html")
+
+
+_TV_STATE_PATH = DATA_DIR / "tv_user_state.json"
+
+
+class TvStatePayload(BaseModel):
+    drawings: dict[str, Any] = {}
+    alerts: list[dict[str, Any]] = []
+    layout: dict[str, Any] = {}
+
+
+@app.get("/api/tv/state")
+def api_tv_get_state() -> JSONResponse:
+    if _TV_STATE_PATH.exists():
+        return JSONResponse(json.loads(_TV_STATE_PATH.read_text(encoding="utf-8")))
+    return JSONResponse({"drawings": {}, "alerts": [], "layout": {}})
+
+
+@app.post("/api/tv/state")
+def api_tv_save_state(payload: TvStatePayload) -> JSONResponse:
+    _TV_STATE_PATH.write_text(json.dumps(payload.model_dump(), indent=2), encoding="utf-8")
+    return JSONResponse({"saved": True, "updated_at": dt.datetime.now().strftime("%d-%b-%Y %H:%M:%S IST")})
+
+
+def _fetch_tv_candles_sync(symbol: str, tf: str, kind: str = "auto", identifier: str = "") -> dict[str, Any]:
+    """Unified TradingView-format OHLCV loader (epoch seconds) across Stocks, Indices, Futures & Options."""
+    sym = (symbol or "NIFTY50").upper().strip().replace(" ", "").replace("-", "")
+    candles: list[dict[str, Any]] = []
+    levels: dict[str, Any] = {}
+
+    if kind == "deriv" or identifier:
+        ident = identifier or sym
+        iv_map = {"1m": 1, "3m": 3, "5m": 5, "15m": 15, "30m": 30}
+        iv = iv_map.get(tf, 5)
+        raw = deriv_charts.get_derivative_candlesticks(ident, interval_min=iv)
+        # Convert 'DD Mon HH:MM' back to monotonic epoch seconds using current year
+        yr = dt.date.today().year
+        for pt in raw.get("points") or []:
+            try:
+                t_obj = dt.datetime.strptime(f"{pt['date']} {yr}", "%d %b %H:%M %Y")
+                ts_s = int(t_obj.replace(tzinfo=dt.timezone.utc).timestamp())
+            except Exception:
+                continue
+            candles.append({
+                "time": ts_s,
+                "open": pt["open"],
+                "high": pt["high"],
+                "low": pt["low"],
+                "close": pt["close"],
+                "value": pt.get("volume", 0),
+            })
+        if raw.get("prev_close"):
+            levels["prev_close"] = raw["prev_close"]
+        return {"symbol": ident, "tf": tf, "kind": "deriv", "candles": candles, "levels": levels, "ticks": raw.get("tick_count", 0)}
+
+    # Index / Equity via Yahoo Finance (supports intraday 5m/15m/60m + daily 1D/1Y/5Y)
+    yf_sym, display = stock_research._INDEX_YF_MAP.get(sym, (f"{sym}.NS", sym))
+    tf_map = {
+        "1m": ("1d", "1m"),
+        "5m": ("5d", "5m"),
+        "15m": ("1mo", "15m"),
+        "30m": ("1mo", "30m"),
+        "1H": ("3mo", "60m"),
+        "1D": ("2y", "1d"),
+        "5Y": ("5y", "1d"),
+    }
+    rng, iv = tf_map.get(tf, ("2y", "1d"))
+    try:
+        import requests as _rq
+        j = _rq.get(
+            f"https://query1.finance.yahoo.com/v8/finance/chart/{_rq.utils.quote(yf_sym)}?range={rng}&interval={iv}",
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=12,
+        ).json()
+        res = j["chart"]["result"][0]
+        ts_list = res["timestamp"]
+        q = res["indicators"]["quote"][0]
+        seen_t: set[int] = set()
+        for i in range(len(ts_list)):
+            o, h, l, c = q["open"][i], q["high"][i], q["low"][i], q["close"][i]
+            if None in (o, h, l, c):
+                continue
+            t_sec = int(ts_list[i])
+            if iv == "1d":
+                # Date-aligned UTC midnight for clean daily axis
+                t_sec = int(dt.datetime.fromtimestamp(t_sec, tz=dt.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+            if t_sec in seen_t:
+                continue
+            seen_t.add(t_sec)
+            candles.append({
+                "time": t_sec,
+                "open": round(float(o), 2),
+                "high": round(float(h), 2),
+                "low": round(float(l), 2),
+                "close": round(float(c), 2),
+                "value": int(q["volume"][i] or 0),
+            })
+    except Exception:
+        pass
+
+    # Attach real Nifty 50 options GEX levels for NIFTY 50 chart overlays
+    if sym in ("NIFTY", "NIFTY50", "^NSEI"):
+        ms_p = DATA_DIR / "microstructure" / "microstructure_summary.json"
+        if ms_p.exists():
+            l5 = json.loads(ms_p.read_text(encoding="utf-8")).get("layer_5_options_greeks_gex") or {}
+            levels = {
+                "gamma_flip": l5.get("gamma_flip_level"),
+                "call_wall": l5.get("call_wall_strike"),
+                "put_wall": l5.get("put_wall_strike"),
+                "max_pain": l5.get("max_pain"),
+            }
+    return {"symbol": display, "tf": tf, "kind": "equity_index", "candles": candles, "levels": levels}
+
+
+@app.get("/api/tv/candles")
+def api_tv_candles(
+    symbol: str = Query("NIFTY50"),
+    tf: str = Query("1D"),
+    kind: str = Query("auto"),
+    identifier: str = Query(""),
+) -> JSONResponse:
+    return JSONResponse(_fetch_tv_candles_sync(symbol, tf, kind=kind, identifier=identifier))
+
+
+@app.websocket("/ws/chart")
+async def ws_chart_stream(ws: WebSocket) -> None:
+    await ws.accept()
+    try:
+        cfg = await ws.receive_json()
+        sym = cfg.get("symbol", "NIFTY50")
+        tf = cfg.get("tf", "1D")
+        kind = cfg.get("kind", "auto")
+        ident = cfg.get("identifier", "")
+        import live_free_stream
+        while True:
+            mh = live_free_stream.is_nse_market_hours()
+            data = await asyncio.to_thread(_fetch_tv_candles_sync, sym, tf, kind, ident)
+            last_bar = data["candles"][-1] if data["candles"] else None
+            await ws.send_json({
+                "type": "bar_update",
+                "symbol": data["symbol"],
+                "market_hours": mh,
+                "server_time": dt.datetime.now().strftime("%H:%M:%S IST"),
+                "last_bar": last_bar,
+            })
+            await asyncio.sleep(15 if mh else 45)
+    except WebSocketDisconnect:
+        pass
+    except Exception:
+        try:
+            await ws.close()
+        except Exception:
+            pass
+
+
 @app.get("/files/{filename}")
 def download_file(filename: str) -> FileResponse:
     # Restrict strictly to workspace root markdown/csv or data/*.xlsx
@@ -538,6 +708,7 @@ def portal_home() -> HTMLResponse:
       <div class="status"><span class="dot"></span><span id="srvClock">Connecting...</span></div>
     </div>
     <button class="nav-btn active" data-url="/command-center">⚡ Kautilya Desk</button>
+    <button class="nav-btn" data-url="/tv">📺 TradingView Studio</button>
     <button class="nav-btn" data-url="/pro-desk">🛡️ Quant Gate &amp; Filings</button>
     <button class="nav-btn" data-url="/stock">🔍 Fundamental Research</button>
     <button class="nav-btn" data-url="/screener">🔎 Screener &amp; Compare</button>
