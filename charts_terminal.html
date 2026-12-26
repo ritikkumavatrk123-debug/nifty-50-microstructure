@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Kautilya · Charts Terminal</title>
+<style>
+  :root{
+    --bg:#050914;--card:rgba(15,23,42,.86);--card2:rgba(23,33,58,.92);--border:rgba(148,163,184,.18);
+    --text:#eef2ff;--muted:#94a3b8;--cyan:#22d3ee;--blue:#60a5fa;--green:#34d399;--red:#f87171;--amber:#fbbf24;--purple:#a78bfa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:16px 20px 36px;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.4}
+  .wrap{max-width:1480px;margin:0 auto}
+  .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+  .head h1{margin:0;font-size:1.35rem;background:linear-gradient(90deg,#fff,#93c5fd,#22d3ee);-webkit-background-clip:text;color:transparent}
+  .head .sub{font-size:.76rem;color:var(--muted)}
+  .badge{padding:3px 9px;border-radius:999px;font-size:.7rem;font-weight:800;border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.12);color:var(--cyan)}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding:5px;border-radius:13px;background:rgba(15,23,42,.75);border:1px solid var(--border)}
+  .tab{flex:1 1 170px;border:none;background:transparent;color:var(--muted);padding:10px 12px;border-radius:9px;font-weight:700;font-size:.82rem;cursor:pointer;transition:.16s}
+  .tab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  .tab.active{background:linear-gradient(135deg,#60a5fa,#22d3ee);color:#06101f;box-shadow:0 4px 16px rgba(56,189,248,.28)}
+  .view{display:none} .view.active{display:block}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:14px 16px;margin-bottom:14px}
+  .panel h2{margin:0 0 10px;font-size:.94rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px;margin-bottom:14px}
+  .ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .btn{background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:5px 10px;border-radius:7px;font-size:.73rem;font-weight:700;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--cyan);color:var(--text)}
+  .btn.active{background:var(--cyan);color:#06101f;border-color:var(--cyan)}
+  .exp{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.42);color:var(--cyan);padding:5px 10px;border-radius:7px;font-size:.73rem;font-weight:700;cursor:pointer}
+  .exp:hover{background:var(--cyan);color:#06101f}
+  select,input[type=text]{background:#070c1a;border:1px solid rgba(96,165,250,.35);color:var(--text);border-radius:8px;padding:6px 10px;font-size:.79rem;font-weight:600;outline:none}
+  .chip{padding:4px 9px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;font-size:.72rem;font-weight:700;cursor:pointer;color:#cbd5e1}
+  .chip:hover{border-color:var(--cyan);color:var(--cyan)}
+  .ohlc-bar{font-size:.74rem;font-variant-numeric:tabular-nums;color:#cbd5e1;padding:6px 10px;background:#070c1a;border:1px solid var(--border);border-bottom:none;border-radius:11px 11px 0 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-height:28px}
+  svg{width:100%;height:auto;display:block;border-radius:11px;background:#070c1a;border:1px solid var(--border)}
+  .cwrap svg{border-radius:0 0 11px 11px;cursor:crosshair}
+  .pos{color:var(--green)} .neg{color:var(--red)} .amb{color:var(--amber)} .muted{color:var(--muted)}
+  .cmodal{position:fixed;inset:0;background:rgba(2,6,16,.92);backdrop-filter:blur(8px);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
+  .cmodal.open{display:flex}
+  .cmodal-in{width:96vw;max-width:1640px;max-height:92vh;background:#091124;border:1px solid rgba(34,211,238,.42);border-radius:16px;padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  .cmodal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .cclose{background:rgba(248,113,113,.16);border:1px solid rgba(248,113,113,.45);color:#fca5a5;padding:5px 12px;border-radius:8px;font-weight:800;font-size:.8rem;cursor:pointer}
+  .cclose:hover{background:#f87171;color:#06101f}
+  .cmodal-body svg{max-height:75vh}
+  .dd{position:absolute;top:36px;left:0;width:340px;background:#0c1428;border:1px solid rgba(96,165,250,.45);border-radius:10px;max-height:260px;overflow-y:auto;display:none;z-index:80}
+  .dd-i{padding:8px 11px;font-size:.78rem;cursor:pointer;border-bottom:1px solid rgba(148,163,184,.1);display:flex;justify-content:space-between}
+  .dd-i:hover{background:rgba(34,211,238,.14)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Kautilya · Charts Terminal</h1>
+      <div class="sub">Stocks · Indices · Nifty Futures · Nifty Options (Premium Candles, GEX, OI, ΔOI, IV Skew, Max Pain) · Flows &amp; Macro</div>
+    </div>
+    <span class="badge">● VERIFIED EXCHANGE OHLCV · EXPANDABLE</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-v="eq">📈 Stocks &amp; Indices</button>
+    <button class="tab" data-v="fut">⚡ Nifty Futures</button>
+    <button class="tab" data-v="opt">🎯 Nifty Options</button>
+    <button class="tab" data-v="flow">🏛️ Flows &amp; Sectors</button>
+  </div>
+
+  <!-- TAB 1: STOCKS & INDICES -->
+  <section id="v-eq" class="view active">
+    <div class="panel">
+      <h2>
+        <div class="ctrl" style="position:relative">
+          <input id="eqSearch" type="text" placeholder="Search stock or index (RELIANCE, NIFTY50...)" style="width:270px" autocomplete="off"/>
+          <div id="eqDd" class="dd"></div>
+          <button class="btn active" onclick="loadEq(document.getElementById('eqSearch').value)">Load</button>
+          <span class="chip" onclick="loadEq('NIFTY50')">NIFTY 50</span>
+          <span class="chip" onclick="loadEq('BANKNIFTY')">BANKNIFTY</span>
+          <span class="chip" onclick="loadEq('FINNIFTY')">FINNIFTY</span>
+          <span class="chip" onclick="loadEq('RELIANCE')">RELIANCE</span>
+          <span class="chip" onclick="loadEq('HDFCBANK')">HDFCBANK</span>
+          <span class="chip" onclick="loadEq('ETERNAL')">ETERNAL</span>
+          <span class="chip" onclick="loadEq('TCS')">TCS</span>
+        </div>
+        <div class="ctrl">
+          <button class="btn eq-tf" data-p="1mo">1M</button>
+          <button class="btn eq-tf" data-p="3mo">3M</button>
+          <button class="btn eq-tf active" data-p="6mo">6M</button>
+          <button class="btn eq-tf" data-p="1y">1Y</button>
+          <button class="btn eq-tf" data-p="5y">5Y</button>
+          <button class="btn active" id="eqCandle" onclick="setMode('eq','candle')">Candles</button>
+          <button class="btn" id="eqLine" onclick="setMode('eq','line')">Line</button>
+          <button class="exp" onclick="expandCandle('eq')">⤢ Expand</button>
+        </div>
+      </h2>
+      <div id="eqTitle" class="muted" style="font-size:.82rem;margin-bottom:6px;font-weight:700"></div>
+      <div id="eqChart"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: NIFTY FUTURES -->
+  <section id="v-fut" class="view">
+    <div class="panel">
+      <h2>
+        <div class="ctrl">
+          <span>NIFTY 50 Futures Intraday Candlesticks</span>
+          <select id="futSel" onchange="loadFutChart()"></select>
+        </div>
+        <div class="ctrl">
+          <button class="btn fut-iv" data-iv="1">1m</button>
+          <button class="btn fut-iv" data-iv="3">3m</button>
+          <button class="btn fut-iv active" data-iv="5">5m</button>
+          <button class="btn fut-iv" data-iv="15">15m</button>
+          <button class="btn fut-iv" data-iv="30">30m</button>
+          <button class="btn active" id="futCandle" onclick="setMode('fut','candle')">Candles</button>
+          <button class="btn" id="futLine" onclick="setMode('fut','line')">Line</button>
+          <button class="exp" onclick="expandCandle('fut')">⤢ Expand</button>
+        </div>
+      </h2>
+      <div id="futTitle" class="muted" style="font-size:.8rem;margin-bottom:6px;font-weight:700"></div>
+      <div id="futCandleChart"></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h2><span>Futures Term Structure (Spot vs Market vs Fair Value)</span><button class="exp" onclick="expandSvg('termChart','Futures Term Structure Curve')">⤢ Expand</button></h2>
+        <div id="termChart"></div>
+      </div>
+      <div class="panel">
+        <h2><span>Futures Basis &amp; Open Interest by Expiry</span><button class="exp" onclick="expandSvg('futOiChart','Futures Basis & Open Interest')">⤢ Expand</button></h2>
+        <div id="futOiChart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: NIFTY OPTIONS -->
+  <section id="v-opt" class="view">
+    <div class="panel">
+      <h2>
+        <div class="ctrl">
+          <span>NIFTY Option Premium Candlesticks</span>
+          <select id="optStrikeSel" onchange="loadOptChart()"></select>
+          <button class="btn active" id="optCE" onclick="setOptSide('CE')">CE (Call)</button>
+          <button class="btn" id="optPE" onclick="setOptSide('PE')">PE (Put)</button>
+        </div>
+        <div class="ctrl">
+          <button class="btn opt-iv" data-iv="1">1m</button>
+          <button class="btn opt-iv" data-iv="3">3m</button>
+          <button class="btn opt-iv active" data-iv="5">5m</button>
+          <button class="btn opt-iv" data-iv="15">15m</button>
+          <button class="btn opt-iv" data-iv="30">30m</button>
+          <button class="btn active" id="optCandle" onclick="setMode('opt','candle')">Candles</button>
+          <button class="btn" id="optLine" onclick="setMode('opt','line')">Line</button>
+          <button class="exp" onclick="expandCandle('opt')">⤢ Expand</button>
+        </div>
+      </h2>
+      <div id="optTitle" class="muted" style="font-size:.8rem;margin-bottom:6px;font-weight:700"></div>
+      <div id="optCandleChart"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2><span>Dealer Net GEX by Strike (₹ Cr / 1% move)</span><button class="exp" onclick="expandSvg('optGexBar','Dealer Net GEX by Strike')">⤢ Expand</button></h2>
+        <div id="optGexBar"></div>
+      </div>
+      <div class="panel">
+        <h2><span>GEX Sweep Curve (Zero Gamma Flip Level)</span><button class="exp" onclick="expandSvg('optGexSweep','Dealer GEX Sweep Curve')">⤢ Expand</button></h2>
+        <div id="optGexSweep"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2><span>Call vs Put Open Interest Walls</span><button class="exp" onclick="expandSvg('optOiWall','Call vs Put Open Interest Walls')">⤢ Expand</button></h2>
+        <div id="optOiWall"></div>
+      </div>
+      <div class="panel">
+        <h2><span>Intraday ΔOI Change (Fresh Call vs Put Writing)</span><button class="exp" onclick="expandSvg('optDoiWall','Intraday Change in Open Interest (ΔOI)')">⤢ Expand</button></h2>
+        <div id="optDoiWall"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2><span>IV Smile / Volatility Skew (CE vs PE IV%)</span><button class="exp" onclick="expandSvg('optIvCurve','Implied Volatility Smile / Skew')">⤢ Expand</button></h2>
+        <div id="optIvCurve"></div>
+      </div>
+      <div class="panel">
+        <h2><span>Max Pain Payout Loss Curve (₹ Cr)</span><button class="exp" onclick="expandSvg('optMaxPain','Max Pain Writer Payout Curve')">⤢ Expand</button></h2>
+        <div id="optMaxPain"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: FLOWS & SECTORS -->
+  <section id="v-flow" class="view">
+    <div class="grid-2">
+      <div class="panel">
+        <h2><span>FII vs DII Daily Cash Flows (30 Sessions, ₹ Cr)</span><button class="exp" onclick="expandSvg('flowDaily','FII vs DII Daily Cash Flows (₹ Cr)')">⤢ Expand</button></h2>
+        <div id="flowDaily"></div>
+      </div>
+      <div class="panel">
+        <h2><span>Cumulative FII vs DII Net Flow (30 Sessions, ₹ Cr)</span><button class="exp" onclick="expandSvg('flowCum','Cumulative FII vs DII Net Flow (₹ Cr)')">⤢ Expand</button></h2>
+        <div id="flowCum"></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h2><span>Participant Index Futures Net OI (Contracts)</span><button class="exp" onclick="expandSvg('poiChart','Participant Index Futures Net OI')">⤢ Expand</button></h2>
+        <div id="poiChart"></div>
+      </div>
+      <div class="panel">
+        <h2><span>NSDL Fortnightly Sector Inflows / Outflows (₹ Cr)</span><button class="exp" onclick="expandSvg('secFlowChart','NSDL Fortnightly FPI Sector Flows (₹ Cr)')">⤢ Expand</button></h2>
+        <div id="secFlowChart"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="cmodal" id="cModal" onclick="if(event.target===this) closeModal()">
+  <div class="cmodal-in">
+    <div class="cmodal-head">
+      <strong id="mTitle" style="font-size:1.02rem">Chart</strong>
+      <div class="ctrl" id="mCtrl">
+        <button class="btn active" id="mCandle" onclick="setModalMode('candle')">Candles</button>
+        <button class="btn" id="mLine" onclick="setModalMode('line')">Line</button>
+        <button class="btn" onclick="zoomModal(0.65)">+ Zoom In</button>
+        <button class="btn" onclick="zoomModal(1.5)">− Zoom Out</button>
+        <button class="btn" onclick="zoomModal(0)">Reset</button>
+      </div>
+      <button class="cclose" onclick="closeModal()">✕ Close (Esc)</button>
+    </div>
+    <div class="cmodal-body" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+const fmt = (n,d=2)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sfmt = (n,d=2)=>n==null||isNaN(n)?'—':(n>0?'+':'')+Number(n).toFixed(d);
+
+let BUNDLE = null;
+let STATE = {
+  eq: {sym:'NIFTY50', period:'6mo', mode:'candle', data:null},
+  fut: {iv:5, mode:'candle', data:null},
+  opt: {iv:5, side:'CE', mode:'candle', data:null},
+  activeModal: null, zoom: null,
+};
+
+document.querySelectorAll('.tab').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const tgt='v-'+b.dataset.v;
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===tgt));
+  };
+});
+
+// Shared Interactive Candlestick Renderer
+function renderCandles(boxId, ch, W, H, mode, refLine, refLabel) {
+  const box = document.getElementById(boxId);
+  const pts = (ch && ch.points) || [];
+  if (!box) return;
+  if (!pts.length) { box.innerHTML = `<div class="muted" style="padding:20px">${ch?.error || 'No OHLC candle data returned.'}</div>`; return; }
+  const padL=58, padR=14, padT=18, padB=26;
+  const volH=Math.round(H*0.18), pBot=H-padB-volH-10, pH=pBot-padT, plotW=W-padL-padR;
+  const n=pts.length;
+  const hiA=pts.map(x=>x.high), loA=pts.map(x=>x.low);
+  pts.forEach(x=>{
+    ['sma9','sma20','sma50','sma200'].forEach(k=>{ if(x[k]!=null){hiA.push(x[k]);loA.push(x[k]);} });
+  });
+  if (refLine!=null && refLine>=Math.min(...loA)*0.9 && refLine<=Math.max(...hiA)*1.1) { hiA.push(refLine); loA.push(refLine); }
+  const mn=Math.min(...loA), mx=Math.max(...hiA), pd=Math.max(0.05,(mx-mn)*0.05);
+  const pLo=mn-pd, pHi=mx+pd;
+  const sy=v=>padT+(1-(v-pLo)/Math.max(0.01,pHi-pLo))*pH;
+  const step=plotW/Math.max(1,n), sx=i=>padL+i*step+step*0.5;
+  const bw=Math.max(1.8,Math.min(16,step*0.66));
+  const maxV=Math.max(...pts.map(x=>x.volume||0),1);
+  let grid='';
+  for(let g=0;g<=4;g++){
+    const v=pLo+(pHi-pLo)*(g/4), y=sy(v).toFixed(1);
+    grid+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3,3"/><text x="${padL-6}" y="${Number(y)+3}" fill="#94a3b8" font-size="10" text-anchor="end">${fmt(v,v>=1000?0:1)}</text>`;
+  }
+  let xT='';
+  for(let t=0;t<Math.min(6,n);t++){
+    const i=Math.round((t/Math.max(1,Math.min(6,n)-1))*(n-1));
+    xT+=`<text x="${sx(i).toFixed(1)}" y="${H-7}" fill="#94a3b8" font-size="10" text-anchor="${t===0?'start':(t===Math.min(6,n)-1?'end':'middle')}">${pts[i].date}</text>`;
+  }
+  const vBase=H-padB;
+  const vols=pts.map((x,i)=>{
+    const h=((x.volume||0)/maxV)*volH;
+    return `<rect x="${(sx(i)-bw/2).toFixed(1)}" y="${(vBase-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5,h).toFixed(1)}" fill="${x.close>=x.open?'rgba(52,211,153,.35)':'rgba(248,113,113,.35)'}"/>`;
+  }).join('');
+  let ser='';
+  if (mode==='candle') {
+    ser=pts.map((x,i)=>{
+      const up=x.close>=x.open, col=up?'#34d399':'#f87171', cx=sx(i).toFixed(1);
+      const y1=sy(Math.max(x.open,x.close)), y2=sy(Math.min(x.open,x.close));
+      return `<line x1="${cx}" y1="${sy(x.high).toFixed(1)}" x2="${cx}" y2="${sy(x.low).toFixed(1)}" stroke="${col}" stroke-width="${Math.max(1,bw*0.18).toFixed(2)}"/><rect x="${(sx(i)-bw/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.5,y2-y1).toFixed(1)}" rx="0.6" fill="${col}"/>`;
+    }).join('');
+  } else {
+    const col=pts[n-1].close>=pts[0].close?'#34d399':'#f87171';
+    const lp=pts.map((x,i)=>`${sx(i).toFixed(1)},${sy(x.close).toFixed(1)}`).join(' ');
+    ser=`<polyline points="${lp}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
+  }
+  const ma=(k,c,d='')=>{ let s='',st=false; pts.forEach((x,i)=>{ if(x[k]!=null){s+=`${st?'L':'M'}${sx(i).toFixed(1)},${sy(x[k]).toFixed(1)} `; st=true;} }); return s?`<path d="${s}" fill="none" stroke="${c}" stroke-width="1.3" ${d} opacity="0.9"/>`:''; };
+  const ref=(refLine!=null && refLine>=pLo && refLine<=pHi)
+    ? `<line x1="${padL}" y1="${sy(refLine).toFixed(1)}" x2="${W-padR}" y2="${sy(refLine).toFixed(1)}" stroke="#fbbf24" stroke-dasharray="5,4" stroke-width="1.2"/><text x="${W-padR-4}" y="${sy(refLine)-4}" fill="#fbbf24" font-size="9.5" text-anchor="end">${refLabel} ${fmt(refLine,1)}</text>`
+    : '';
+  box.innerHTML = `<div class="cwrap"><div class="ohlc-bar" id="bar_${boxId}"></div><svg viewBox="0 0 ${W} ${H}">${grid}${vols}${ser}${ma('sma9','#a78bfa','stroke-dasharray="3,2"')}${ma('sma20','#22d3ee','stroke-dasharray="4,3"')}${ma('sma50','#fbbf24')}${ma('sma200','#60a5fa')}${ref}<line class="xhv" x1="-10" y1="${padT}" x2="-10" y2="${vBase}" stroke="rgba(226,232,240,.45)" stroke-dasharray="3,3" style="pointer-events:none"/><line class="xhh" x1="${padL}" y1="-10" x2="${W-padR}" y2="-10" stroke="rgba(226,232,240,.3)" stroke-dasharray="3,3" style="pointer-events:none"/>${xT}<rect class="hit" x="${padL}" y="${padT}" width="${plotW}" height="${H-padT-padB}" fill="transparent"/></svg></div>`;
+  const bar=document.getElementById(`bar_${boxId}`);
+  const svg=box.querySelector('svg');
+  const xv=svg.querySelector('.xhv'), xh=svg.querySelector('.xhh');
+  const fbar=(x,prev)=>{
+    const chg=prev?((x.close-prev)/prev*100):0, c=x.close>=x.open?'pos':'neg';
+    return `<strong>${x.date}</strong><span>O <b class="${c}">${fmt(x.open)}</b></span><span>H <b class="pos">${fmt(x.high)}</b></span><span>L <b class="neg">${fmt(x.low)}</b></span><span>C <b class="${c}">${fmt(x.close)}</b> (${sfmt(chg)}%)</span><span class="muted">Act ${fmt(x.volume,0)}</span>`
+      +(x.sma20!=null?`<span style="color:#22d3ee">SMA20 ${fmt(x.sma20,1)}</span>`:'')
+      +(x.sma50!=null?`<span style="color:#fbbf24">SMA50 ${fmt(x.sma50,1)}</span>`:'');
+  };
+  bar.innerHTML=fbar(pts[n-1], n>1?pts[n-2].close:null);
+  svg.querySelector('.hit').addEventListener('mousemove', e=>{
+    const r=svg.getBoundingClientRect();
+    const mx=((e.clientX-r.left)/r.width)*W, my=((e.clientY-r.top)/r.height)*H;
+    const i=Math.max(0,Math.min(n-1,Math.floor((mx-padL)/step)));
+    const cx=sx(i);
+    xv.setAttribute('x1',cx); xv.setAttribute('x2',cx);
+    xh.setAttribute('y1',Math.max(padT,Math.min(pBot,my))); xh.setAttribute('y2',Math.max(padT,Math.min(pBot,my)));
+    bar.innerHTML=fbar(pts[i], i>0?pts[i-1].close:null);
+  });
+  svg.querySelector('.hit').addEventListener('mouseleave', ()=>{
+    xv.setAttribute('x1',-10); xv.setAttribute('x2',-10); xh.setAttribute('y1',-10); xh.setAttribute('y2',-10);
+    bar.innerHTML=fbar(pts[n-1], n>1?pts[n-2].close:null);
+  });
+}
+
+function setMode(key, m) {
+  STATE[key].mode = m;
+  document.getElementById(key+'Candle').classList.toggle('active', m==='candle');
+  document.getElementById(key+'Line').classList.toggle('active', m==='line');
+  if (key==='eq' && STATE.eq.data) renderCandles('eqChart', STATE.eq.data, 1080, 390, m, STATE.eq.sym==='NIFTY50'?BUNDLE?.gamma_flip:null, 'Gamma Flip');
+  if (key==='fut' && STATE.fut.data) renderCandles('futCandleChart', STATE.fut.data, 1080, 350, m, STATE.fut.data.prev_close, 'Prev Close');
+  if (key==='opt' && STATE.opt.data) renderCandles('optCandleChart', STATE.opt.data, 1080, 350, m, STATE.opt.data.prev_close, 'Prev Close');
+}
+
+// TAB 1: Stocks & Indices
+const eqS = document.getElementById('eqSearch'), eqDd = document.getElementById('eqDd');
+let sTimer=null;
+eqS.addEventListener('input', ()=>{
+  clearTimeout(sTimer);
+  const v=eqS.value.trim(); if(!v){eqDd.style.display='none';return;}
+  sTimer=setTimeout(async()=>{
+    const r=await (await fetch('/api/stock-search?q='+encodeURIComponent(v))).json();
+    eqDd.innerHTML=(r.results||[]).map(x=>`<div class="dd-i" onclick="loadEq('${x.symbol}')"><span><strong>${x.symbol}</strong> · <span class="muted">${x.name.slice(0,32)}</span></span><span class="badge">${x.series}</span></div>`).join('');
+    eqDd.style.display=r.results?.length?'block':'none';
+  },160);
+});
+eqS.addEventListener('keydown', e=>{ if(e.key==='Enter'){eqDd.style.display='none'; loadEq(eqS.value);} });
+document.querySelectorAll('.eq-tf').forEach(b=>{
+  b.onclick=()=>{ document.querySelectorAll('.eq-tf').forEach(x=>x.classList.remove('active')); b.classList.add('active'); STATE.eq.period=b.dataset.p; loadEq(STATE.eq.sym); };
+});
+async function loadEq(sym) {
+  const s=(sym||'').trim().toUpperCase().replace(/\s+/g,'').replace('.NS',''); if(!s) return;
+  STATE.eq.sym=s; eqS.value=s; eqDd.style.display='none';
+  document.getElementById('eqTitle').textContent='Loading '+s+' OHLCV candles...';
+  const ch=await (await fetch(`/api/stock/${encodeURIComponent(s)}/chart?period=${STATE.eq.period}`)).json();
+  STATE.eq.data=ch;
+  document.getElementById('eqTitle').innerHTML=`${ch.symbol} (${ch.period.toUpperCase()}) · ${ch.points?.length||0} real daily candles · <span class="${(ch.period_return_pct||0)>=0?'pos':'neg'}">${sfmt(ch.period_return_pct)}%</span>`;
+  renderCandles('eqChart', ch, 1080, 390, STATE.eq.mode, s==='NIFTY50'?BUNDLE?.gamma_flip:null, 'Gamma Flip');
+}
+
+// TAB 2: Nifty Futures
+document.querySelectorAll('.fut-iv').forEach(b=>{
+  b.onclick=()=>{ document.querySelectorAll('.fut-iv').forEach(x=>x.classList.remove('active')); b.classList.add('active'); STATE.fut.iv=Number(b.dataset.iv); loadFutChart(); };
+});
+async function loadFutChart() {
+  const ident=document.getElementById('futSel').value; if(!ident) return;
+  document.getElementById('futTitle').textContent=`Loading ${ident} (${STATE.fut.iv}m ticks)...`;
+  const ch=await (await fetch(`/api/deriv-chart?identifier=${encodeURIComponent(ident)}&interval=${STATE.fut.iv}`)).json();
+  STATE.fut.data=ch;
+  document.getElementById('futTitle').innerHTML=`${ident} · ${STATE.fut.iv}m · ${ch.points?.length||0} candles (${ch.tick_count||0} NSE ticks) · Prev Close ${fmt(ch.prev_close)} · <span class="${(ch.period_return_pct||0)>=0?'pos':'neg'}">${sfmt(ch.period_return_pct)}%</span>`;
+  renderCandles('futCandleChart', ch, 1080, 350, STATE.fut.mode, ch.prev_close, 'Prev Close');
+}
+
+// TAB 3: Nifty Options
+function setOptSide(sd) {
+  STATE.opt.side=sd;
+  document.getElementById('optCE').classList.toggle('active', sd==='CE');
+  document.getElementById('optPE').classList.toggle('active', sd==='PE');
+  loadOptChart();
+}
+document.querySelectorAll('.opt-iv').forEach(b=>{
+  b.onclick=()=>{ document.querySelectorAll('.opt-iv').forEach(x=>x.classList.remove('active')); b.classList.add('active'); STATE.opt.iv=Number(b.dataset.iv); loadOptChart(); };
+});
+async function loadOptChart() {
+  const strike=document.getElementById('optStrikeSel').value;
+  const row=(BUNDLE?.selectable_strikes||[]).find(x=>String(x.strike)===String(strike));
+  if(!row) return;
+  const ident=STATE.opt.side==='CE'?row.ce_id:row.pe_id;
+  document.getElementById('optTitle').textContent=`Loading ${ident} (${STATE.opt.iv}m ticks)...`;
+  const ch=await (await fetch(`/api/deriv-chart?identifier=${encodeURIComponent(ident)}&interval=${STATE.opt.iv}`)).json();
+  STATE.opt.data=ch;
+  document.getElementById('optTitle').innerHTML=`NIFTY ${BUNDLE.expiry_date} ${fmt(row.strike,0)} ${STATE.opt.side} · ${STATE.opt.iv}m · ${ch.points?.length||0} candles (${ch.tick_count||0} NSE ticks) · Prev Close ₹${fmt(ch.prev_close)} · <span class="${(ch.period_return_pct||0)>=0?'pos':'neg'}">${sfmt(ch.period_return_pct)}%</span>`;
+  renderCandles('optCandleChart', ch, 1080, 350, STATE.opt.mode, ch.prev_close, 'Prev Close');
+}
+
+// Analytics SVG Renderers
+function renderTermCharts(b) {
+  const futs=b.futures_term_struct||[];
+  if (!futs.length) return;
+  // Term Structure curve
+  const pts=[{lbl:'Spot',mkt:b.spot,fv:b.spot}, ...futs.map(f=>({lbl:f.expiry_label.split(' · ')[1]||f.expiry_label, mkt:f.fut_price, fv:f.fair_value}))];
+  const W=580, H=240, pad=50;
+  const vals=pts.flatMap(p=>[p.mkt,p.fv]);
+  const mn=Math.min(...vals)*0.999, mx=Math.max(...vals)*1.001;
+  const sx=i=>pad+(i/Math.max(1,pts.length-1))*(W-2*pad);
+  const sy=v=>H-34-((v-mn)/Math.max(1,mx-mn))*(H-64);
+  const mLine=pts.map((p,i)=>`${sx(i)},${sy(p.mkt)}`).join(' ');
+  const fLine=pts.map((p,i)=>`${sx(i)},${sy(p.fv)}`).join(' ');
+  document.getElementById('termChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+    <polyline points="${fLine}" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5,4"/>
+    <polyline points="${mLine}" fill="none" stroke="#22d3ee" stroke-width="2.6"/>
+    ${pts.map((p,i)=>`<circle cx="${sx(i)}" cy="${sy(p.mkt)}" r="4.5" fill="#22d3ee"/><text x="${sx(i)}" y="${sy(p.mkt)-10}" fill="#e2e8f0" font-size="10" text-anchor="middle">${fmt(p.mkt,0)}</text><text x="${sx(i)}" y="${H-12}" fill="#94a3b8" font-size="10" text-anchor="middle">${p.lbl}</text>`).join('')}
+    <text x="${pad}" y="18" fill="#22d3ee" font-size="11">● Market Futures</text>
+    <text x="${pad+125}" y="18" fill="#fbbf24" font-size="11">-- Theoretical Fair Value</text>
+  </svg>`;
+
+  // OI + Basis bars
+  const maxOi=Math.max(...futs.map(f=>f.oi||0),1);
+  const bw=(W-2*pad)/futs.length;
+  document.getElementById('futOiChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+    ${futs.map((f,i)=>{
+      const h=(f.oi/maxOi)*(H-76), x=pad+i*bw+bw*0.2;
+      const lbl=f.expiry_label.split(' · ')[0];
+      return `<rect x="${x}" y="${H-34-h}" width="${bw*0.6}" height="${h}" rx="5" fill="${f.oi_regime.includes('Short')?'#f87171':'#60a5fa'}" opacity="0.88"/>
+        <text x="${x+bw*0.3}" y="${H-40-h}" fill="#e2e8f0" font-size="10" text-anchor="middle">${fmt(f.oi,0)} (${sfmt(f.market_basis,0)}b)</text>
+        <text x="${x+bw*0.3}" y="${H-12}" fill="#94a3b8" font-size="10" text-anchor="middle">${lbl} · ${f.oi_regime}</text>`;
+    }).join('')}
+    <text x="${pad}" y="18" fill="#94a3b8" font-size="10.5">Active Futures OI (Contracts) &amp; Market Basis vs Spot</text>
+  </svg>`;
+}
+
+function renderOptionCharts(b) {
+  const rows=b.options_window||[];
+  const W=580, H=245, pad=44;
+  if (rows.length) {
+    // 1. Net GEX Bar
+    const maxG=Math.max(...rows.map(r=>Math.abs(r.net_gex_cr||0)),1);
+    const bw=(W-2*pad)/rows.length, mid=H/2;
+    document.getElementById('optGexBar').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+      <line x1="${pad}" y1="${mid}" x2="${W-pad}" y2="${mid}" stroke="#334155"/>
+      ${rows.map((r,i)=>{
+        const v=r.net_gex_cr||0, h=Math.abs(v)/maxG*(H/2-30), y=v>=0?mid-h:mid;
+        return `<rect x="${pad+i*bw+2}" y="${y}" width="${Math.max(3,bw-4)}" height="${h}" rx="2" fill="${v>=0?'#34d399':'#f87171'}"><title>${r.strike}: ₹${sfmt(v)} Cr</title></rect>
+          ${i%3===0?`<text x="${pad+i*bw+bw/2}" y="${H-6}" fill="#94a3b8" font-size="9" text-anchor="middle">${r.strike}</text>`:''}`;
+      }).join('')}
+      <text x="${pad}" y="16" fill="#34d399" font-size="10">■ +GEX (Pinning)</text>
+      <text x="${pad+120}" y="16" fill="#f87171" font-size="10">■ −GEX (Trend)</text>
+    </svg>`;
+
+    // 2. Call vs Put OI Walls
+    const maxO=Math.max(...rows.flatMap(r=>[r.ce_oi||0,r.pe_oi||0]),1);
+    document.getElementById('optOiWall').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+      ${rows.map((r,i)=>{
+        const ph=(r.pe_oi/maxO)*(H-54), ch=(r.ce_oi/maxO)*(H-54), x=pad+i*bw;
+        return `<rect x="${x+1}" y="${H-26-ph}" width="${bw/2-1.5}" height="${ph}" fill="#34d399"><title>${r.strike} PE OI: ${r.pe_oi}</title></rect>
+                <rect x="${x+bw/2}" y="${H-26-ch}" width="${bw/2-1.5}" height="${ch}" fill="#f87171"><title>${r.strike} CE OI: ${r.ce_oi}</title></rect>
+                ${i%3===0?`<text x="${x+bw/2}" y="${H-8}" fill="#94a3b8" font-size="9" text-anchor="middle">${r.strike}</text>`:''}`;
+      }).join('')}
+      <text x="${pad}" y="16" fill="#34d399" font-size="10">■ Put OI (Support)</text>
+      <text x="${pad+130}" y="16" fill="#f87171" font-size="10">■ Call OI (Resistance)</text>
+    </svg>`;
+
+    // 3. Intraday ΔOI Change
+    const maxD=Math.max(...rows.flatMap(r=>[Math.abs(r.ce_oi_chg||0),Math.abs(r.pe_oi_chg||0)]),1);
+    document.getElementById('optDoiWall').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+      <line x1="${pad}" y1="${mid}" x2="${W-pad}" y2="${mid}" stroke="#334155"/>
+      ${rows.map((r,i)=>{
+        const pv=r.pe_oi_chg||0, cv=r.ce_oi_chg||0;
+        const ph=Math.abs(pv)/maxD*(H/2-28), ch=Math.abs(cv)/maxD*(H/2-28), x=pad+i*bw;
+        return `<rect x="${x+1}" y="${pv>=0?mid-ph:mid}" width="${bw/2-1.5}" height="${ph}" fill="#34d399" opacity="0.88"><title>${r.strike} PE ΔOI: ${pv}</title></rect>
+                <rect x="${x+bw/2}" y="${cv>=0?mid-ch:mid}" width="${bw/2-1.5}" height="${ch}" fill="#f87171" opacity="0.88"><title>${r.strike} CE ΔOI: ${cv}</title></rect>
+                ${i%3===0?`<text x="${x+bw/2}" y="${H-6}" fill="#94a3b8" font-size="9" text-anchor="middle">${r.strike}</text>`:''}`;
+      }).join('')}
+      <text x="${pad}" y="16" fill="#34d399" font-size="10">■ PE ΔOI</text>
+      <text x="${pad+80}" y="16" fill="#f87171" font-size="10">■ CE ΔOI</text>
+    </svg>`;
+
+    // 4. IV Smile / Skew
+    const ivs=rows.flatMap(r=>[r.ce_iv_clean,r.pe_iv_clean]).filter(v=>v!=null&&v>0);
+    const minI=Math.min(...ivs)*0.94, maxI=Math.max(...ivs)*1.06;
+    const sxI=i=>pad+(i/Math.max(1,rows.length-1))*(W-2*pad);
+    const syI=v=>H-30-((v-minI)/Math.max(0.1,maxI-minI))*(H-58);
+    const ceL=rows.map((r,i)=>`${sxI(i)},${syI(r.ce_iv_clean||minI)}`).join(' ');
+    const peL=rows.map((r,i)=>`${sxI(i)},${syI(r.pe_iv_clean||minI)}`).join(' ');
+    document.getElementById('optIvCurve').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+      <polyline points="${ceL}" fill="none" stroke="#60a5fa" stroke-width="2.2"/>
+      <polyline points="${peL}" fill="none" stroke="#f87171" stroke-width="2.2"/>
+      ${rows.map((r,i)=>i%4===0?`<text x="${sxI(i)}" y="${H-9}" fill="#94a3b8" font-size="9" text-anchor="middle">${r.strike}</text>`:'').join('')}
+      <text x="${pad}" y="16" fill="#60a5fa" font-size="10.5">— Call IV%</text>
+      <text x="${pad+95}" y="16" fill="#f87171" font-size="10.5">— Put IV%</text>
+      <text x="${pad-5}" y="${syI(maxI)+4}" fill="#94a3b8" font-size="9" text-anchor="end">${fmt(maxI,1)}%</text>
+      <text x="${pad-5}" y="${syI(minI)+4}" fill="#94a3b8" font-size="9" text-anchor="end">${fmt(minI,1)}%</text>
+    </svg>`;
+  }
+
+  // 5. GEX Sweep Curve (Zero Gamma Flip)
+  const sw=b.gex_sweep||[];
+  if (sw.length) {
+    const vals=sw.map(x=>x.net_gex_cr);
+    const mn=Math.min(...vals), mx=Math.max(...vals);
+    const sx=i=>pad+(i/Math.max(1,sw.length-1))*(W-2*pad);
+    const sy=v=>H-30-((v-mn)/Math.max(1,mx-mn))*(H-58);
+    const y0=sy(0);
+    const lp=sw.map((x,i)=>`${sx(i)},${sy(x.net_gex_cr)}`).join(' ');
+    document.getElementById('optGexSweep').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+      <line x1="${pad}" y1="${y0}" x2="${W-pad}" y2="${y0}" stroke="#fbbf24" stroke-dasharray="4,3"/>
+      <polyline points="${lp}" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+      <text x="${W-pad-4}" y="${y0-5}" fill="#fbbf24" font-size="9.5" text-anchor="end">Zero Gamma Flip (${fmt(b.gamma_flip,1)})</text>
+      <text x="${pad}" y="${H-9}" fill="#94a3b8" font-size="9">${fmt(sw[0].spot,0)}</text>
+      <text x="${W-pad}" y="${H-9}" fill="#94a3b8" font-size="9" text-anchor="end">${fmt(sw[sw.length-1].spot,0)}</text>
+      <text x="${pad}" y="16" fill="#22d3ee" font-size="10.5">— Aggregate Net GEX Sweep (₹ Cr)</text>
+    </svg>`;
+  }
+
+  // 6. Max Pain Payout Loss Curve
+  const mp=b.max_pain_curve||[];
+  if (mp.length) {
+    const win=mp.filter(x=>Math.abs(x.strike-b.atm_strike)<=900);
+    const use=win.length>=5?win:mp;
+    const maxL=Math.max(...use.map(x=>x.total_loss_cr),1);
+    const bw=(W-2*pad)/use.length;
+    const minRow=use.reduce((a,c)=>c.total_loss_cr<a.total_loss_cr?c:a, use[0]);
+    document.getElementById('optMaxPain').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+      ${use.map((x,i)=>{
+        const h=(x.total_loss_cr/maxL)*(H-58), isMp=x.strike===minRow.strike;
+        return `<rect x="${pad+i*bw+1.5}" y="${H-28-h}" width="${Math.max(3,bw-3)}" height="${h}" rx="2" fill="${isMp?'#fbbf24':'#a78bfa'}" opacity="${isMp?1:0.72}"><title>${x.strike}: Total Loss ₹${fmt(x.total_loss_cr,0)} Cr</title></rect>
+          ${i%4===0?`<text x="${pad+i*bw+bw/2}" y="${H-8}" fill="#94a3b8" font-size="9" text-anchor="middle">${x.strike}</text>`:''}`;
+      }).join('')}
+      <text x="${pad}" y="16" fill="#fbbf24" font-size="10.5">■ Max Pain Pin: ${fmt(minRow.strike,0)} (Min Writer Loss ₹${fmt(minRow.total_loss_cr,0)} Cr)</text>
+    </svg>`;
+  }
+}
+
+function renderFlowCharts(b) {
+  const fd=b.fii_dii_30d||[];
+  const W=580, H=245, pad=48, mid=H/2;
+  if (fd.length) {
+    const maxA=Math.max(...fd.flatMap(r=>[Math.abs(r.fii_net_cr||0),Math.abs(r.dii_net_cr||0)]),1);
+    const bw=(W-2*pad)/fd.length;
+    document.getElementById('flowDaily').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+      <line x1="${pad}" y1="${mid}" x2="${W-pad}" y2="${mid}" stroke="#334155"/>
+      ${fd.map((r,i)=>{
+        const fh=Math.abs(r.fii_net_cr)/maxA*(H/2-28), dh=Math.abs(r.dii_net_cr)/maxA*(H/2-28), x=pad+i*bw;
+        return `<rect x="${x+0.5}" y="${r.fii_net_cr>=0?mid-fh:mid}" width="${Math.max(2,bw/2-1)}" height="${fh}" fill="#f87171"><title>${r.date} FII: ₹${sfmt(r.fii_net_cr,0)} Cr</title></rect>
+                <rect x="${x+bw/2}" y="${r.dii_net_cr>=0?mid-dh:mid}" width="${Math.max(2,bw/2-1)}" height="${dh}" fill="#34d399"><title>${r.date} DII: ₹${sfmt(r.dii_net_cr,0)} Cr</title></rect>`;
+      }).join('')}
+      <text x="${pad}" y="16" fill="#f87171" font-size="10">■ FII Net</text>
+      <text x="${pad+70}" y="16" fill="#34d399" font-size="10">■ DII Net</text>
+      <text x="${pad}" y="${H-6}" fill="#94a3b8" font-size="9">${fd[0].date}</text>
+      <text x="${W-pad}" y="${H-6}" fill="#94a3b8" font-size="9" text-anchor="end">${fd[fd.length-1].date}</text>
+    </svg>`;
+
+    // Cumulative Line Chart
+    const cVals=fd.flatMap(r=>[r.fii_cum_cr,r.dii_cum_cr]);
+    const mn=Math.min(...cVals), mx=Math.max(...cVals);
+    const sx=i=>pad+(i/Math.max(1,fd.length-1))*(W-2*pad);
+    const sy=v=>H-28-((v-mn)/Math.max(1,mx-mn))*(H-56);
+    document.getElementById('flowCum').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+      <line x1="${pad}" y1="${sy(0)}" x2="${W-pad}" y2="${sy(0)}" stroke="#334155" stroke-dasharray="3,3"/>
+      <polyline points="${fd.map((r,i)=>`${sx(i)},${sy(r.fii_cum_cr)}`).join(' ')}" fill="none" stroke="#f87171" stroke-width="2.3"/>
+      <polyline points="${fd.map((r,i)=>`${sx(i)},${sy(r.dii_cum_cr)}`).join(' ')}" fill="none" stroke="#34d399" stroke-width="2.3"/>
+      <text x="${pad}" y="16" fill="#f87171" font-size="10.5">— FII Cum: ₹${sfmt(fd[fd.length-1].fii_cum_cr,0)} Cr</text>
+      <text x="${pad+165}" y="16" fill="#34d399" font-size="10.5">— DII Cum: ₹${sfmt(fd[fd.length-1].dii_cum_cr,0)} Cr</text>
+      <text x="${pad}" y="${H-6}" fill="#94a3b8" font-size="9">${fd[0].date}</text>
+      <text x="${W-pad}" y="${H-6}" fill="#94a3b8" font-size="9" text-anchor="end">${fd[fd.length-1].date}</text>
+    </svg>`;
+  }
+
+  // Participant Net OI
+  const poi=b.participant_oi||[];
+  if (poi.length) {
+    const maxP=Math.max(...poi.map(x=>Math.abs(x.fut_idx_net||0)),1);
+    const bh=34, startY=38;
+    document.getElementById('poiChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+      <line x1="${W/2}" y1="24" x2="${W/2}" y2="${H-16}" stroke="#334155"/>
+      ${poi.map((p,i)=>{
+        const v=p.fut_idx_net||0, w=Math.abs(v)/maxP*(W/2-95), y=startY+i*48;
+        const x=v>=0?W/2:W/2-w;
+        return `<text x="14" y="${y+20}" fill="#e2e8f0" font-size="11" font-weight="700">${p.client_type}</text>
+                <rect x="${x}" y="${y+5}" width="${w}" height="22" rx="4" fill="${v>=0?'#34d399':'#f87171'}"/>
+                <text x="${v>=0?W/2+w+6:W/2-w-6}" y="${y+20}" fill="#cbd5e1" font-size="10" text-anchor="${v>=0?'start':'end'}">${sfmt(v,0)} (${p.fut_idx_long_pct}%L)</text>`;
+      }).join('')}
+      <text x="14" y="16" fill="#94a3b8" font-size="10">Index Futures Net Contracts (Long vs Short)</text>
+    </svg>`;
+  }
+
+  // NSDL Sectors diverging
+  const sec=(b.nsdl_sectors||[]).slice(0,12);
+  if (sec.length) {
+    const maxS=Math.max(...sec.map(x=>Math.abs(x.fortnight_flow_cr||0)),1);
+    const H2=Math.max(245, sec.length*22+36);
+    document.getElementById('secFlowChart').innerHTML=`<svg viewBox="0 0 ${W} ${H2}">
+      <line x1="${W*0.56}" y1="22" x2="${W*0.56}" y2="${H2-10}" stroke="#334155"/>
+      ${sec.map((s,i)=>{
+        const v=s.fortnight_flow_cr||0, w=Math.abs(v)/maxS*(W*0.32), y=28+i*22;
+        const x=v>=0?W*0.56:W*0.56-w;
+        return `<text x="12" y="${y+12}" fill="#cbd5e1" font-size="9.5">${s.sector.slice(0,26)}</text>
+                <rect x="${x}" y="${y+2}" width="${w}" height="14" rx="3" fill="${v>=0?'#34d399':'#f87171'}"/>
+                <text x="${v>=0?W*0.56+w+4:W*0.56-w-4}" y="${y+12}" fill="#94a3b8" font-size="9" text-anchor="${v>=0?'start':'end'}">${sfmt(v,0)}</text>`;
+      }).join('')}
+      <text x="12" y="15" fill="#94a3b8" font-size="10">Fortnightly FPI Sector Flows (₹ Cr)</text>
+    </svg>`;
+  }
+}
+
+// Universal Expand Modal
+function expandCandle(key) {
+  const st=STATE[key];
+  if(!st.data?.points?.length) return;
+  STATE.activeModal=key;
+  STATE.zoom=st.data.points.length;
+  document.getElementById('mTitle').textContent=`${st.data.symbol || key.toUpperCase()} · Interactive Candlestick Chart`;
+  document.getElementById('mCtrl').style.display='flex';
+  document.getElementById('mCandle').classList.toggle('active', st.mode==='candle');
+  document.getElementById('mLine').classList.toggle('active', st.mode==='line');
+  document.getElementById('cModal').classList.add('open');
+  renderModalCandle();
+}
+function renderModalCandle() {
+  const key=STATE.activeModal; if(!key) return;
+  const st=STATE[key], all=st.data.points||[];
+  const cnt=Math.max(15,Math.min(all.length,STATE.zoom||all.length));
+  const slice={...st.data, points:all.slice(all.length-cnt)};
+  const ref=key==='eq'?(st.sym==='NIFTY50'?BUNDLE?.gamma_flip:null):st.data.prev_close;
+  const rLbl=key==='eq'?'Gamma Flip':'Prev Close';
+  renderCandles('mBody', slice, 1480, 620, st.mode, ref, rLbl);
+}
+function setModalMode(m) {
+  if(!STATE.activeModal) return;
+  setMode(STATE.activeModal, m);
+  document.getElementById('mCandle').classList.toggle('active', m==='candle');
+  document.getElementById('mLine').classList.toggle('active', m==='line');
+  renderModalCandle();
+}
+function zoomModal(f) {
+  const st=STATE[STATE.activeModal]; if(!st?.data) return;
+  const n=st.data.points.length;
+  STATE.zoom = f===0 ? n : Math.max(15,Math.min(n,Math.round((STATE.zoom||n)*f)));
+  renderModalCandle();
+}
+function expandSvg(id, title) {
+  const svg=document.getElementById(id)?.querySelector('svg');
+  if(!svg) return;
+  STATE.activeModal=null;
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mCtrl').style.display='none';
+  document.getElementById('mBody').innerHTML=svg.outerHTML;
+  document.getElementById('cModal').classList.add('open');
+}
+function closeModal() { document.getElementById('cModal').classList.remove('open'); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+// Boot!
+(async function init(){
+  BUNDLE = await (await fetch('/api/charts-bundle')).json();
+  // Populate Futures dropdown
+  const fSel=document.getElementById('futSel');
+  fSel.innerHTML=(BUNDLE.futures_contracts||[]).map((f,i)=>`<option value="${f.identifier}">T${i+1} · ${f.expiry} (₹${fmt(f.last_price,0)})</option>`).join('');
+  // Populate Option Strike dropdown
+  const oSel=document.getElementById('optStrikeSel');
+  oSel.innerHTML=(BUNDLE.selectable_strikes||[]).map(s=>`<option value="${s.strike}" ${s.strike===BUNDLE.atm_strike?'selected':''}>${fmt(s.strike,0)} ${s.strike===BUNDLE.atm_strike?'(ATM)':''}</option>`).join('');
+
+  renderTermCharts(BUNDLE);
+  renderOptionCharts(BUNDLE);
+  renderFlowCharts(BUNDLE);
+
+  loadEq('NIFTY50');
+  loadFutChart();
+  loadOptChart();
+})();
+</script>
+</body>
+</html>

@@ -28,6 +28,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
+import deriv_charts
 import stock_opinion
 import stock_research
 
@@ -212,6 +213,24 @@ def api_index_chart(index_key: str, period: str = Query("6mo", pattern="^(1mo|3m
     return JSONResponse(stock_research.get_stock_chart(index_key, period=period))
 
 
+@app.get("/charts", response_class=FileResponse)
+def view_charts_terminal() -> FileResponse:
+    return _safe_file(BASE_DIR / "charts_terminal.html", "text/html")
+
+
+@app.get("/api/charts-bundle")
+def api_charts_bundle() -> JSONResponse:
+    try:
+        return JSONResponse(deriv_charts.get_charts_terminal_bundle())
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/deriv-chart")
+def api_deriv_chart(identifier: str = Query(..., min_length=5, max_length=60), interval: int = Query(5)) -> JSONResponse:
+    return JSONResponse(deriv_charts.get_derivative_candlesticks(identifier, interval_min=interval))
+
+
 @app.get("/api/stock/{symbol}/opinion")
 def api_stock_opinion(symbol: str) -> JSONResponse:
     sym = symbol.upper().strip()
@@ -351,6 +370,7 @@ def portal_home() -> HTMLResponse:
       <div class="status"><span class="dot"></span><span id="srvClock">Connecting...</span></div>
     </div>
     <button class="nav-btn active" data-url="/command-center">⚡ Kautilya Desk</button>
+    <button class="nav-btn" data-url="/charts">📈 Charts Terminal</button>
     <button class="nav-btn" data-url="/stock">🔍 Stock &amp; Index Research</button>
     <button class="nav-btn" data-url="/orderbook">📊 Live 5-Depth Order Book</button>
     <button class="nav-btn" data-url="/microstructure">🧬 Greeks, GEX &amp; Futures</button>

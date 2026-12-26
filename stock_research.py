@@ -258,6 +258,7 @@ def _fetch_nse_fno(symbol: str) -> dict[str, Any]:
                 und = _clean_num(x.get("underlyingValue"))
                 futs.append(
                     {
+                        "identifier": x.get("identifier"),
                         "expiry": x.get("expiryDate"),
                         "last_price": ltp,
                         "change": _clean_num(x.get("change")),
@@ -283,6 +284,7 @@ def _fetch_nse_fno(symbol: str) -> dict[str, Any]:
             pcr = round(tot_pe / tot_ce, 3) if tot_ce > 0 else None
             for o in sorted(ce_all, key=lambda z: float(z.get("openInterest") or 0), reverse=True)[:5]:
                 top_ce.append({
+                    "identifier": o.get("identifier"),
                     "strike": _clean_num(o.get("strikePrice")),
                     "ltp": _clean_num(o.get("lastPrice")),
                     "oi": int(_clean_num(o.get("openInterest"), 1, 0) or 0),
@@ -290,6 +292,7 @@ def _fetch_nse_fno(symbol: str) -> dict[str, Any]:
                 })
             for o in sorted(pe_all, key=lambda z: float(z.get("openInterest") or 0), reverse=True)[:5]:
                 top_pe.append({
+                    "identifier": o.get("identifier"),
                     "strike": _clean_num(o.get("strikePrice")),
                     "ltp": _clean_num(o.get("lastPrice")),
                     "oi": int(_clean_num(o.get("openInterest"), 1, 0) or 0),
