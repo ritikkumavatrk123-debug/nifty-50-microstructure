@@ -51,6 +51,22 @@
   <div class="regime-banner" id="regimeBox">Loading Market Regime Gate...</div>
   <div class="kpis" id="topKpis"></div>
 
+  <!-- OPTION-BUYING PAPER SCALPER (CONSTITUTION-ENFORCED) -->
+  <div class="panel" style="border-color:rgba(34,211,238,.36)">
+    <h2>
+      <span>⚡ Autonomous Option-Buying Paper Scalper (Long CE / PE Only)</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span class="badge amb">PAPER MODE ONLY · ZERO REAL MONEY</span>
+        <button class="btn" style="padding:5px 11px;font-size:.73rem" onclick="scanScalper(false)">🔍 Scan Gates</button>
+        <button class="btn" style="padding:5px 11px;font-size:.73rem;background:linear-gradient(135deg,#22c592,#2bd4e8)" onclick="scanScalper(true)">▶ Auto Paper Entry (If All Pass)</button>
+        <button class="btn" id="killBtn" style="padding:5px 11px;font-size:.73rem;background:rgba(239,91,108,.22);border:1px solid rgba(239,91,108,.5);color:#fca5a5" onclick="toggleKill()">⛔ Kill-Switch</button>
+      </div>
+    </h2>
+    <div id="scalperGates" style="margin-bottom:10px;font-size:.79rem">Loading scalper gates...</div>
+    <div id="scalperProposal" style="font-size:.8rem;margin-bottom:10px"></div>
+    <div class="twrap"><table id="scalperJournal"></table></div>
+  </div>
+
   <!-- CUSTOM CAPITAL + FY 2026-27 BROKER COST ENGINE -->
   <div class="panel">
     <h2><span>Custom-Capital Position Sizer &amp; FY 2026–27 Broker Cost Calculator</span><span class="badge info" id="rateLbl">FY 2026–27 STT (0.15% Opt / 0.05% Fut)</span></h2>
@@ -184,7 +200,39 @@ async function calcCosts(){
     <div class="pos"><strong>Active Live Free Fallback:</strong> ${br.active_free_fallback}</div>`;
 
   calcCosts();
+  loadScalper();
 })();
+
+let SCALP_KILL = false;
+async function loadScalper(){
+  const s = await (await fetch('/api/scalper/status')).json();
+  SCALP_KILL = Boolean(s.config?.kill_switch);
+  const kb = document.getElementById('killBtn');
+  if(kb) kb.textContent = SCALP_KILL ? '✓ Resume Scalper' : '⛔ Kill-Switch';
+  const st = s.stats || {};
+  const ev = s.evaluation || {};
+  const gatesHtml = (ev.gates||[]).map(g=>`<span class="badge ${g.passed?'bull':'bear'}" style="margin:2px 5px 2px 0" title="${g.detail}">${g.passed?'✓':'✕'} ${g.gate} (${g.detail})</span>`).join('');
+  document.getElementById('scalperGates').innerHTML =
+    `<div style="margin-bottom:6px"><strong>Capital:</strong> ₹${fmt(s.config?.capital_rs,0)} · <strong>Risk/Trade:</strong> ${s.config?.risk_pct}% (₹${fmt(st.max_risk_per_trade_rs,0)}) · <strong>Daily Cap:</strong> ₹${fmt(st.daily_loss_cap_rs,0)} · <strong>Today:</strong> ${st.trades_today}/${s.config?.max_trades_per_day} trades · <strong>Day Net:</strong> <span class="${st.day_net_pnl_rs>=0?'pos':'neg'}">₹${fmt(st.day_net_pnl_rs)}</span>${st.halted_reason?` · <span class="badge bear">HALTED: ${st.halted_reason}</span>`:''}</div>`+
+    `<div>${gatesHtml}</div>`;
+  const p = ev.proposal;
+  document.getElementById('scalperProposal').innerHTML = p
+    ? `<div style="background:rgba(7,12,26,.7);border:1px solid var(--border);border-radius:10px;padding:9px 12px"><strong>Candidate (Option Buy):</strong> <code>${p.instrument}</code> · LTP ₹${fmt(p.entry_ltp)} · Lot Cost ₹${fmt(p.lot_cost_rs,0)} · SL ₹${fmt(p.sl_price)} · Target ₹${fmt(p.target_price)} · <strong>Net Win ₹${fmt(p.net_win_rs,0)} / Net Loss ₹${fmt(p.net_loss_rs,0)} (1:${p.net_rr})</strong> · FY26-27 Drag ₹${fmt(p.drag_rs)} · <em>${p.reason}</em></div>`
+    : `<div class="muted">No qualified option-buying scalp candidate right now.</div>`;
+  const jr = s.journal || [];
+  document.getElementById('scalperJournal').innerHTML = jr.length
+    ? `<thead><tr><th>ID</th><th>Opened</th><th>Instrument</th><th>Status</th><th class="num">Entry</th><th class="num">SL</th><th class="num">Target</th><th class="num">Net P&amp;L</th><th>Reason</th></tr></thead><tbody>${jr.map(r=>`<tr><td>${r.trade_id}</td><td>${r.opened_at}</td><td><strong>${r.instrument}</strong></td><td><span class="badge ${r.status==='OPEN'?'info':'amb'}">${r.status}</span></td><td class="num">₹${fmt(r.entry_ltp)}</td><td class="num">₹${fmt(r.sl_price)}</td><td class="num">₹${fmt(r.target_price)}</td><td class="num ${(r.net_pnl_rs||0)>=0?'pos':'neg'}">${r.net_pnl_rs!=null?'₹'+fmt(r.net_pnl_rs):'—'}</td><td>${r.signal_reason||''}</td></tr>`).join('')}</tbody>`
+    : '<tbody><tr><td class="muted">Paper journal empty — trades open automatically during safe market hours (09:20–15:15 IST) only when ALL 5 Constitution gates pass.</td></tr></tbody>';
+}
+async function scanScalper(execute){
+  const r = await (await fetch('/api/scalper/scan?execute='+(execute?'true':'false'), {method:'POST'})).json();
+  alert('Scalper Scan: ' + r.action + (r.reason ? ' ('+r.reason+')' : ''));
+  loadScalper();
+}
+async function toggleKill(){
+  await fetch('/api/scalper/config', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({kill_switch:!SCALP_KILL})});
+  loadScalper();
+}
 </script>
 </body>
 </html>

@@ -34,6 +34,7 @@ import alerts_notifier
 import cost_and_sizing
 import deriv_charts
 import llm_guard
+import option_scalper
 import rate_limiter
 import stock_opinion
 import stock_research
@@ -341,6 +342,21 @@ def api_cost_calc(
         "sizing": cost_and_sizing.size_custom_capital(capital, risk_pct, buy, qty),
         "brokers": cost_and_sizing.calculate_all_brokers(segment, buy, sell, qty, slippage),
     })
+
+
+@app.get("/api/scalper/status")
+def api_scalper_status() -> JSONResponse:
+    return JSONResponse(option_scalper.get_status())
+
+
+@app.post("/api/scalper/config")
+def api_scalper_config(payload: dict[str, Any]) -> JSONResponse:
+    return JSONResponse({"config": option_scalper.save_config(payload)})
+
+
+@app.post("/api/scalper/scan")
+def api_scalper_scan(execute: bool = Query(False)) -> JSONResponse:
+    return JSONResponse(option_scalper.scan_and_paper_execute(force_preview_only=not execute))
 
 
 @app.get("/api/pro-desk")
