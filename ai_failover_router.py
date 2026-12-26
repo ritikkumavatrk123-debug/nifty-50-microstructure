@@ -30,6 +30,9 @@ import duckdb
 import pandas as pd
 import requests
 
+import llm_guard
+import rate_limiter
+
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "nifty_microstructure.duckdb"
@@ -132,21 +135,35 @@ def route_with_failover(
     num_predict: int = 320,
     timeout_s: int = 120,
 ) -> dict[str, Any]:
-    """Try each model in priority order until one succeeds; log every attempt."""
+    """Event-only LLM router with content-hash cache, `llm_usage` caps (80% shift), and queue fallback."""
     installed = installed_ollama_models()
     env = load_env()
     now_str = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    phash = llm_guard.content_hash(f"{seat_name}:{prompt}")
+
+    # 1. Content-hash cache check (never pay twice for identical filing/brief!)
+    cached = llm_guard.get_cached(phash)
+    if cached:
+        llm_guard.record_usage(cached["provider"], cached["model"], cache_hit=True)
+        log_rows.append({"timestamp": now_str, "seat": seat_name, "model": cached["model"], "rank": 0, "status": "CACHE_HIT", "fallback_used": False, "elapsed_sec": 0.0, "detail": "Served from llm_cache"})
+        return {"seat": seat_name, "model_used": cached["model"], "fallback_used": False, "elapsed_sec": 0.0, "thinking": "", "answer": cached["answer"], "cached": True}
 
     for idx, model in enumerate(candidate_models):
         if model == "api:deepseek-reasoner":
+            if llm_guard.is_provider_at_80pct("deepseek_api"):
+                log_rows.append({"timestamp": now_str, "seat": seat_name, "model": model, "rank": idx + 1, "status": "SKIPPED_80PCT_CAP", "fallback_used": False, "elapsed_sec": 0.0, "detail": "80% daily cap reached; falling through to Ollama"})
+                continue
             key = env.get("DEEPSEEK_API_KEY")
             if not key:
                 continue
             try:
                 think, ans, sec = _call_deepseek_cloud(key, prompt)
+                llm_guard.record_usage("deepseek_api", model)
+                llm_guard.save_cache(phash, "deepseek_api", model, ans)
                 log_rows.append({"timestamp": now_str, "seat": seat_name, "model": model, "rank": idx + 1, "status": "OK", "fallback_used": idx > 0, "elapsed_sec": round(sec, 2), "detail": "Cloud API succeeded"})
                 return {"seat": seat_name, "model_used": model, "fallback_used": idx > 0, "elapsed_sec": round(sec, 2), "thinking": think, "answer": ans}
             except Exception as e:
+                llm_guard.record_usage("deepseek_api", model, error=True)
                 log_rows.append({"timestamp": now_str, "seat": seat_name, "model": model, "rank": idx + 1, "status": "FAILED", "fallback_used": False, "elapsed_sec": 0.0, "detail": str(e)[:120]})
                 continue
 
@@ -157,14 +174,19 @@ def route_with_failover(
         try:
             print(f"[{seat_name}] Trying {model} (CPU num_gpu=0)...")
             think, ans, sec = _call_ollama_cpu(model, prompt, num_predict=num_predict, timeout_s=timeout_s)
+            llm_guard.record_usage("ollama", model)
+            llm_guard.save_cache(phash, "ollama", model, ans)
             log_rows.append({"timestamp": now_str, "seat": seat_name, "model": model, "rank": idx + 1, "status": "OK", "fallback_used": idx > 0, "elapsed_sec": round(sec, 2), "detail": f"Served by {'BACKUP' if idx > 0 else 'PRIMARY'}"})
             print(f"  -> OK in {sec:.1f}s ({len(ans)} chars)")
             return {"seat": seat_name, "model_used": model, "fallback_used": idx > 0, "elapsed_sec": round(sec, 2), "thinking": think, "answer": ans}
         except Exception as e:
+            llm_guard.record_usage("ollama", model, error=True)
             print(f"  -> FAILED ({e}), failing over to next substitute model...")
             log_rows.append({"timestamp": now_str, "seat": seat_name, "model": model, "rank": idx + 1, "status": "FAILED", "fallback_used": False, "elapsed_sec": 0.0, "detail": str(e)[:140]})
 
-    raise RuntimeError(f"All candidate models failed for {seat_name}")
+    # Queue job instead of crashing — caller shows verified data without AI text!
+    jid = llm_guard.queue_failed_job(seat_name, prompt, phash)
+    return {"seat": seat_name, "model_used": "NONE_QUEUED", "fallback_used": True, "elapsed_sec": 0.0, "thinking": "", "answer": "", "queued": True, "job_id": jid}
 
 
 def build_desk_context() -> str:

@@ -1,7 +1,7 @@
 {
-  "timestamp_ist": "26-Dec-2026 19:56:57 IST",
+  "timestamp_ist": "26-Dec-2026 21:21:14 IST",
   "market_hours": false,
-  "source_mode": "FREE_PUBLIC_EXCHANGE_FEEDS (Zero Broker API)",
+  "source_mode": "FREE_PUBLIC_EXCHANGE_FEEDS (Rate-Limited, Zero Broker API)",
   "indices": {
     "NIFTY 50": {
       "last": 25280.4,

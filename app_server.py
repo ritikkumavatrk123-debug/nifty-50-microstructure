@@ -30,16 +30,50 @@ from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnec
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
+import alerts_notifier
 import cost_and_sizing
 import deriv_charts
+import llm_guard
+import rate_limiter
 import stock_opinion
 import stock_research
+import tick_writer
+import upstox_stream_v3
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "nifty_microstructure.duckdb"
 
 app = FastAPI(title="Kautilya · Market Intelligence Platform", version="1.0.0")
+
+
+@app.on_event("startup")
+def _start_always_on_services() -> None:
+    upstox_stream_v3.SUPERVISOR.start()
+
+
+@app.on_event("shutdown")
+def _stop_always_on_services() -> None:
+    upstox_stream_v3.SUPERVISOR.stop()
+
+
+@app.get("/api/health")
+def api_health() -> JSONResponse:
+    import shutil
+    du = shutil.disk_usage(BASE_DIR)
+    free_gb = round(du.free / 1e9, 1)
+    if free_gb < 10.0:
+        alerts_notifier.send_telegram_alert("low_disk", f"Low disk space on {BASE_DIR.drive}: {free_gb} GB free!")
+    feed = upstox_stream_v3.SUPERVISOR.health()
+    return JSONResponse({
+        "status": "STALE" if feed["stale"] else "HEALTHY",
+        "server_time_ist": dt.datetime.now().strftime("%d-%b-%Y %H:%M:%S IST"),
+        "feed": feed,
+        "writer": tick_writer.WRITER.status(),
+        "rate_limiter": rate_limiter.LIMITER.metrics(),
+        "llm_usage": llm_guard.usage_summary(),
+        "disk": {"drive": BASE_DIR.drive, "free_gb": free_gb, "total_gb": round(du.total / 1e9, 1)},
+    })
 
 _job_lock = threading.Lock()
 _job_state: dict[str, Any] = {
@@ -734,6 +768,7 @@ def portal_home() -> HTMLResponse:
         <span>GIFT: <b id="mGift">—</b></span>
         <span>Depth: <b id="mDepth">—</b></span>
         <span>Datasets: <b id="mTbl">—</b></span>
+        <span id="stalePill" style="display:none;background:rgba(248,113,113,.22);border:1px solid rgba(248,113,113,.55);color:#fca5a5;padding:2px 8px;border-radius:999px;font-size:.69rem;font-weight:800">⚠ DATA STALE</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
         <button onclick="openCmdK()" style="background:#131d35;border:1px solid rgba(96,165,250,.35);color:#cbd5e1;padding:5px 12px;border-radius:8px;font-size:.75rem;cursor:pointer;font-weight:600">🔍 Search Stock / Index <kbd style="background:#070c1a;padding:1px 5px;border-radius:4px;font-size:.66rem;color:#22d3ee;margin-left:5px">Ctrl+K</kbd></button>
@@ -809,6 +844,11 @@ def portal_home() -> HTMLResponse:
       document.getElementById('jobBox').textContent=j.running?('⏳ '+j.task+' ('+j.started_at+')'):(j.last_status==='idle'?'Ready · '+s.tables+' datasets':(j.last_status+': '+(j.finished_at||'')));
       if(wasRunning && !j.running && j.last_status==='OK'){ frame.contentWindow.location.reload(); }
       wasRunning=j.running;
+      try{
+        const h=await (await fetch('/api/health')).json();
+        const sp=document.getElementById('stalePill');
+        if(sp) sp.style.display=h.feed?.stale?'inline-block':'none';
+      }catch(e){}
     }catch(e){}
   }
   poll(); setInterval(poll, 4000);

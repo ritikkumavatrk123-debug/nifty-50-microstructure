@@ -1,0 +1,72 @@
+{
+  "_doc": "Central per-provider rate limit config. Safety factor enforces <=70% of each documented limit.",
+  "safety_factor": 0.70,
+  "providers": {
+    "upstox_rest": {
+      "official_per_sec": 50,
+      "official_per_min": 500,
+      "official_per_30m": 2000,
+      "min_interval_sec": 0.03,
+      "cache_ttl_sec": 5,
+      "max_retries": 3,
+      "backoff_base_sec": 1.0,
+      "backoff_cap_sec": 30.0
+    },
+    "nse": {
+      "official_per_sec": 2,
+      "official_per_min": 40,
+      "official_per_30m": 800,
+      "min_interval_sec": 1.2,
+      "cache_ttl_sec": 10,
+      "max_retries": 3,
+      "backoff_base_sec": 2.0,
+      "backoff_cap_sec": 45.0
+    },
+    "nseix": {
+      "official_per_sec": 1,
+      "official_per_min": 20,
+      "official_per_30m": 400,
+      "min_interval_sec": 2.0,
+      "cache_ttl_sec": 8,
+      "max_retries": 3,
+      "backoff_base_sec": 2.0,
+      "backoff_cap_sec": 45.0
+    },
+    "yahoo": {
+      "official_per_sec": 3,
+      "official_per_min": 60,
+      "official_per_30m": 1200,
+      "min_interval_sec": 0.5,
+      "cache_ttl_sec": 15,
+      "max_retries": 3,
+      "backoff_base_sec": 1.5,
+      "backoff_cap_sec": 30.0
+    },
+    "news": {
+      "official_per_sec": 1,
+      "official_per_min": 15,
+      "official_per_30m": 150,
+      "min_interval_sec": 1.5,
+      "cache_ttl_sec": 120,
+      "max_retries": 2,
+      "backoff_base_sec": 2.0,
+      "backoff_cap_sec": 30.0
+    },
+    "ollama": {
+      "official_per_sec": 1,
+      "official_per_min": 6,
+      "official_per_30m": 120,
+      "min_interval_sec": 2.0,
+      "cache_ttl_sec": 0,
+      "max_retries": 1,
+      "backoff_base_sec": 2.0,
+      "backoff_cap_sec": 10.0
+    }
+  },
+  "llm_daily_caps": {
+    "newsdata": 200,
+    "polygon": 500,
+    "deepseek_api": 200,
+    "ollama": 999999
+  }
+}

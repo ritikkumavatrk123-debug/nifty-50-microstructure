@@ -1,15 +1,9 @@
-"""Zero-Broker-API Free Live Real-Time Exchange Poller (100% Sanctioned Public Feeds).
+"""Zero-Broker-API Free Live Real-Time Exchange Poller (Rate-Limited + Single-Writer Buffered).
 
 Runs WITHOUT any paid broker API key or authentication bypass:
-  - Polls NSEIX official GIFT Nifty live 5-depth & last trades (21h/day!)
-  - Polls NSE official Top-10 Nifty heavyweights 5-depth order books during market hours (09:15-15:30 IST)
-  - Polls NSE official `option-chain-v3` ATM summary for NIFTY / BANKNIFTY / FINNIFTY
-  - Polls NSE official `allIndices` for live Spot & India VIX
-  - Writes latest heartbeat snapshot -> DuckDB `live_pulse_latest` & `data/live_pulse.json`
-
-Usage:
-  python live_free_stream.py --once          # Single crisp pulse (safe anytime)
-  python live_free_stream.py --interval 20   # Continuous real-time loop (e.g. every 20s)
+  - Routes EVERY outbound HTTP call through `rate_limiter.LIMITER` (<=70% caps, cache, 403/429 back-off)
+  - Feeds real ticks into `tick_writer.WRITER` (single-writer bulk buffer -> raw_ticks, bars_1s, bars_1m)
+  - Saves latest heartbeat snapshot -> `data/live_pulse.json`
 """
 
 from __future__ import annotations
@@ -21,12 +15,13 @@ import time
 from pathlib import Path
 from typing import Any
 
-import duckdb
 import requests
+
+import rate_limiter
+import tick_writer
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
-DB_PATH = DATA_DIR / "nifty_microstructure.duckdb"
 PULSE_JSON = DATA_DIR / "live_pulse.json"
 
 HEADERS = {
@@ -53,14 +48,14 @@ def is_nse_market_hours(now: dt.datetime | None = None) -> bool:
 def poll_once() -> dict[str, Any]:
     s = requests.Session()
     try:
-        s.get("https://www.nseindia.in/", headers=HEADERS, timeout=5)
+        rate_limiter.LIMITER.get("nse", "https://www.nseindia.in/", session=s, headers=HEADERS, timeout=5, cache_ttl_sec=60)
     except Exception:
         pass
 
     pulse: dict[str, Any] = {
         "timestamp_ist": dt.datetime.now().strftime("%d-%b-%Y %H:%M:%S IST"),
         "market_hours": is_nse_market_hours(),
-        "source_mode": "FREE_PUBLIC_EXCHANGE_FEEDS (Zero Broker API)",
+        "source_mode": "FREE_PUBLIC_EXCHANGE_FEEDS (Rate-Limited, Zero Broker API)",
         "indices": {},
         "gift_nifty": {},
         "top10_depth_obi": [],
@@ -69,23 +64,27 @@ def poll_once() -> dict[str, Any]:
 
     # 1. NSE Official allIndices (Spot, Bank Nifty, Fin Nifty, India VIX)
     try:
-        r = s.get("https://www.nseindia.in/api/allIndices", headers=HEADERS, timeout=8)
+        r = rate_limiter.LIMITER.get("nse", "https://www.nseindia.in/api/allIndices", session=s, headers=HEADERS, timeout=8)
         if r.status_code == 200:
             wanted = {"NIFTY 50", "NIFTY BANK", "NIFTY FINANCIAL SERVICES", "INDIA VIX", "NIFTY IT"}
             for row in r.json().get("data") or []:
                 nm = row.get("index")
                 if nm in wanted:
+                    last = row.get("last")
                     pulse["indices"][nm] = {
-                        "last": row.get("last"),
+                        "last": last,
                         "chg": row.get("variation"),
                         "pct": row.get("percentChange"),
                     }
+                    if last:
+                        tick_writer.WRITER.enqueue_tick(symbol=nm, ltp=float(last), source="nse_free_poll")
     except Exception as e:
         pulse["errors"].append(f"allIndices: {e}")
 
     # 2. NSEIX Official GIFT Nifty live quote (21h/day!)
     try:
-        gr = requests.get(
+        gr = rate_limiter.LIMITER.get(
+            "nseix",
             "https://www.nseix.com/api/streamer-market-watch/",
             headers={"User-Agent": HEADERS["User-Agent"], "Referer": "https://www.nseix.com/"},
             timeout=8,
@@ -97,12 +96,15 @@ def poll_once() -> dict[str, Any]:
                 rows = list(rows.values())
             for x in rows:
                 if isinstance(x, dict) and "NIFTY" in str(x.get("symbol") or x.get("instrument") or "NIFTY").upper():
+                    ltp = x.get("lastPrice") or x.get("ltp") or x.get("lastTradedPrice")
                     pulse["gift_nifty"] = {
                         "symbol": x.get("symbol") or "GIFT NIFTY",
-                        "ltp": x.get("lastPrice") or x.get("ltp") or x.get("lastTradedPrice"),
+                        "ltp": ltp,
                         "chg": x.get("change") or x.get("netChange"),
                         "pct": x.get("pChange") or x.get("perChange"),
                     }
+                    if ltp:
+                        tick_writer.WRITER.enqueue_tick(symbol="GIFT_NIFTY", ltp=float(ltp), source="nseix_free_poll")
                     break
     except Exception as e:
         pulse["errors"].append(f"nseix: {e}")
@@ -114,7 +116,7 @@ def poll_once() -> dict[str, Any]:
                 "https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi"
                 f"?functionName=getSymbolData&marketType=N&series=EQ&symbol={requests.utils.quote(sym)}"
             )
-            r = s.get(url, headers=HEADERS, timeout=6)
+            r = rate_limiter.LIMITER.get("nse", url, session=s, headers=HEADERS, timeout=6, endpoint_key="nse_getSymbolData")
             if r.status_code != 200:
                 continue
             eqs = r.json().get("equityResponse") or []
@@ -127,14 +129,25 @@ def poll_once() -> dict[str, Any]:
             bq = sum(float(ob.get(f"buyQuantity{i}") or 0) for i in range(1, 6))
             aq = sum(float(ob.get(f"sellQuantity{i}") or 0) for i in range(1, 6))
             obi = round((bq - aq) / (bq + aq), 3) if (bq + aq) > 0 else None
+            ltp = ti.get("lastPrice") or md.get("closePrice")
             pulse["top10_depth_obi"].append({
                 "symbol": sym,
-                "ltp": ti.get("lastPrice") or md.get("closePrice"),
+                "ltp": ltp,
                 "p_change": md.get("pChange"),
                 "bid_l5": int(bq),
                 "ask_l5": int(aq),
                 "obi_l5": obi,
             })
+            if ltp:
+                tick_writer.WRITER.enqueue_tick(
+                    symbol=sym,
+                    ltp=float(ltp),
+                    source="nse_free_poll",
+                    bid_price=float(ob.get("buyPrice1") or 0) or None,
+                    bid_qty=int(bq),
+                    ask_price=float(ob.get("sellPrice1") or 0) or None,
+                    ask_qty=int(aq),
+                )
         except Exception:
             continue
 
@@ -145,23 +158,28 @@ def poll_once() -> dict[str, Any]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--once", action="store_true")
-    ap.add_argument("--interval", type=int, default=20)
+    ap.add_argument("--interval", type=int, default=25)
     args = ap.parse_args()
 
-    if args.once:
-        p = poll_once()
-        print(f"PULSE OK @ {p['timestamp_ist']} | market_hours={p['market_hours']} | indices={len(p['indices'])} | gift={p['gift_nifty']} | top10={len(p['top10_depth_obi'])}")
-        return
-
-    print(f"Starting Kautilya Free Real-Time Poller (every {args.interval}s, Ctrl+C to stop)...")
-    while True:
-        try:
+    tick_writer.WRITER.start()
+    try:
+        if args.once:
             p = poll_once()
-            n50 = p["indices"].get("NIFTY 50", {})
-            print(f"[{p['timestamp_ist']}] NIFTY={n50.get('last')} ({n50.get('pct')}%) | GIFT={p['gift_nifty'].get('ltp')} | top10={len(p['top10_depth_obi'])} | errs={len(p['errors'])}")
-        except Exception as e:
-            print(f"Poller error: {e}")
-        time.sleep(max(10, args.interval))
+            tick_writer.WRITER.flush_once()
+            print(f"PULSE OK @ {p['timestamp_ist']} | market_hours={p['market_hours']} | indices={len(p['indices'])} | top10={len(p['top10_depth_obi'])} | written={tick_writer.WRITER.total_ticks_written}")
+            return
+
+        print(f"Starting Kautilya Free Rate-Limited Poller (every {args.interval}s, Ctrl+C to stop)...")
+        while True:
+            try:
+                p = poll_once()
+                n50 = p["indices"].get("NIFTY 50", {})
+                print(f"[{p['timestamp_ist']}] NIFTY={n50.get('last')} ({n50.get('pct')}%) | top10={len(p['top10_depth_obi'])} | errs={len(p['errors'])}")
+            except Exception as e:
+                print(f"Poller error: {e}")
+            time.sleep(max(15, args.interval))
+    finally:
+        tick_writer.WRITER.stop()
 
 
 if __name__ == "__main__":
