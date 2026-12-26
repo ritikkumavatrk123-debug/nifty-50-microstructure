@@ -28,6 +28,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
+import cost_and_sizing
 import deriv_charts
 import stock_opinion
 import stock_research
@@ -284,6 +285,71 @@ def api_fx() -> JSONResponse:
     return JSONResponse({"usdinr": round(rate, 4) if rate else None})
 
 
+@app.get("/pro-desk", response_class=FileResponse)
+def view_pro_desk() -> FileResponse:
+    return _safe_file(BASE_DIR / "pro_desk.html", "text/html")
+
+
+@app.get("/api/cost-calc")
+def api_cost_calc(
+    capital: float = Query(50000.0, ge=5000.0),
+    risk_pct: float = Query(2.0, ge=0.25, le=5.0),
+    segment: str = Query("options", pattern="^(delivery|intraday|futures|options)$"),
+    buy: float = Query(200.0, gt=0),
+    sell: float = Query(220.0, ge=0),
+    qty: int = Query(65, ge=1),
+    slippage: float = Query(0.5, ge=0.0),
+) -> JSONResponse:
+    return JSONResponse({
+        "rates": cost_and_sizing.load_statutory_rates(),
+        "sizing": cost_and_sizing.size_custom_capital(capital, risk_pct, buy, qty),
+        "brokers": cost_and_sizing.calculate_all_brokers(segment, buy, sell, qty, slippage),
+    })
+
+
+@app.get("/api/pro-desk")
+def api_pro_desk() -> JSONResponse:
+    con = duckdb.connect(str(DB_PATH), read_only=True)
+    try:
+        tables = {t[0] for t in con.execute("SHOW TABLES").fetchall()}
+        def _recs(tbl: str, sql: str | None = None) -> list[dict[str, Any]]:
+            if tbl not in tables:
+                return []
+            df = con.execute(sql or f"SELECT * FROM {tbl}").df()
+            return json.loads(df.to_json(orient="records"))
+
+        reg_rows = _recs("market_regime_latest")
+        if reg_rows:
+            r0 = reg_rows[0]
+            regime = {
+                "regime": r0.get("regime"),
+                "allowed_strategies": [x.strip() for x in str(r0.get("allowed_strategies") or "").split(",") if x.strip()],
+                "blocked_strategies": [x.strip() for x in str(r0.get("blocked_strategies") or "").split(",") if x.strip()],
+                "diagnostics": {
+                    "dist_to_flip_pts": r0.get("dist_to_flip_pts"),
+                    "size_multiplier": r0.get("size_multiplier"),
+                },
+            }
+        else:
+            regime = {}
+
+        return JSONResponse({
+            "regime": regime,
+            "iv_rank": (_recs("india_vix_iv_rank") or [{}])[0],
+            "preopen": (_recs("nse_preopen_summary") or [{}])[0],
+            "multi_index_oc": _recs("multi_index_oc_summary", "SELECT * FROM multi_index_oc_summary ORDER BY symbol, dte"),
+            "fo_ban": _recs("fo_secban"),
+            "mwpl_top": _recs("fo_mwpl_combineoi", "SELECT * FROM fo_mwpl_combineoi LIMIT 12"),
+            "val_percentiles": _recs("nifty50_val_percentiles"),
+            "filings": _recs("filings_nlp_signals", "SELECT * FROM filings_nlp_signals LIMIT 30"),
+            "rebalancing": _recs("index_rebalancing_calendar"),
+            "attribution": cost_and_sizing.ensure_attribution_tables(read_only=True),
+            "brokers": cost_and_sizing.broker_adapter_status(),
+        })
+    finally:
+        con.close()
+
+
 @app.get("/api/stock/{symbol}/opinion")
 def api_stock_opinion(symbol: str) -> JSONResponse:
     sym = symbol.upper().strip()
@@ -423,6 +489,7 @@ def portal_home() -> HTMLResponse:
       <div class="status"><span class="dot"></span><span id="srvClock">Connecting...</span></div>
     </div>
     <button class="nav-btn active" data-url="/command-center">⚡ Kautilya Desk</button>
+    <button class="nav-btn" data-url="/pro-desk">🛡️ Quant Gate &amp; Filings</button>
     <button class="nav-btn" data-url="/stock">🔍 Fundamental Research</button>
     <button class="nav-btn" data-url="/screener">🔎 Screener &amp; Compare</button>
     <button class="nav-btn" data-url="/portfolio">💼 Portfolio Lab &amp; X-Ray</button>

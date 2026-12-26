@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Kautilya · Quant Execution &amp; Filings Desk</title>
+<style>
+  :root{--bg:#050914;--card:rgba(15,23,42,.86);--card2:rgba(23,33,58,.92);--border:rgba(148,163,184,.18);--text:#eef2ff;--muted:#94a3b8;--cyan:#22d3ee;--blue:#60a5fa;--green:#34d399;--red:#f87171;--amber:#fbbf24;--purple:#a78bfa}
+  *{box-sizing:border-box}
+  body{margin:0;padding:18px 20px 40px;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.42}
+  .wrap{max-width:1460px;margin:0 auto}
+  .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+  .head h1{margin:0;font-size:1.35rem;background:linear-gradient(90deg,#fff,#93c5fd,#22d3ee);-webkit-background-clip:text;color:transparent}
+  .sub{font-size:.76rem;color:var(--muted)}
+  .badge{padding:3px 9px;border-radius:999px;font-size:.69rem;font-weight:800;display:inline-block}
+  .badge.bull{background:rgba(52,211,153,.18);color:var(--green);border:1px solid rgba(52,211,153,.4)}
+  .badge.bear{background:rgba(248,113,113,.18);color:var(--red);border:1px solid rgba(248,113,113,.4)}
+  .badge.amb{background:rgba(251,191,36,.16);color:var(--amber);border:1px solid rgba(251,191,36,.4)}
+  .badge.info{background:rgba(34,211,238,.15);color:var(--cyan);border:1px solid rgba(34,211,238,.4)}
+  .regime-banner{background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(23,37,84,.88));border:1px solid rgba(34,211,238,.38);border-radius:16px;padding:16px 20px;margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:12px 14px}
+  .kpi .l{font-size:.67rem;text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
+  .kpi .v{font-size:1.18rem;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px 17px;margin-bottom:14px}
+  .panel h2{margin:0 0 10px;font-size:.95rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(450px,1fr));gap:14px}
+  .ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+  .fg label{display:block;font-size:.69rem;color:var(--muted);margin-bottom:3px;font-weight:700}
+  input,select{background:#070c1a;border:1px solid rgba(96,165,250,.35);color:var(--text);border-radius:8px;padding:7px 10px;font-size:.81rem;font-weight:600}
+  .btn{background:linear-gradient(135deg,#60a5fa,#22d3ee);color:#06101f;border:none;border-radius:9px;padding:8px 14px;font-weight:800;font-size:.8rem;cursor:pointer}
+  .twrap{overflow-x:auto;max-height:360px;overflow-y:auto}
+  table{width:100%;border-collapse:collapse;font-size:.78rem}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  th{background:#0c1428;color:var(--muted);position:sticky;top:0;z-index:2}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pos{color:var(--green)} .neg{color:var(--red)} .amb{color:var(--amber)} .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Kautilya · Quant Execution, Regime Gate &amp; Filings Desk</h1>
+      <div class="sub">Multi-Index GEX · India VIX IV Rank · Custom-Capital FY 2026–27 STT/Broker Calculator · F&amp;O Ban/MWPL · Reg 30 Filings NLP</div>
+    </div>
+    <span class="badge info">● LIVE EXCHANGE FEEDS</span>
+  </div>
+
+  <div class="regime-banner" id="regimeBox">Loading Market Regime Gate...</div>
+  <div class="kpis" id="topKpis"></div>
+
+  <!-- CUSTOM CAPITAL + FY 2026-27 BROKER COST ENGINE -->
+  <div class="panel">
+    <h2><span>Custom-Capital Position Sizer &amp; FY 2026–27 Broker Cost Calculator</span><span class="badge info" id="rateLbl">FY 2026–27 STT (0.15% Opt / 0.05% Fut)</span></h2>
+    <div class="ctrl">
+      <div class="fg"><label>Your Capital (₹)</label><input id="cCap" type="number" value="50000" min="5000" step="5000" style="width:120px"/></div>
+      <div class="fg"><label>Risk / Trade %</label><input id="cRisk" type="number" value="2" min="0.25" max="5" step="0.25" style="width:90px"/></div>
+      <div class="fg"><label>Segment</label><select id="cSeg"><option value="options" selected>Options</option><option value="futures">Futures</option><option value="intraday">Equity Intraday</option><option value="delivery">Equity Delivery</option></select></div>
+      <div class="fg"><label>Buy Price (₹)</label><input id="cBuy" type="number" value="200" step="1" style="width:95px"/></div>
+      <div class="fg"><label>Sell Price (₹)</label><input id="cSell" type="number" value="220" step="1" style="width:95px"/></div>
+      <div class="fg"><label>Qty (Shares/Lot)</label><input id="cQty" type="number" value="65" min="1" style="width:95px"/></div>
+      <div class="fg"><label>Slippage (pts)</label><input id="cSlip" type="number" value="0.5" min="0" step="0.1" style="width:90px"/></div>
+      <button class="btn" onclick="calcCosts()">Calculate Net P&amp;L</button>
+    </div>
+    <div id="sizingSummary" style="margin-bottom:10px;font-size:.82rem;color:#bae6fd"></div>
+    <div class="twrap"><table id="brokerTable"></table></div>
+  </div>
+
+  <!-- MULTI-INDEX OPTION CHAINS -->
+  <div class="panel">
+    <h2><span>Multi-Index Dynamic Option Chains (NIFTY · BANKNIFTY · FINNIFTY — Forward Expiries)</span></h2>
+    <div class="twrap"><table id="miTable"></table></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2><span>NSE F&amp;O Ban List &amp; Top MWPL %</span></h2>
+      <div id="banBadges" style="margin-bottom:10px"></div>
+      <div class="twrap"><table id="mwplTable"></table></div>
+    </div>
+    <div class="panel">
+      <h2><span>Nifty 50 1Y Valuation Percentiles &amp; Pre-Open Snapshot</span></h2>
+      <div class="twrap" style="margin-bottom:12px"><table id="valPctTable"></table></div>
+      <div id="preopenBox" style="font-size:.81rem"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span>Exchange Filings NLP Signals (SEBI Reg 30 · PDF Extracted)</span></h2>
+    <div class="twrap"><table id="filingsTable"></table></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2><span>Index Rebalancing Calendar (Nifty Indices &amp; MSCI)</span></h2>
+      <div class="twrap"><table id="rebalTable"></table></div>
+    </div>
+    <div class="panel">
+      <h2><span>Closed-Loop Attribution &amp; Live Broker Streams</span></h2>
+      <div id="attrBox" style="font-size:.82rem"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const fmt=(n,d=2)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sfmt=(n,d=2)=>n==null||isNaN(n)?'—':(n>0?'+':'')+Number(n).toFixed(d);
+
+async function calcCosts(){
+  const cap=Number(document.getElementById('cCap').value||50000);
+  const risk=Number(document.getElementById('cRisk').value||2);
+  const seg=document.getElementById('cSeg').value;
+  const buy=Number(document.getElementById('cBuy').value||200);
+  const sell=Number(document.getElementById('cSell').value||220);
+  const qty=Number(document.getElementById('cQty').value||65);
+  const slip=Number(document.getElementById('cSlip').value||0);
+  const j=await (await fetch(`/api/cost-calc?capital=${cap}&risk_pct=${risk}&segment=${seg}&buy=${buy}&sell=${sell}&qty=${qty}&slippage=${slip}`)).json();
+  const sz=j.sizing;
+  document.getElementById('sizingSummary').innerHTML=`<strong>Custom Sizing (₹${fmt(sz.capital_rs,0)} @ ${sz.risk_pct}% risk):</strong> Max Loss/Trade <strong>₹${fmt(sz.max_loss_per_trade_rs,0)}</strong> · Daily Loss Cap <strong>₹${fmt(sz.daily_loss_cap_rs,0)}</strong> · Single-Lot Cost <strong>₹${fmt(sz.single_lot_cost_rs,0)}</strong> · Recommended Lots: <strong>${sz.recommended_lots}</strong> (SL ~${sz.recommended_sl_pts} pts)`;
+  document.getElementById('brokerTable').innerHTML=`<thead><tr><th>Broker</th><th class="num">Brokerage</th><th class="num">STT</th><th class="num">Exch+SEBI</th><th class="num">Stamp</th><th class="num">GST</th><th class="num">DP</th><th class="num">Slippage</th><th class="num">Total Drag</th><th class="num">Breakeven</th><th class="num">Net P&amp;L</th></tr></thead><tbody>${
+    (j.brokers||[]).map(r=>`<tr><td><strong>${r.broker}</strong></td><td class="num">₹${fmt(r.brokerage)}</td><td class="num">₹${r.stt}</td><td class="num">₹${fmt(r.exch_sebi)}</td><td class="num">₹${r.stamp}</td><td class="num">₹${fmt(r.gst)}</td><td class="num">₹${fmt(r.dp_incl_gst)}</td><td class="num">₹${fmt(r.slippage)}</td><td class="num neg">₹${fmt(r.total_drag)}</td><td class="num amb">${fmt(r.breakeven_pts)} pts</td><td class="num ${r.net_pnl>=0?'pos':'neg'}"><strong>₹${fmt(r.net_pnl)}</strong></td></tr>`).join('')
+  }</tbody>`;
+}
+
+(async function init(){
+  const d=await (await fetch('/api/pro-desk')).json();
+  const rg=d.regime||{};
+  const rCls=rg.regime==='PINNING'?'bull':rg.regime==='TREND'?'bear':rg.regime==='EVENT_SHOCK'?'bear':'amb';
+  document.getElementById('regimeBox').innerHTML=`<div>
+      <div class="muted" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.08em">Pre-Trade Execution Gate · Active Regime</div>
+      <div style="margin:5px 0"><span class="badge ${rCls}" style="font-size:1rem;padding:5px 14px">${rg.regime||'UNKNOWN'}</span> <span class="muted" style="font-size:.78rem">Dist to Flip: ${sfmt(rg.diagnostics?.dist_to_flip_pts)} pts · Size Mult: ${rg.diagnostics?.size_multiplier??1}x</span></div>
+    </div>
+    <div style="font-size:.78rem">
+      <div><strong class="pos">✓ ALLOWED:</strong> ${(rg.allowed_strategies||[]).join(', ')}</div>
+      <div style="margin-top:3px"><strong class="neg">✕ BLOCKED:</strong> ${(rg.blocked_strategies||[]).join(', ')}</div>
+    </div>`;
+
+  const iv=d.iv_rank||{};
+  const po=d.preopen||{};
+  document.getElementById('topKpis').innerHTML=[
+    ['India VIX / IV Rank', `${fmt(iv.current_vix)} · ${iv.iv_rank_pct??'—'}%`, (iv.iv_rank_pct||50)<30?'pos':(iv.iv_rank_pct||50)>65?'neg':'amb'],
+    ['IV Percentile (1Y)', `${iv.iv_percentile_pct??'—'}% (${iv.vix_1y_low}–${iv.vix_1y_high})`, ''],
+    ['US DXY Index', fmt(iv.dxy_last), ''],
+    ['Option Buyer Signal', (iv.option_buyer_signal||'—').split(' (')[0], ''],
+    ['Pre-Open A / D', `${po.advances??'—'} / ${po.declines??'—'}`, ''],
+    ['F&O Ban Count', `${(d.fo_ban||[]).length} stocks`, (d.fo_ban||[]).length?'neg':'pos'],
+  ].map(([l,v,c])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${c}" style="font-size:1rem">${v}</div></div>`).join('');
+
+  document.getElementById('miTable').innerHTML=`<thead><tr><th>Index</th><th>Expiry</th><th class="num">DTE</th><th class="num">Spot</th><th class="num">PCR</th><th class="num">Call Wall</th><th class="num">Put Wall</th><th class="num">ATM IV%</th><th class="num">Straddle</th><th class="num">Net GEX (Cr)</th><th>Regime</th></tr></thead><tbody>${
+    (d.multi_index_oc||[]).map(x=>`<tr><td><strong>${x.symbol}</strong></td><td>${x.expiry}</td><td class="num">${x.dte}</td><td class="num">${fmt(x.spot)}</td><td class="num">${x.pcr_oi??'—'}</td><td class="num">${fmt(x.call_wall,0)}</td><td class="num">${fmt(x.put_wall,0)}</td><td class="num">${fmt(x.atm_iv_pct)}%</td><td class="num">₹${fmt(x.atm_straddle_pts)}</td><td class="num ${x.net_gex_cr>=0?'pos':'neg'}">${sfmt(x.net_gex_cr,0)}</td><td><span class="badge ${String(x.gamma_regime).includes('POS')?'bull':'bear'}">${x.gamma_regime}</span></td></tr>`).join('')
+  }</tbody>`;
+
+  document.getElementById('banBadges').innerHTML=(d.fo_ban||[]).length
+    ? '<strong>Currently in F&amp;O Ban:</strong> ' + d.fo_ban.map(x=>`<span class="badge bear" style="margin-right:5px">${x.symbol}</span>`).join('')
+    : '<span class="badge bull">No securities currently in F&amp;O Ban</span>';
+  const mw=d.mwpl_top||[];
+  if(mw.length){
+    const cols=Object.keys(mw[0]).slice(0,6);
+    document.getElementById('mwplTable').innerHTML=`<thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${mw.map(r=>`<tr>${cols.map(c=>`<td>${r[c]??'—'}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  }
+
+  document.getElementById('valPctTable').innerHTML=`<thead><tr><th>Metric</th><th class="num">Current</th><th class="num">1Y Min</th><th class="num">1Y Median</th><th class="num">1Y Max</th><th class="num">Percentile</th></tr></thead><tbody>${
+    (d.val_percentiles||[]).map(r=>`<tr><td><strong>${r.metric}</strong></td><td class="num">${r.current}</td><td class="num">${r.min_1y}</td><td class="num">${r.median_1y}</td><td class="num">${r.max_1y}</td><td class="num amb">${r.percentile_1y}%</td></tr>`).join('')
+  }</tbody>`;
+  document.getElementById('preopenBox').innerHTML=`<strong>Latest Pre-Open Breadth:</strong> Adv <b>${po.advances??'—'}</b> · Dec <b>${po.declines??'—'}</b> · Value <b>₹${fmt(po.total_value_cr,1)} Cr</b> · Updated ${po.updated_at||'—'}`;
+
+  document.getElementById('filingsTable').innerHTML=(d.filings||[]).length
+    ? `<thead><tr><th>Time</th><th>Symbol</th><th>Event</th><th>Sentiment</th><th class="num">₹ Cr</th><th>PDF</th><th>Summary</th></tr></thead><tbody>${
+      d.filings.map(f=>`<tr><td>${f.timestamp}</td><td><strong>${f.symbol}</strong></td><td><span class="badge info">${f.event_type}</span></td><td><span class="badge ${f.sentiment==='BULLISH'?'bull':f.sentiment==='BEARISH'?'bear':'amb'}">${f.sentiment}</span></td><td class="num">${f.extracted_value_cr!=null?fmt(f.extracted_value_cr,1):'—'}</td><td>${f.pdf_parsed?'✓':'—'}</td><td style="white-space:normal;max-width:420px">${f.summary}</td></tr>`).join('')
+    }</tbody>`
+    : '<tbody><tr><td class="muted">No material filings detected in latest window.</td></tr></tbody>';
+
+  document.getElementById('rebalTable').innerHTML=`<thead><tr><th>Source</th><th>Schedule Entry</th></tr></thead><tbody>${
+    (d.rebalancing||[]).slice(0,20).map(r=>`<tr><td><span class="badge info">${r.source}</span></td><td style="white-space:normal">${r.item}</td></tr>`).join('')
+  }</tbody>`;
+
+  const at=d.attribution||{}, br=d.brokers||{};
+  document.getElementById('attrBox').innerHTML=`
+    <div style="margin-bottom:8px"><strong>Closed-Loop Calibration:</strong> <span class="badge amb">${at.gate_status||'GATHERING'}</span> · Logged: ${at.total_logged||0} · Evaluated: ${at.evaluated_outcomes||0} · η = ${at.config?.learning_rate_eta||0.03} (${at.config?.mode||'SHADOW_MODE'})</div>
+    <div style="margin-bottom:8px"><strong>FYERS API v3:</strong> ${br.fyers_v3}</div>
+    <div style="margin-bottom:8px"><strong>Upstox API v3:</strong> ${br.upstox_v3}</div>
+    <div class="pos"><strong>Active Live Free Fallback:</strong> ${br.active_free_fallback}</div>`;
+
+  calcCosts();
+})();
+</script>
+</body>
+</html>

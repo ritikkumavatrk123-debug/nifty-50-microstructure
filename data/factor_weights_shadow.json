@@ -1,0 +1,13 @@
+{
+  "learning_rate_eta": 0.03,
+  "min_sample_gate": 30,
+  "mode": "SHADOW_MODE",
+  "weights": {
+    "valuation": 0.25,
+    "growth": 0.2,
+    "gex_regime": 0.2,
+    "fii_flows": 0.2,
+    "whale_depth": 0.15
+  },
+  "note": "Bounded updates activate automatically once N >= 30 evaluated predictions accumulate."
+}

@@ -1,0 +1,30 @@
+{
+  "effective_from": "2026-04-01",
+  "regime_label": "FY 2026-27 (Finance Act 2026 STT + NSE Mar 2026 IPFT)",
+  "delivery": {
+    "stt_buy": 0.001,
+    "stt_sell": 0.001,
+    "exch_nse": 3.07e-05,
+    "stamp_buy": 0.00015
+  },
+  "intraday": {
+    "stt_buy": 0.0,
+    "stt_sell": 0.00025,
+    "exch_nse": 3.07e-05,
+    "stamp_buy": 3e-05
+  },
+  "futures": {
+    "stt_buy": 0.0,
+    "stt_sell": 0.0005,
+    "exch_nse": 1.83e-05,
+    "stamp_buy": 2e-05
+  },
+  "options": {
+    "stt_buy": 0.0,
+    "stt_sell": 0.0015,
+    "exch_nse": 0.0003553,
+    "stamp_buy": 3e-05
+  },
+  "sebi_fee": 1e-06,
+  "gst_rate": 0.18
+}
