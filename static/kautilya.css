@@ -1,0 +1,84 @@
+/* Kautilya Unified Terminal Design System (Linear × Bloomberg × Koyfin × Simply Wall St)
+   - Luminance-stepped dark surfaces (no pure #000000, no heavy drop shadows)
+   - Desaturated color-blind-friendly semantic hues paired with directional arrows
+   - Strict tabular numerals for zero-jitter live data scanning
+   - Compact hairline borders & crisp custom scrollbars */
+
+:root {
+  --k-bg: #0b0e14;
+  --k-s1: #11151e;
+  --k-s2: #171c28;
+  --k-s3: #1e2534;
+  --k-border: rgba(255, 255, 255, 0.08);
+  --k-border-hi: rgba(79, 140, 255, 0.42);
+  --k-text: rgba(244, 246, 251, 0.96);
+  --k-text-2: rgba(210, 218, 232, 0.72);
+  --k-muted: rgba(160, 173, 194, 0.56);
+  --k-pos: #22c592;
+  --k-pos-bg: rgba(34, 197, 146, 0.12);
+  --k-neg: #ef5b6c;
+  --k-neg-bg: rgba(239, 91, 108, 0.12);
+  --k-warn: #f0b44c;
+  --k-warn-bg: rgba(240, 180, 76, 0.12);
+  --k-accent: #4f8cff;
+  --k-cyan: #2bd4e8;
+  --k-radius: 10px;
+  --k-radius-lg: 14px;
+  --k-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --k-mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
+}
+
+body.k-light {
+  --k-bg: #f4f6fa;
+  --k-s1: #ffffff;
+  --k-s2: #eef2f7;
+  --k-s3: #e4eaf3;
+  --k-border: rgba(15, 23, 42, 0.10);
+  --k-text: #0f172a;
+  --k-text-2: #334155;
+  --k-muted: #64748b;
+  --k-pos: #059669;
+  --k-neg: #dc2626;
+}
+
+* { box-sizing: border-box; }
+html, body { font-family: var(--k-font); }
+
+/* Tabular numerals everywhere financial numbers appear */
+.num, table td, .val, .price-big, .kpi .v, .metrics b, .qk .v {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp thin scrollbars (Linear / TradingView style) */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.4); }
+
+/* Subtle live WebSocket tick flashes */
+@keyframes kFlashUp { 0% { background: rgba(34, 197, 146, 0.26); } 100% { background: transparent; } }
+@keyframes kFlashDn { 0% { background: rgba(239, 91, 108, 0.26); } 100% { background: transparent; } }
+.flash-up { animation: kFlashUp 0.55s ease-out; }
+.flash-dn { animation: kFlashDn 0.55s ease-out; }
+
+/* Hairline keycap badges */
+kbd.k-kbd {
+  font-family: var(--k-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--k-border);
+  color: var(--k-text-2);
+}
+
+/* Polished tables */
+table th {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.68rem !important;
+  font-weight: 700;
+}
+table tbody tr { transition: background 0.12s ease; }
+table tbody tr:hover { background: rgba(79, 140, 255, 0.07); }

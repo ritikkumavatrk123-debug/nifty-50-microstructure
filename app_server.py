@@ -476,8 +476,8 @@ def serve_static(filename: str) -> FileResponse:
     p = BASE_DIR / "static" / safe
     if not p.is_file():
         raise HTTPException(status_code=404, detail="Static asset not found")
-    mt = "application/javascript" if p.suffix == ".js" else ("image/svg+xml" if p.suffix == ".svg" else None)
-    return FileResponse(p, media_type=mt)
+    ext_map = {".js": "application/javascript", ".svg": "image/svg+xml", ".css": "text/css"}
+    return FileResponse(p, media_type=ext_map.get(p.suffix))
 
 
 @app.get("/tv", response_class=FileResponse)
@@ -710,148 +710,304 @@ def view_sql() -> HTMLResponse:
 def portal_home() -> HTMLResponse:
     return HTMLResponse("""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Kautilya — Market Intelligence Platform</title>
+<title>Kautilya — Institutional Market Intelligence</title>
+<link rel="stylesheet" href="/static/kautilya.css"/>
 <style>
-  :root{--bg:#040812;--bar:#0b1224;--border:rgba(148,163,184,0.18);--text:#eef2ff;--muted:#94a3b8;--cyan:#22d3ee;--blue:#60a5fa;--green:#34d399;--red:#f87171;--amber:#fbbf24}
-  *{box-sizing:border-box} html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,sans-serif;overflow:hidden}
+  html,body{margin:0;height:100%;background:var(--k-bg);color:var(--k-text);overflow:hidden}
   .layout{display:flex;height:100vh;width:100vw}
-  .side{width:236px;min-width:236px;background:var(--bar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:14px 12px;gap:6px}
-  .brand{padding:6px 8px 12px;border-bottom:1px solid var(--border);margin-bottom:6px}
-  .brand h1{margin:0;font-size:1.05rem;background:linear-gradient(90deg,#fff,#93c5fd,#22d3ee);-webkit-background-clip:text;color:transparent}
-  .status{font-size:.73rem;color:var(--muted);margin-top:5px;display:flex;align-items:center;gap:6px}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:p 1.6s infinite}
-  @keyframes p{0%,100%{opacity:1}50%{opacity:.4}}
-  .nav-btn{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-weight:600;font-size:.84rem;cursor:pointer;text-align:left;transition:.18s}
-  .nav-btn:hover{background:rgba(255,255,255,.06);color:var(--text)}
-  .nav-btn.active{background:linear-gradient(135deg,#60a5fa,#22d3ee);color:#06101f;box-shadow:0 4px 16px rgba(56,189,248,.3)}
-  .actions{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
-  .act{padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:#131d35;color:var(--text);font-size:.78rem;font-weight:600;cursor:pointer;transition:.18s}
-  .act:hover{border-color:var(--cyan);background:#182647}
-  .job{font-size:.7rem;color:var(--muted);padding:6px 8px;background:rgba(0,0,0,.35);border-radius:8px;min-height:36px;white-space:pre-wrap}
-  .main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
-  .topbar{height:44px;min-height:44px;background:rgba(11,18,36,.92);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:.8rem}
-  .metrics{display:flex;gap:16px;align-items:center;font-variant-numeric:tabular-nums}
-  .metrics b{color:var(--cyan)}
-  iframe{flex:1;width:100%;border:none;background:#050914}
+
+  /* Collapsible Pro Left Rail (Linear × Koyfin) */
+  .side{width:232px;min-width:232px;background:var(--k-s1);border-right:1px solid var(--k-border);display:flex;flex-direction:column;padding:12px 10px;gap:2px;transition:width .18s ease,min-width .18s ease;overflow-x:hidden;overflow-y:auto}
+  .side.mini{width:60px;min-width:60px;padding:12px 8px}
+  .brand{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 12px;border-bottom:1px solid var(--k-border);margin-bottom:6px;gap:6px}
+  .brand-left{display:flex;align-items:center;gap:9px;min-width:0}
+  .logo{width:28px;height:28px;min-width:28px;border-radius:8px;background:linear-gradient(135deg,#4f8cff,#2bd4e8);color:#06101f;font-weight:900;font-size:.92rem;display:flex;align-items:center;justify-content:center;letter-spacing:-.04em}
+  .brand h1{margin:0;font-size:.98rem;font-weight:800;letter-spacing:-.01em;color:var(--k-text);white-space:nowrap}
+  .brand .tag{font-size:.62rem;letter-spacing:.09em;color:var(--k-cyan);font-weight:700;text-transform:uppercase;white-space:nowrap}
+  .side.mini .brand-txt,.side.mini .grp,.side.mini .nlbl,.side.mini .actions{display:none}
+  .rail-toggle{background:transparent;border:1px solid var(--k-border);color:var(--k-muted);width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:.72rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .rail-toggle:hover{color:var(--k-text);border-color:var(--k-border-hi)}
+
+  .grp{font-size:.61rem;font-weight:700;letter-spacing:.09em;color:var(--k-muted);text-transform:uppercase;padding:10px 10px 4px;white-space:nowrap}
+  .nav-btn{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--k-text-2);font-weight:600;font-size:.79rem;cursor:pointer;text-align:left;transition:background .12s,color .12s;white-space:nowrap;width:100%}
+  .nav-btn .ico{width:18px;text-align:center;font-size:.92rem;flex-shrink:0}
+  .nav-btn:hover{background:var(--k-s2);color:var(--k-text)}
+  .nav-btn.active{background:var(--k-s3);color:#fff;border-color:var(--k-border-hi);box-shadow:inset 3px 0 0 var(--k-accent)}
+  body.k-light .nav-btn.active{color:var(--k-accent)}
+
+  .actions{margin-top:auto;padding-top:10px;border-top:1px solid var(--k-border);display:flex;flex-direction:column;gap:5px}
+  .act{padding:6px 10px;border-radius:7px;border:1px solid var(--k-border);background:var(--k-s2);color:var(--k-text-2);font-size:.73rem;font-weight:600;cursor:pointer;text-align:left;transition:.14s}
+  .act:hover{border-color:var(--k-border-hi);color:var(--k-text);background:var(--k-s3)}
+  .job{font-size:.67rem;color:var(--k-muted);padding:5px 8px;background:rgba(0,0,0,.22);border-radius:6px;white-space:pre-wrap;min-height:26px}
+
+  /* Main Area + Live Ticker Ribbon */
+  .main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;min-width:0}
+  .topbar{height:44px;min-height:44px;background:var(--k-s1);border-bottom:1px solid var(--k-border);display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:10px}
+  .tape{display:flex;align-items:center;gap:6px;overflow-x:auto;min-width:0;scrollbar-width:none}
+  .tape::-webkit-scrollbar{display:none}
+  .tchip{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:7px;background:var(--k-s2);border:1px solid var(--k-border);font-size:.72rem;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;transition:border-color .14s}
+  .tchip:hover{border-color:var(--k-border-hi)}
+  .tchip .tn{color:var(--k-muted);font-weight:700;font-size:.66rem;letter-spacing:.03em}
+  .tchip .tv{color:var(--k-text);font-weight:700}
+  .tchip .tc.up{color:var(--k-pos);font-weight:700}
+  .tchip .tc.dn{color:var(--k-neg);font-weight:700}
+
+  .tools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .tb-btn{background:var(--k-s2);border:1px solid var(--k-border);color:var(--k-text-2);padding:5px 9px;border-radius:7px;font-size:.72rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .tb-btn:hover{border-color:var(--k-border-hi);color:var(--k-text)}
+  .health-pill{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:.68rem;font-weight:700;cursor:pointer;border:1px solid var(--k-border);background:var(--k-s2);white-space:nowrap}
+  .hdot{width:7px;height:7px;border-radius:50%;background:var(--k-pos);box-shadow:0 0 8px var(--k-pos)}
+  .hdot.stale{background:var(--k-neg);box-shadow:0 0 8px var(--k-neg)}
+  .hdot.closed{background:var(--k-warn);box-shadow:none}
+  iframe{flex:1;width:100%;border:none;background:var(--k-bg)}
+
+  /* Modals */
+  .overlay{position:fixed;inset:0;background:rgba(4,7,14,.78);backdrop-filter:blur(8px);z-index:9999;display:none;align-items:flex-start;justify-content:center;padding-top:10vh}
+  .overlay.open{display:flex}
+  .modal-card{width:92vw;max-width:600px;background:var(--k-s1);border:1px solid var(--k-border-hi);border-radius:14px;padding:14px 16px;box-shadow:0 28px 80px rgba(0,0,0,.65);color:var(--k-text)}
+  .cmd-inp{width:100%;background:var(--k-bg);border:1px solid var(--k-border);color:var(--k-text);padding:11px 14px;border-radius:9px;font-size:.92rem;font-weight:600;outline:none}
+  .cmd-inp:focus{border-color:var(--k-accent)}
+  .cmd-row{padding:8px 10px;border-radius:7px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;border-bottom:1px solid var(--k-border)}
+  .cmd-row:hover{background:var(--k-s2)}
+  .sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.78rem;margin-top:8px}
+  .sc-row{display:flex;justify-content:space-between;padding:5px 8px;background:var(--k-s2);border-radius:6px}
 </style></head><body>
 <div class="layout">
-  <aside class="side">
+  <aside class="side" id="rail">
     <div class="brand">
-      <h1>Kautilya</h1>
-      <div style="font-size:.66rem;letter-spacing:.09em;color:var(--cyan);font-weight:700;text-transform:uppercase;margin-top:1px">Market Intelligence</div>
-      <div class="status"><span class="dot"></span><span id="srvClock">Connecting...</span></div>
+      <div class="brand-left">
+        <div class="logo">K</div>
+        <div class="brand-txt"><h1>Kautilya</h1><div class="tag">Pro Terminal</div></div>
+      </div>
+      <button class="rail-toggle" onclick="toggleRail()" title="Collapse / Expand Sidebar (Alt+S)">‹</button>
     </div>
-    <button class="nav-btn active" data-url="/command-center">⚡ Kautilya Desk</button>
-    <button class="nav-btn" data-url="/tv">📺 TradingView Studio</button>
-    <button class="nav-btn" data-url="/pro-desk">🛡️ Quant Gate &amp; Filings</button>
-    <button class="nav-btn" data-url="/stock">🔍 Fundamental Research</button>
-    <button class="nav-btn" data-url="/screener">🔎 Screener &amp; Compare</button>
-    <button class="nav-btn" data-url="/portfolio">💼 Portfolio Lab &amp; X-Ray</button>
-    <button class="nav-btn" data-url="/charts">📈 Charts Terminal</button>
-    <button class="nav-btn" data-url="/orderbook">📊 Live 5-Depth Order Book</button>
-    <button class="nav-btn" data-url="/microstructure">🧬 Greeks, GEX &amp; Futures</button>
-    <button class="nav-btn" data-url="/heatmap">🔥 Index &amp; Sector Heatmaps</button>
-    <button class="nav-btn" data-url="/sql">🗄️ Market Data Explorer</button>
-    <button class="nav-btn" data-url="/downloads">📥 Reports &amp; Exports</button>
-    <button class="nav-btn" data-url="/constitution">📜 Kautilya Constitution</button>
+
+    <div class="grp">Desk</div>
+    <button class="nav-btn active" data-url="/command-center" title="Kautilya Desk (Alt+1)"><span class="ico">⚡</span><span class="nlbl">Kautilya Desk</span></button>
+    <button class="nav-btn" data-url="/pro-desk" title="Quant Gate & Filings (Alt+2)"><span class="ico">🛡</span><span class="nlbl">Quant Gate &amp; Filings</span></button>
+
+    <div class="grp">Research</div>
+    <button class="nav-btn" data-url="/stock" title="Fundamental Research (Alt+3)"><span class="ico">🔍</span><span class="nlbl">Fundamental Research</span></button>
+    <button class="nav-btn" data-url="/screener" title="Screener & Compare (Alt+4)"><span class="ico">▦</span><span class="nlbl">Screener &amp; Compare</span></button>
+    <button class="nav-btn" data-url="/portfolio" title="Portfolio Lab & X-Ray (Alt+5)"><span class="ico">💼</span><span class="nlbl">Portfolio Lab &amp; X-Ray</span></button>
+
+    <div class="grp">Derivatives &amp; Charts</div>
+    <button class="nav-btn" data-url="/tv" title="TradingView Studio (Alt+6)"><span class="ico">📺</span><span class="nlbl">TradingView Studio</span></button>
+    <button class="nav-btn" data-url="/charts" title="Charts Terminal (Alt+7)"><span class="ico">📈</span><span class="nlbl">Charts Terminal</span></button>
+    <button class="nav-btn" data-url="/orderbook" title="Live 5-Depth Book (Alt+8)"><span class="ico">📊</span><span class="nlbl">Live 5-Depth Book</span></button>
+    <button class="nav-btn" data-url="/microstructure" title="Greeks, GEX & Futures"><span class="ico">🧬</span><span class="nlbl">Greeks, GEX &amp; Futures</span></button>
+    <button class="nav-btn" data-url="/heatmap" title="Index & Sector Heatmaps"><span class="ico">🔥</span><span class="nlbl">Index Heatmaps</span></button>
+
+    <div class="grp">System &amp; Rules</div>
+    <button class="nav-btn" data-url="/sql" title="Market Data Explorer"><span class="ico">🗄</span><span class="nlbl">Data Explorer</span></button>
+    <button class="nav-btn" data-url="/downloads" title="Reports & Exports"><span class="ico">📥</span><span class="nlbl">Reports &amp; Exports</span></button>
+    <button class="nav-btn" data-url="/constitution" title="Kautilya Constitution"><span class="ico">📜</span><span class="nlbl">Constitution</span></button>
+
     <div class="actions">
-      <button class="act" onclick="trigger('quick')">🔄 Quick Market Refresh</button>
+      <button class="act" onclick="trigger('quick')">↻ Quick Market Refresh</button>
       <button class="act" onclick="trigger('live')">🚀 Full Data Refresh</button>
-      <button class="act" onclick="trigger('ai')">⚖️ Refresh Kautilya Insights</button>
+      <button class="act" onclick="trigger('ai')">⚖ Refresh Insights</button>
       <div class="job" id="jobBox">Ready</div>
     </div>
   </aside>
+
   <main class="main">
     <div class="topbar">
-      <div class="metrics">
-        <span>Spot: <b id="mSpot">—</b></span>
-        <span>GIFT: <b id="mGift">—</b></span>
-        <span>Depth: <b id="mDepth">—</b></span>
-        <span>Datasets: <b id="mTbl">—</b></span>
-        <span id="stalePill" style="display:none;background:rgba(248,113,113,.22);border:1px solid rgba(248,113,113,.55);color:#fca5a5;padding:2px 8px;border-radius:999px;font-size:.69rem;font-weight:800">⚠ DATA STALE</span>
+      <div class="tape" id="liveTape">
+        <div class="tchip" onclick="goNav('/tv?symbol=NIFTY50&tf=1D')" title="Click to open in TradingView Studio"><span class="tn">NIFTY 50</span><span class="tv" id="tN50">—</span><span class="tc" id="cN50"></span></div>
+        <div class="tchip" onclick="goNav('/tv?symbol=BANKNIFTY&tf=1D')"><span class="tn">BANKNIFTY</span><span class="tv" id="tBN">—</span><span class="tc" id="cBN"></span></div>
+        <div class="tchip" onclick="goNav('/tv?symbol=FINNIFTY&tf=1D')"><span class="tn">FINNIFTY</span><span class="tv" id="tFN">—</span><span class="tc" id="cFN"></span></div>
+        <div class="tchip" onclick="goNav('/tv?symbol=NIFTYIT&tf=1D')"><span class="tn">NIFTY IT</span><span class="tv" id="tIT">—</span><span class="tc" id="cIT"></span></div>
+        <div class="tchip" onclick="goNav('/pro-desk')"><span class="tn">VIX</span><span class="tv" id="tVix">—</span><span class="tc" id="cVix"></span></div>
+        <div class="tchip" onclick="goNav('/orderbook')"><span class="tn">GIFT</span><span class="tv" id="tGift">—</span></div>
+        <div class="tchip" onclick="goNav('/sql')"><span class="tn">DATASETS</span><span class="tv" id="mTbl">—</span></div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <button onclick="openCmdK()" style="background:#131d35;border:1px solid rgba(96,165,250,.35);color:#cbd5e1;padding:5px 12px;border-radius:8px;font-size:.75rem;cursor:pointer;font-weight:600">🔍 Search Stock / Index <kbd style="background:#070c1a;padding:1px 5px;border-radius:4px;font-size:.66rem;color:#22d3ee;margin-left:5px">Ctrl+K</kbd></button>
-        <select id="unitSel" onchange="setUnit(this.value)" title="Currency & Units" style="background:#131d35;border:1px solid var(--border);color:#eef2ff;padding:4px 8px;border-radius:7px;font-size:.73rem;font-weight:700">
-          <option value="INR_CR">₹ INR (Cr)</option>
-          <option value="INR_L">₹ INR (Lakh)</option>
-          <option value="USD_M">$ USD (M)</option>
+      <div class="tools">
+        <button class="tb-btn" onclick="openCmdK()">🔍 Search <kbd class="k-kbd">Ctrl+K</kbd></button>
+        <select id="unitSel" onchange="setUnit(this.value)" title="Currency & Units" class="tb-btn" style="padding:4px 7px">
+          <option value="INR_CR">₹ Cr</option>
+          <option value="INR_L">₹ Lakh</option>
+          <option value="USD_M">$ M</option>
         </select>
-        <button onclick="goNav('/screener')" style="background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.4);color:#22d3ee;padding:4px 10px;border-radius:7px;font-size:.73rem;font-weight:700;cursor:pointer">⚖ Compare</button>
+        <button class="tb-btn" onclick="toggleTheme()" title="Toggle Dark / Light Theme">◐</button>
+        <button class="tb-btn" onclick="openShortcuts()" title="Keyboard Shortcuts (?)">?</button>
+        <div class="health-pill" id="healthPill" onclick="openHealthModal()" title="Live Feed & System Health">
+          <span class="hdot" id="hDot"></span><span id="hTxt">LIVE</span>
+        </div>
       </div>
     </div>
     <iframe id="frame" src="/command-center"></iframe>
   </main>
 </div>
-<!-- UNIVERSAL CTRL+K SEARCH MODAL -->
-<div id="cmdK" onclick="if(event.target===this) closeCmdK()" style="position:fixed;inset:0;background:rgba(2,6,16,.84);backdrop-filter:blur(7px);z-index:9999;display:none;align-items:flex-start;justify-content:center;padding-top:11vh">
-  <div style="width:92vw;max-width:560px;background:#0b1224;border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:14px;box-shadow:0 30px 90px rgba(0,0,0,.75)">
-    <input id="cmdInp" placeholder="Type ticker, company name, or index (RELIANCE, NIFTY50, TCS)..." style="width:100%;background:#070c1a;border:1px solid rgba(96,165,250,.4);color:#eef2ff;padding:11px 14px;border-radius:10px;font-size:.95rem;font-weight:600;outline:none" autocomplete="off"/>
-    <div id="cmdRes" style="margin-top:8px;max-height:320px;overflow-y:auto"></div>
-    <div style="margin-top:8px;font-size:.69rem;color:#64748b;display:flex;justify-content:space-between"><span>Enter or click to open Fundamental Research</span><span>Esc to close</span></div>
+
+<!-- UNIVERSAL CTRL+K COMMAND PALETTE -->
+<div class="overlay" id="cmdK" onclick="if(event.target===this) closeCmdK()">
+  <div class="modal-card">
+    <input id="cmdInp" class="cmd-inp" placeholder="Jump to stock, index, or workspace (e.g. RELIANCE, NIFTY50, tv, screener)..." autocomplete="off"/>
+    <div id="cmdRes" style="margin-top:8px;max-height:340px;overflow-y:auto"></div>
+    <div style="margin-top:8px;font-size:.68rem;color:var(--k-muted);display:flex;justify-content:space-between">
+      <span>Enter or click to jump · Prefix <code>tv:</code> to open straight in TradingView Studio</span><span>Esc</span>
+    </div>
   </div>
 </div>
+
+<!-- SYSTEM HEALTH MODAL -->
+<div class="overlay" id="healthModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-card" style="max-width:680px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong>System Health &amp; Feed Diagnostics</strong>
+      <button class="tb-btn" onclick="document.getElementById('healthModal').classList.remove('open')">✕</button>
+    </div>
+    <div id="healthBody" style="font-size:.78rem;line-height:1.55">Loading...</div>
+  </div>
+</div>
+
+<!-- KEYBOARD SHORTCUTS MODAL -->
+<div class="overlay" id="scModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-card" style="max-width:500px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><strong>Keyboard Shortcuts</strong><button class="tb-btn" onclick="document.getElementById('scModal').classList.remove('open')">✕</button></div>
+    <div class="sc-grid">
+      <div class="sc-row"><span>Command Palette</span><kbd class="k-kbd">Ctrl+K</kbd></div>
+      <div class="sc-row"><span>Toggle Sidebar</span><kbd class="k-kbd">Alt+S</kbd></div>
+      <div class="sc-row"><span>Kautilya Desk</span><kbd class="k-kbd">Alt+1</kbd></div>
+      <div class="sc-row"><span>Quant Gate</span><kbd class="k-kbd">Alt+2</kbd></div>
+      <div class="sc-row"><span>Fundamental</span><kbd class="k-kbd">Alt+3</kbd></div>
+      <div class="sc-row"><span>Screener</span><kbd class="k-kbd">Alt+4</kbd></div>
+      <div class="sc-row"><span>Portfolio Lab</span><kbd class="k-kbd">Alt+5</kbd></div>
+      <div class="sc-row"><span>TradingView Studio</span><kbd class="k-kbd">Alt+6</kbd></div>
+      <div class="sc-row"><span>Charts Terminal</span><kbd class="k-kbd">Alt+7</kbd></div>
+      <div class="sc-row"><span>5-Depth Book</span><kbd class="k-kbd">Alt+8</kbd></div>
+    </div>
+  </div>
+</div>
+
 <script>
   const frame=document.getElementById('frame');
+  const rail=document.getElementById('rail');
   function goNav(url){
-    document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active', x.dataset.url===url.split('?')[0]));
+    const base=url.split('?')[0];
+    document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active', x.dataset.url===base));
     frame.src=url;
   }
   document.querySelectorAll('.nav-btn').forEach(b=>{ b.onclick=()=>goNav(b.dataset.url); });
 
-  // Currency / Units preference shared via localStorage & postMessage
-  window.KAUTILYA_FX = null;
-  fetch('/api/fx').then(r=>r.json()).then(j=>{ window.KAUTILYA_FX = j.usdinr; }).catch(()=>{});
+  function toggleRail(){
+    rail.classList.toggle('mini');
+    localStorage.setItem('kautilya_rail_mini', rail.classList.contains('mini')?'1':'0');
+  }
+  if(localStorage.getItem('kautilya_rail_mini')==='1') rail.classList.add('mini');
+
+  function toggleTheme(){
+    document.body.classList.toggle('k-light');
+    localStorage.setItem('kautilya_theme', document.body.classList.contains('k-light')?'light':'dark');
+  }
+  if(localStorage.getItem('kautilya_theme')==='light') document.body.classList.add('k-light');
+
+  window.KAUTILYA_FX=null;
+  fetch('/api/fx').then(r=>r.json()).then(j=>{ window.KAUTILYA_FX=j.usdinr; }).catch(()=>{});
   function setUnit(u){
     localStorage.setItem('kautilya_unit', u);
-    try { frame.contentWindow.postMessage({type:'kautilya_unit', unit:u, usdinr:window.KAUTILYA_FX}, '*'); } catch(e){}
+    try{ frame.contentWindow.postMessage({type:'kautilya_unit', unit:u, usdinr:window.KAUTILYA_FX}, '*'); }catch(e){}
   }
-  const savedU = localStorage.getItem('kautilya_unit');
-  if (savedU) document.getElementById('unitSel').value = savedU;
+  const savedU=localStorage.getItem('kautilya_unit'); if(savedU) document.getElementById('unitSel').value=savedU;
 
-  // Universal Ctrl+K / Cmd+K Quick Search
+  // Command Palette (stocks + indices + workspaces)
+  const QUICK_CMDS=[
+    {label:'📺 TradingView Studio', url:'/tv', tag:'WORKSPACE'},
+    {label:'⚡ Kautilya Desk', url:'/command-center', tag:'WORKSPACE'},
+    {label:'🛡 Quant Gate & Filings', url:'/pro-desk', tag:'WORKSPACE'},
+    {label:'▦ Screener & Peer Compare', url:'/screener', tag:'WORKSPACE'},
+    {label:'💼 Portfolio Lab & X-Ray', url:'/portfolio', tag:'WORKSPACE'},
+    {label:'📜 Kautilya Constitution', url:'/constitution', tag:'DOCS'},
+  ];
   const cmdK=document.getElementById('cmdK'), cmdInp=document.getElementById('cmdInp'), cmdRes=document.getElementById('cmdRes');
   let kTimer=null;
-  function openCmdK(){ cmdK.style.display='flex'; cmdInp.value=''; cmdInp.focus(); runCmdSearch(''); }
-  function closeCmdK(){ cmdK.style.display='none'; }
-  async function runCmdSearch(q){
-    const r = await (await fetch('/api/stock-search?q='+encodeURIComponent(q))).json();
-    cmdRes.innerHTML = (r.results||[]).map(x=>`<div onclick="jumpSym('${x.symbol}')" style="padding:9px 11px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(148,163,184,.08);font-size:.83rem" onmouseover="this.style.background='rgba(34,211,238,.12)'" onmouseout="this.style.background=''"><span style="color:#eef2ff"><strong>${x.symbol}</strong> · <span style="color:#94a3b8">${x.name}</span></span><span style="font-size:.66rem;padding:2px 7px;border-radius:999px;background:#17213a;color:#22d3ee">${x.series}</span></div>`).join('');
+  function openCmdK(){ cmdK.classList.add('open'); cmdInp.value=''; cmdInp.focus(); runCmdSearch(''); }
+  function closeCmdK(){ cmdK.classList.remove('open'); }
+  function openShortcuts(){ document.getElementById('scModal').classList.add('open'); }
+  async function runCmdSearch(raw){
+    const isTv=raw.toLowerCase().startsWith('tv:');
+    const q=isTv?raw.slice(3).trim():raw;
+    const r=await (await fetch('/api/stock-search?q='+encodeURIComponent(q))).json();
+    const wHits=q?QUICK_CMDS.filter(c=>c.label.toLowerCase().includes(q.toLowerCase())):QUICK_CMDS.slice(0,4);
+    const sHits=(r.results||[]).slice(0,8).map(x=>`<div class="cmd-row" onclick="jumpSym('${x.symbol}',${isTv})"><span><strong>${x.symbol}</strong> · <span style="color:var(--k-muted)">${x.name}</span></span><span style="display:flex;gap:6px"><button class="tb-btn" style="padding:2px 6px;font-size:.66rem" onclick="event.stopPropagation();jumpSym('${x.symbol}',true)">📺 TV</button><span style="font-size:.66rem;padding:2px 6px;border-radius:999px;background:var(--k-s3);color:var(--k-cyan)">${x.series}</span></span></div>`).join('');
+    const wHtml=wHits.map(c=>`<div class="cmd-row" onclick="closeCmdK();goNav('${c.url}')"><span>${c.label}</span><span style="font-size:.64rem;color:var(--k-muted)">${c.tag}</span></div>`).join('');
+    cmdRes.innerHTML=wHtml+sHits;
   }
-  function jumpSym(sym){ closeCmdK(); goNav('/stock?sym='+encodeURIComponent(sym)); }
-  cmdInp.addEventListener('input', ()=>{ clearTimeout(kTimer); kTimer=setTimeout(()=>runCmdSearch(cmdInp.value.trim()), 150); });
-  cmdInp.addEventListener('keydown', e=>{ if(e.key==='Enter' && cmdInp.value.trim()) jumpSym(cmdInp.value.trim().toUpperCase()); });
+  function jumpSym(sym, toTv=false){ closeCmdK(); goNav(toTv?`/tv?symbol=${encodeURIComponent(sym)}&tf=1D`:`/stock?sym=${encodeURIComponent(sym)}`); }
+  cmdInp.addEventListener('input', ()=>{ clearTimeout(kTimer); kTimer=setTimeout(()=>runCmdSearch(cmdInp.value.trim()), 140); });
+  cmdInp.addEventListener('keydown', e=>{ if(e.key==='Enter'&&cmdInp.value.trim()){ const raw=cmdInp.value.trim(); const isTv=raw.toLowerCase().startsWith('tv:'); jumpSym((isTv?raw.slice(3):raw).trim().toUpperCase(), isTv); } });
+
+  const ALT_MAP={'1':'/command-center','2':'/pro-desk','3':'/stock','4':'/screener','5':'/portfolio','6':'/tv','7':'/charts','8':'/orderbook'};
   document.addEventListener('keydown', e=>{
-    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openCmdK(); }
-    if(e.key==='Escape') closeCmdK();
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); openCmdK(); }
+    if(e.altKey&&e.key.toLowerCase()==='s'){ e.preventDefault(); toggleRail(); }
+    if(e.altKey&&ALT_MAP[e.key]){ e.preventDefault(); goNav(ALT_MAP[e.key]); }
+    if(e.key==='?' && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA') openShortcuts();
+    if(e.key==='Escape'){ closeCmdK(); document.getElementById('scModal').classList.remove('open'); document.getElementById('healthModal').classList.remove('open'); }
   });
+
   async function trigger(mode){
     document.getElementById('jobBox').textContent='Starting '+mode+'...';
-    const r=await fetch('/api/refresh?mode='+mode,{method:'POST'});
-    const j=await r.json();
+    const j=await (await fetch('/api/refresh?mode='+mode,{method:'POST'})).json();
     document.getElementById('jobBox').textContent=j.started?('Running: '+mode):j.reason;
   }
+
+  async function openHealthModal(){
+    document.getElementById('healthModal').classList.add('open');
+    const h=await (await fetch('/api/health')).json();
+    const lim=Object.entries(h.rate_limiter||{}).map(([k,v])=>`<div><strong>${k}</strong>: ${v.used_1m}/${v.cap_1m}/m (${v.pct_1m}%) · 429s=${v.http_429} · cache=${v.cache_hits}</div>`).join('');
+    document.getElementById('healthBody').innerHTML=`
+      <div><strong>Feed Mode:</strong> ${h.feed?.mode} · <strong>Status:</strong> ${h.feed?.market_status} · <strong>Age:</strong> ${h.feed?.feed_age_sec??'—'}s · <strong>Reconnects:</strong> ${h.feed?.reconnect_count}</div>
+      <div style="margin:6px 0"><strong>Single Writer:</strong> flushed=${h.writer?.total_ticks_written} ticks (${h.writer?.total_flushes} batches) · retention=${h.writer?.retention_days_raw_ticks}d · last=${h.writer?.last_write_ist||'—'}</div>
+      <div style="margin:6px 0"><strong>Disk Free:</strong> ${h.disk?.free_gb} GB / ${h.disk?.total_gb} GB (${h.disk?.drive}) · <strong>LLM Queue:</strong> ${h.llm_usage?.queued_jobs}</div>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--k-border)"><strong>Rate Limiter (≤70% Safety Cap):</strong>${lim}</div>`;
+  }
+
+  const prevPx={};
+  function paintChip(vId, cId, val, pct){
+    const ve=document.getElementById(vId), ce=document.getElementById(cId);
+    if(!ve||val==null) return;
+    const old=prevPx[vId]; prevPx[vId]=val;
+    ve.textContent=Number(val).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+    if(old!=null && val!==old){
+      const chip=ve.parentElement; chip.classList.remove('flash-up','flash-dn'); void chip.offsetWidth;
+      chip.classList.add(val>old?'flash-up':'flash-dn');
+    }
+    if(ce && pct!=null){
+      const up=Number(pct)>=0;
+      ce.textContent=`${up?'▲':'▼'} ${Math.abs(Number(pct)).toFixed(2)}%`;
+      ce.className='tc '+(up?'up':'dn');
+    }
+  }
+
   let wasRunning=false;
   async function poll(){
     try{
-      const s=await (await fetch('/api/status')).json();
-      document.getElementById('srvClock').textContent=s.server_time_ist.split(' ').slice(1,3).join(' ');
-      document.getElementById('mSpot').textContent=s.spot_last!=null?(s.spot_last.toFixed(2)+' ('+(s.spot_chg>=0?'+':'')+s.spot_chg.toFixed(2)+')'):'—';
-      document.getElementById('mGift').textContent=s.gift_ltp||'—';
-      document.getElementById('mDepth').textContent=s.live_equity_depth_levels+'/250';
+      const [s, lp, h] = await Promise.all([
+        fetch('/api/status').then(r=>r.json()),
+        fetch('/api/live-pulse').then(r=>r.json()).catch(()=>({})),
+        fetch('/api/health').then(r=>r.json()).catch(()=>({})),
+      ]);
+      const idx=lp.indices||{};
+      paintChip('tN50','cN50', idx['NIFTY 50']?.last ?? s.spot_last, idx['NIFTY 50']?.pct);
+      paintChip('tBN','cBN', idx['NIFTY BANK']?.last, idx['NIFTY BANK']?.pct);
+      paintChip('tFN','cFN', idx['NIFTY FINANCIAL SERVICES']?.last, idx['NIFTY FINANCIAL SERVICES']?.pct);
+      paintChip('tIT','cIT', idx['NIFTY IT']?.last, idx['NIFTY IT']?.pct);
+      paintChip('tVix','cVix', idx['INDIA VIX']?.last, idx['INDIA VIX']?.pct);
+      document.getElementById('tGift').textContent=s.gift_ltp||'—';
       document.getElementById('mTbl').textContent=s.tables;
+      const dot=document.getElementById('hDot'), ht=document.getElementById('hTxt');
+      if(h.feed?.stale){ dot.className='hdot stale'; ht.textContent='STALE'; }
+      else if(h.feed?.market_status==='NORMAL_OPEN'){ dot.className='hdot'; ht.textContent='LIVE'; }
+      else { dot.className='hdot closed'; ht.textContent='CLOSED'; }
       const j=s.job;
       document.getElementById('jobBox').textContent=j.running?('⏳ '+j.task+' ('+j.started_at+')'):(j.last_status==='idle'?'Ready · '+s.tables+' datasets':(j.last_status+': '+(j.finished_at||'')));
       if(wasRunning && !j.running && j.last_status==='OK'){ frame.contentWindow.location.reload(); }
       wasRunning=j.running;
-      try{
-        const h=await (await fetch('/api/health')).json();
-        const sp=document.getElementById('stalePill');
-        if(sp) sp.style.display=h.feed?.stale?'inline-block':'none';
-      }catch(e){}
     }catch(e){}
   }
-  poll(); setInterval(poll, 4000);
+  poll(); setInterval(poll, 6000);
 </script></body></html>""")
 
 
