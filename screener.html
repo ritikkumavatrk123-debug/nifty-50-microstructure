@@ -221,7 +221,7 @@ function renderTable() {
     const dCls = r.dcf_status==='UNDERVALUED'?'bull':r.dcf_status==='OVERVALUED'?'bear':'amb';
     return `<tr>
       <td><input type="checkbox" ${CMP.has(r.symbol)?'checked':''} onchange="toggleCmp('${r.symbol}',this)"/> <span class="star ${wl.has(r.symbol)?'on':''}" onclick="toggleWL('${r.symbol}')">★</span></td>
-      <td><a class="sym-link" onclick="openStock('${r.symbol}')">${r.symbol}</a><div class="sub" style="font-size:.66rem">${(r.company_name||'').slice(0,22)}</div></td>
+      <td><a class="sym-link" onclick="openStock('${r.symbol}')">${r.symbol}</a> <a onclick="window.parent?.goNav?window.parent.goNav('/tv?symbol=${r.symbol}&tf=1D'):location.href='/tv?symbol=${r.symbol}&tf=1D'" title="Open in TradingView Studio" style="cursor:pointer;font-size:.78rem;text-decoration:none">📺</a><div class="sub" style="font-size:.66rem">${(r.company_name||'').slice(0,22)}</div></td>
       <td class="sub">${(r.sector||'').slice(0,18)}</td>
       <td class="num">${miniHex(r)} <strong>${r.snowflake_total}</strong>/30</td>
       <td class="num">₹${fmt(r.last_price)}</td>

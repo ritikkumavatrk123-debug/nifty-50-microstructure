@@ -91,6 +91,7 @@
           <button class="btn active" id="eqCandle" onclick="setMode('eq','candle')">Candles</button>
           <button class="btn" id="eqLine" onclick="setMode('eq','line')">Line</button>
           <button class="exp" onclick="expandCandle('eq')">⤢ Expand</button>
+          <button class="exp" onclick="goTV(STATE.eq.sym,'1D')" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button>
         </div>
       </h2>
       <div id="eqTitle" class="muted" style="font-size:.82rem;margin-bottom:6px;font-weight:700"></div>
@@ -115,6 +116,7 @@
           <button class="btn active" id="futCandle" onclick="setMode('fut','candle')">Candles</button>
           <button class="btn" id="futLine" onclick="setMode('fut','line')">Line</button>
           <button class="exp" onclick="expandCandle('fut')">⤢ Expand</button>
+          <button class="exp" onclick="goTV('NIFTY',STATE.fut.iv+'m','deriv',document.getElementById('futSel').value)" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button>
         </div>
       </h2>
       <div id="futTitle" class="muted" style="font-size:.8rem;margin-bottom:6px;font-weight:700"></div>
@@ -151,6 +153,7 @@
           <button class="btn active" id="optCandle" onclick="setMode('opt','candle')">Candles</button>
           <button class="btn" id="optLine" onclick="setMode('opt','line')">Line</button>
           <button class="exp" onclick="expandCandle('opt')">⤢ Expand</button>
+          <button class="exp" onclick="goTV('NIFTY',STATE.opt.iv+'m','deriv',STATE.opt.data?.identifier||'')" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button>
         </div>
       </h2>
       <div id="optTitle" class="muted" style="font-size:.8rem;margin-bottom:6px;font-weight:700"></div>
@@ -654,6 +657,13 @@ function expandSvg(id, title) {
   document.getElementById('mCtrl').style.display='none';
   document.getElementById('mBody').innerHTML=svg.outerHTML;
   document.getElementById('cModal').classList.add('open');
+}
+function goTV(sym, tf='1D', kind='auto', ident=''){
+  const q=new URLSearchParams({symbol:sym||'NIFTY50', tf:tf||'1D', kind:kind||'auto'});
+  if(ident) q.set('identifier', ident);
+  const url='/tv?'+q.toString();
+  if(window.parent && window.parent!==window && typeof window.parent.goNav==='function') window.parent.goNav(url);
+  else window.location.href=url;
 }
 function closeModal() { document.getElementById('cModal').classList.remove('open'); }
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });

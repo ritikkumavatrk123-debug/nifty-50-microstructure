@@ -282,6 +282,7 @@
             <button class="tf-btn active" id="idxModeCandle" onclick="setCandleMode('candle')">Candles</button>
             <button class="tf-btn" id="idxModeLine" onclick="setCandleMode('line')">Line</button>
             <button class="exp-btn" onclick="openExpandedCandle()">⤢ Expand</button>
+            <button class="exp-btn" onclick="openInTV(CUR_SYM, '1D')" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button>
           </div>
         </h2>
         <div id="idxPriceChart"></div>
@@ -314,6 +315,7 @@
             <button class="tf-btn active" id="modeCandle" onclick="setCandleMode('candle')">Candles</button>
             <button class="tf-btn" id="modeLine" onclick="setCandleMode('line')">Line</button>
             <button class="exp-btn" onclick="openExpandedCandle()">⤢ Expand</button>
+            <button class="exp-btn" onclick="openInTV(CUR_SYM, '1D')" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button>
           </div>
         </h2>
         <div id="priceChart"></div>
@@ -334,6 +336,7 @@
             <button class="tf-btn active" onclick="loadStkDeriv(CUR_DERIV_ID,5)">5m</button>
             <button class="tf-btn" onclick="loadStkDeriv(CUR_DERIV_ID,15)">15m</button>
             <button class="exp-btn" onclick="expandStaticChart('stkDerivChart',document.getElementById('stkDerivTitle').textContent)">⤢ Expand</button>
+            <button class="exp-btn" onclick="openInTV(CUR_SYM, '5m', 'deriv', CUR_DERIV_ID)" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button>
           </div>
         </h2>
         <div id="stkDerivChart"></div>
@@ -499,6 +502,7 @@ function renderHero(d){
         </div>
         <div class="id-actions">
           <button class="act-sm" onclick="toggleWatch('${d.symbol}')">${wlOn?'★ Saved':'☆ Watch'}</button>
+          <button class="act-sm" onclick="openInTV('${d.symbol}','1D')" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button>
           <button class="act-sm" onclick="exportDossierJson()">⬇ JSON</button>
           <a class="act-sm" href="/screener" style="text-decoration:none">⚖ Peers</a>
         </div>
@@ -819,6 +823,13 @@ function renderModalCandle(){ const all=CUR_CHART.points||[], cnt=Math.max(20,Ma
 function zoomModal(f){ const n=CUR_CHART.points.length; MODAL_ZOOM=f===0?n:Math.max(20,Math.min(n,Math.round((MODAL_ZOOM||n)*f))); renderModalCandle(); }
 function toggleSma(k,btn){ SHOW_SMA[k]=!SHOW_SMA[k]; btn.classList.toggle('active',SHOW_SMA[k]); renderModalCandle(); if(CUR?.is_index)renderChart(CUR_CHART,'idxPriceChart','idxChartTitle'); else renderChart(CUR_CHART,'priceChart','chartTitle'); }
 function expandStaticChart(id,title){ const svg=document.getElementById(id)?.querySelector('svg'); if(!svg)return; document.getElementById('cModalTitle').textContent=title; document.getElementById('cModalControls').style.display='none'; document.getElementById('cModalBody').innerHTML=svg.outerHTML; document.getElementById('chartModal').classList.add('open'); }
+function openInTV(sym, tf='1D', kind='auto', ident=''){
+  const q=new URLSearchParams({symbol:sym||'NIFTY50', tf:tf||'1D', kind:kind||'auto'});
+  if(ident) q.set('identifier', ident);
+  const url='/tv?'+q.toString();
+  if(window.parent && window.parent!==window && typeof window.parent.goNav==='function') window.parent.goNav(url);
+  else window.location.href=url;
+}
 function closeChartModal(){ document.getElementById('chartModal').classList.remove('open'); }
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeChartModal(); });
 

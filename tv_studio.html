@@ -624,9 +624,17 @@ async function saveState(silent=false){
   if(!silent) alert('Chart drawings, alerts & layout saved.');
 }
 
-// Boot
+// Boot (honors URL params from every redirected chart: ?symbol=...&tf=...&kind=...&identifier=...)
 (async function boot(){
   try{ STATE.saved = await (await fetch('/api/tv/state')).json(); }catch(e){}
+  const sp = new URLSearchParams(location.search);
+  if (sp.get('symbol')) STATE.symbol = sp.get('symbol').toUpperCase();
+  if (sp.get('kind')) STATE.kind = sp.get('kind');
+  if (sp.get('identifier')) STATE.identifier = sp.get('identifier');
+  if (sp.get('tf')) {
+    STATE.tf = sp.get('tf');
+    document.querySelectorAll('.tf').forEach(b=>b.classList.toggle('active', b.dataset.tf===STATE.tf));
+  }
   renderAlerts();
   loadChart();
 })();

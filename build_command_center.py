@@ -467,6 +467,7 @@ def render_html(payload: dict[str, Any]) -> str:
           <button class="mini-btn active" id="ccModeCandle" onclick="setCcMode('candle')">Candles</button>
           <button class="mini-btn" id="ccModeLine" onclick="setCcMode('line')">Line</button>
           <button class="exp-btn" onclick="openCcCandleModal()">⤢ Expand</button>
+          <button class="exp-btn" onclick="openTV('NIFTY50','1D')" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button>
         </div>
       </h2>
       <div id="niftyCandleChart"></div>
@@ -485,7 +486,7 @@ def render_html(payload: dict[str, Any]) -> str:
       <div class="panel">
         <h2>
           <span>Upcoming Catalysts &amp; GIFT Live Intraday Curve</span>
-          <button class="exp-btn" onclick="expandChart('giftSpark', 'GIFT Nifty Intraday Path')">⤢ Expand</button>
+          <div class="chart-ctrl"><button class="exp-btn" onclick="expandChart('giftSpark', 'GIFT Nifty Intraday Path')">⤢ Expand</button><button class="exp-btn" onclick="openTV('NIFTY50','5m')" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button></div>
         </h2>
         <div id="giftSpark" style="margin-bottom:12px;"></div>
         <div class="twrap"><table id="calTable"></table></div>
@@ -497,11 +498,11 @@ def render_html(payload: dict[str, Any]) -> str:
   <section id="view-options" class="view">
     <div class="grid-2">
       <div class="panel">
-        <h2><span>Dealer Net GEX Profile (₹ Cr per 1% move)</span><button class="exp-btn" onclick="expandChart('gexSvg', 'Dealer Net GEX Profile (₹ Cr per 1% move)')">⤢ Expand</button></h2>
+        <h2><span>Dealer Net GEX Profile (₹ Cr per 1% move)</span><div class="chart-ctrl"><button class="exp-btn" onclick="expandChart('gexSvg', 'Dealer Net GEX Profile (₹ Cr per 1% move)')">⤢ Expand</button><button class="exp-btn" onclick="openTV('NIFTY50','1D')" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button></div></h2>
         <div id="gexSvg"></div>
       </div>
       <div class="panel">
-        <h2><span>Call vs Put Open Interest Walls</span><button class="exp-btn" onclick="expandChart('oiSvg', 'Call vs Put Open Interest Walls')">⤢ Expand</button></h2>
+        <h2><span>Call vs Put Open Interest Walls</span><div class="chart-ctrl"><button class="exp-btn" onclick="expandChart('oiSvg', 'Call vs Put Open Interest Walls')">⤢ Expand</button><button class="exp-btn" onclick="openTV('NIFTY50','1D')" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button></div></h2>
         <div id="oiSvg"></div>
       </div>
     </div>
@@ -551,7 +552,7 @@ def render_html(payload: dict[str, Any]) -> str:
   <section id="view-macro" class="view">
     <div class="grid-2">
       <div class="panel">
-        <h2><span>FII vs DII Cash Flows (Last 15 Sessions, ₹ Cr)</span><button class="exp-btn" onclick="expandChart('fiiChart', 'FII vs DII Cash Flows (Last 15 Sessions, ₹ Cr)')">⤢ Expand</button></h2>
+        <h2><span>FII vs DII Cash Flows (Last 15 Sessions, ₹ Cr)</span><div class="chart-ctrl"><button class="exp-btn" onclick="expandChart('fiiChart', 'FII vs DII Cash Flows (Last 15 Sessions, ₹ Cr)')">⤢ Expand</button><button class="exp-btn" onclick="openTV('NIFTY50','1D')" style="border-color:rgba(41,98,255,.55);color:#93c5fd">📺 TradingView</button></div></h2>
         <div id="fiiChart"></div>
       </div>
       <div class="panel">
@@ -756,7 +757,7 @@ function tileBg(p) {{
   return p > 0 ? `rgba(16,185,129,${{a.toFixed(2)}})` : (p < 0 ? `rgba(239,68,68,${{a.toFixed(2)}})` : 'rgba(100,116,139,0.22)');
 }}
 document.getElementById('hmGrid').innerHTML = D.off50.slice(0, 20).map((r, i) => `
-  <div class="tile ${{r.official_weight_pct >= 5 ? 'big' : ''}}" style="background:${{tileBg(r.p_change)}};animation-delay:${{i*0.025}}s"
+  <div class="tile ${{r.official_weight_pct >= 5 ? 'big' : ''}}" onclick="openTV('${{r.symbol}}','1D')" style="cursor:pointer;background:${{tileBg(r.p_change)}};animation-delay:${{i*0.025}}s"
        title="${{r.sector}} | Delivery: ${{r.delivery_pct}}% | Turnover: ₹${{r.turnover_cr}} Cr">
     <div class="s"><span>${{r.symbol}}</span><span>${{r.official_weight_pct.toFixed(1)}}%</span></div>
     <div class="c">${{sfmt(r.p_change)}}%</div>
@@ -958,6 +959,11 @@ function expandChart(id, title) {{
   document.getElementById('cModalCtrl').style.display='none';
   document.getElementById('cModalBody').innerHTML=svg.outerHTML;
   document.getElementById('cModal').classList.add('open');
+}}
+function openTV(sym, tf='1D') {{
+  const url = '/tv?symbol=' + encodeURIComponent(sym || 'NIFTY50') + '&tf=' + encodeURIComponent(tf);
+  if (window.parent && window.parent !== window && typeof window.parent.goNav === 'function') window.parent.goNav(url);
+  else window.location.href = url;
 }}
 function closeCcModal() {{ document.getElementById('cModal').classList.remove('open'); }}
 document.addEventListener('keydown', e=>{{ if(e.key==='Escape') closeCcModal(); }});
