@@ -418,13 +418,33 @@ def _fetch_yf_fundamentals(symbol: str) -> dict[str, Any]:
     }
 
 
+_INDEX_YF_MAP = {
+    "NIFTY": ("^NSEI", "NIFTY 50"),
+    "NIFTY50": ("^NSEI", "NIFTY 50"),
+    "^NSEI": ("^NSEI", "NIFTY 50"),
+    "BANKNIFTY": ("^NSEBANK", "BANKNIFTY"),
+    "NIFTYBANK": ("^NSEBANK", "BANKNIFTY"),
+    "^NSEBANK": ("^NSEBANK", "BANKNIFTY"),
+    "FINNIFTY": ("NIFTY_FIN_SERVICE.NS", "FINNIFTY"),
+    "NIFTYFINANCIALSERVICES": ("NIFTY_FIN_SERVICE.NS", "FINNIFTY"),
+    "NIFTYIT": ("^CNXIT", "NIFTY IT"),
+    "^CNXIT": ("^CNXIT", "NIFTY IT"),
+}
+
+
 def get_stock_chart(symbol: str, period: str = "1y") -> dict[str, Any]:
-    sym = symbol.upper().strip()
+    raw = symbol.upper().strip()
+    norm = raw.replace(" ", "").replace("-", "")
+    if norm in _INDEX_YF_MAP:
+        yf_sym, display_sym = _INDEX_YF_MAP[norm]
+    else:
+        yf_sym = f"{raw}.NS"
+        display_sym = raw
     valid = {"1mo": "1mo", "3mo": "3mo", "6mo": "6mo", "1y": "1y", "5y": "5y"}
     p = valid.get(period, "1y")
     try:
         j = requests.get(
-            f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}.NS?range={p}&interval=1d",
+            f"https://query1.finance.yahoo.com/v8/finance/chart/{requests.utils.quote(yf_sym)}?range={p}&interval=1d",
             headers={"User-Agent": HEADERS["User-Agent"]},
             timeout=12,
         ).json()
@@ -437,26 +457,32 @@ def get_stock_chart(symbol: str, period: str = "1y") -> dict[str, Any]:
             c = q["close"][i]
             if c is None:
                 continue
-            closes.append(float(c))
+            cf = round(float(c), 2)
+            op = _clean_num(q["open"][i])
+            hi = _clean_num(q["high"][i])
+            lo = _clean_num(q["low"][i])
+            if op is None or hi is None or lo is None:
+                continue
+            closes.append(cf)
             sma20 = round(float(np.mean(closes[-20:])), 2) if len(closes) >= 20 else None
             sma50 = round(float(np.mean(closes[-50:])), 2) if len(closes) >= 50 else None
             sma200 = round(float(np.mean(closes[-200:])), 2) if len(closes) >= 200 else None
             points.append({
                 "date": dt.datetime.fromtimestamp(ts[i]).strftime("%Y-%m-%d"),
-                "open": _clean_num(q["open"][i]),
-                "high": _clean_num(q["high"][i]),
-                "low": _clean_num(q["low"][i]),
-                "close": round(float(c), 2),
+                "open": op,
+                "high": hi,
+                "low": lo,
+                "close": cf,
                 "volume": int(q["volume"][i] or 0),
                 "sma20": sma20,
                 "sma50": sma50,
                 "sma200": sma200,
             })
         if not points:
-            return {"symbol": sym, "period": p, "points": []}
+            return {"symbol": display_sym, "period": p, "points": []}
         ret_pct = round((points[-1]["close"] / points[0]["close"] - 1.0) * 100.0, 2)
         return {
-            "symbol": sym,
+            "symbol": display_sym,
             "period": p,
             "period_return_pct": ret_pct,
             "last_sma20": points[-1]["sma20"],
@@ -465,7 +491,7 @@ def get_stock_chart(symbol: str, period: str = "1y") -> dict[str, Any]:
             "points": points,
         }
     except Exception:
-        return {"symbol": sym, "period": p, "points": []}
+        return {"symbol": display_sym, "period": p, "points": []}
 
 
 def _fetch_stock_news(symbol: str, company_name: str) -> list[dict[str, str]]:

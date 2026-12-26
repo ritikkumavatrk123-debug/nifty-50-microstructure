@@ -207,6 +207,11 @@ def api_stock_chart(symbol: str, period: str = Query("1y", pattern="^(1mo|3mo|6m
     return JSONResponse(stock_research.get_stock_chart(symbol, period=period))
 
 
+@app.get("/api/index-chart/{index_key}")
+def api_index_chart(index_key: str, period: str = Query("6mo", pattern="^(1mo|3mo|6mo|1y|5y)$")) -> JSONResponse:
+    return JSONResponse(stock_research.get_stock_chart(index_key, period=period))
+
+
 @app.get("/api/stock/{symbol}/opinion")
 def api_stock_opinion(symbol: str) -> JSONResponse:
     sym = symbol.upper().strip()

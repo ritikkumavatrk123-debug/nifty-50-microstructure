@@ -108,6 +108,22 @@
   .disc{font-size:.74rem;color:var(--muted);padding:10px 13px;border-radius:10px;background:rgba(15,23,42,.6);border:1px dashed rgba(148,163,184,.28);text-align:center}
   .bull-list,.bear-list{margin:0;padding-left:18px;font-size:.82rem;display:flex;flex-direction:column;gap:6px}
   .bull-list li::marker{color:var(--green)} .bear-list li::marker{color:var(--red)}
+
+  /* Expandable Chart Modal & Candlestick Toolbars */
+  .chart-ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .exp-btn{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.4);color:var(--cyan);padding:4px 10px;border-radius:7px;font-size:.74rem;font-weight:700;cursor:pointer;transition:.16s}
+  .exp-btn:hover{background:var(--cyan);color:#06101f}
+  .candle-wrap{position:relative}
+  .ohlc-bar{font-size:.75rem;font-variant-numeric:tabular-nums;color:#cbd5e1;padding:6px 10px;background:rgba(7,12,26,.85);border:1px solid var(--border);border-bottom:none;border-radius:11px 11px 0 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-height:28px}
+  .candle-wrap svg{border-radius:0 0 11px 11px;cursor:crosshair}
+  .cmodal{position:fixed;inset:0;background:rgba(2,6,16,.9);backdrop-filter:blur(8px);z-index:9999;display:none;align-items:center;justify-content:center;padding:18px}
+  .cmodal.open{display:flex;animation:fadeUp .18s ease}
+  .cmodal-inner{width:96vw;max-width:1620px;max-height:92vh;background:#091124;border:1px solid rgba(34,211,238,.38);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 30px 90px rgba(0,0,0,.75);overflow:auto}
+  .cmodal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .cmodal-title{font-weight:800;font-size:1.02rem;color:#eef2ff}
+  .cmodal-close{background:rgba(248,113,113,.16);border:1px solid rgba(248,113,113,.45);color:#fca5a5;padding:5px 12px;border-radius:8px;font-weight:800;font-size:.8rem;cursor:pointer}
+  .cmodal-close:hover{background:#f87171;color:#06101f}
+  .cmodal-body svg{width:100%;max-height:74vh;height:auto}
 </style>
 </head>
 <body>
@@ -138,6 +154,22 @@
 
     <section id="v-opinion" class="view">
       <div class="op-hero" id="opHero"></div>
+      <div class="panel" id="idxChartPanel" style="display:none">
+        <h2>
+          <span id="idxChartTitle">Index Candlestick Chart</span>
+          <div class="chart-ctrl">
+            <button class="tf-btn idx-tf" data-ip="1mo">1M</button>
+            <button class="tf-btn idx-tf" data-ip="3mo">3M</button>
+            <button class="tf-btn idx-tf active" data-ip="6mo">6M</button>
+            <button class="tf-btn idx-tf" data-ip="1y">1Y</button>
+            <button class="tf-btn idx-tf" data-ip="5y">5Y</button>
+            <button class="tf-btn active" id="idxModeCandle" onclick="setCandleMode('candle')">Candles</button>
+            <button class="tf-btn" id="idxModeLine" onclick="setCandleMode('line')">Line</button>
+            <button class="exp-btn" onclick="openExpandedCandle()">⤢ Expand</button>
+          </div>
+        </h2>
+        <div id="idxPriceChart"></div>
+      </div>
       <div class="ai-box" id="aiSecondBox"></div>
       <div class="seg-grid" id="opSegments"></div>
       <div class="grid-2">
@@ -155,13 +187,16 @@
     <section id="v-overview" class="view active">
       <div class="panel">
         <h2>
-          <span id="chartTitle">Price Chart &amp; Moving Averages</span>
-          <div style="display:flex;gap:6px">
+          <span id="chartTitle">Candlestick Chart &amp; Moving Averages</span>
+          <div class="chart-ctrl">
             <button class="tf-btn" data-p="1mo">1M</button>
             <button class="tf-btn" data-p="3mo">3M</button>
             <button class="tf-btn" data-p="6mo">6M</button>
             <button class="tf-btn active" data-p="1y">1Y</button>
             <button class="tf-btn" data-p="5y">5Y</button>
+            <button class="tf-btn active" id="modeCandle" onclick="setCandleMode('candle')">Candles</button>
+            <button class="tf-btn" id="modeLine" onclick="setCandleMode('line')">Line</button>
+            <button class="exp-btn" onclick="openExpandedCandle()">⤢ Expand</button>
           </div>
         </h2>
         <div id="priceChart"></div>
@@ -181,9 +216,10 @@
       <div class="panel">
         <h2>
           <span>Financial Statements (₹ Cr)</span>
-          <div style="display:flex;gap:6px">
+          <div class="chart-ctrl">
             <button class="tf-btn active" id="finQ" onclick="renderFin('q')">Quarterly</button>
             <button class="tf-btn" id="finA" onclick="renderFin('a')">Annual</button>
+            <button class="exp-btn" onclick="expandStaticChart('finChart', 'Financial Statements · Revenue vs Net Profit (₹ Cr)')">⤢ Expand</button>
           </div>
         </h2>
         <div id="finChart" style="margin-bottom:14px"></div>
@@ -303,11 +339,18 @@ async function loadStock(rawSym) {
     document.getElementById('loading').style.display = 'block';
     document.getElementById('content').style.display = 'none';
     try {
-      const op = await (await fetch('/api/index-opinion/' + encodeURIComponent(sym))).json();
-      CUR = {symbol: op.symbol, is_index: true, opinion: op};
+      const [op, idxCh] = await Promise.all([
+        fetch('/api/index-opinion/' + encodeURIComponent(sym)).then(r => r.json()),
+        fetch('/api/index-chart/' + encodeURIComponent(sym) + '?period=6mo').then(r => r.json()),
+      ]);
+      CUR = {symbol: op.symbol, is_index: true, opinion: op, chart_1y: idxCh};
       document.querySelectorAll('.stock-only, .tab[data-v="overview"]').forEach(el => el.style.display = 'none');
+      document.getElementById('idxChartPanel').style.display = 'block';
+      document.querySelectorAll('.idx-tf').forEach(b => b.classList.toggle('active', b.dataset.ip === '6mo'));
       renderIndexHero(op);
       renderOpinion(op);
+      CUR_CHART = idxCh;
+      renderChart(idxCh, 'idxPriceChart', 'idxChartTitle');
       switchTab('opinion');
       document.getElementById('content').style.display = 'block';
     } catch (e) {
@@ -318,6 +361,7 @@ async function loadStock(rawSym) {
     return;
   }
 
+  document.getElementById('idxChartPanel').style.display = 'none';
   document.querySelectorAll('.stock-only, .tab[data-v="overview"]').forEach(el => el.style.display = '');
   document.getElementById('loading').style.display = 'block';
   document.getElementById('content').style.display = 'none';
@@ -653,42 +697,250 @@ function renderFin(mode) {
   }
 }
 
-function renderChart(ch) {
-  const pts = (ch && ch.points) || [];
-  if (!pts.length) { document.getElementById('priceChart').innerHTML = '<div class="muted">No chart data available.</div>'; return; }
-  document.getElementById('chartTitle').innerHTML = `${ch.symbol} (${ch.period.toUpperCase()}) · <span class="${ch.period_return_pct>=0?'pos':'neg'}">${sfmt(ch.period_return_pct)}%</span>`;
-  const W = 960, H = 290, pad = 46;
-  const closes = pts.map(x => x.close);
-  const allV = pts.flatMap(x => [x.close, x.sma50, x.sma200]).filter(v => v != null);
-  const minV = Math.min(...allV) * 0.99, maxV = Math.max(...allV) * 1.01;
-  const sx = i => pad + (i / Math.max(1, pts.length-1)) * (W - 2*pad);
-  const sy = v => H - 34 - ((v - minV) / Math.max(0.01, maxV - minV)) * (H - 58);
-  const isUp = closes[closes.length-1] >= closes[0];
-  const col = isUp ? '#34d399' : '#f87171';
-  const line = pts.map((x,i) => `${sx(i).toFixed(1)},${sy(x.close).toFixed(1)}`).join(' ');
-  const smaLine = key => {
+let CUR_CHART = null;
+let CANDLE_MODE = 'candle'; // 'candle' | 'line'
+let SHOW_SMA = {sma20: true, sma50: true, sma200: true};
+let MODAL_ZOOM_BARS = null;
+
+function setCandleMode(m) {
+  CANDLE_MODE = m;
+  ['modeCandle','idxModeCandle','mModeCandle'].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle('active', m==='candle'); });
+  ['modeLine','idxModeLine','mModeLine'].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle('active', m==='line'); });
+  if (CUR_CHART) {
+    if (CUR && CUR.is_index) renderChart(CUR_CHART, 'idxPriceChart', 'idxChartTitle');
+    else renderChart(CUR_CHART, 'priceChart', 'chartTitle');
+    if (document.getElementById('chartModal').classList.contains('open')) renderModalCandle();
+  }
+}
+
+document.querySelectorAll('.idx-tf').forEach(btn => {
+  btn.onclick = async () => {
+    document.querySelectorAll('.idx-tf').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    const ch = await (await fetch(`/api/index-chart/${encodeURIComponent(CUR_SYM)}?period=${btn.dataset.ip}`)).json();
+    CUR_CHART = ch;
+    renderChart(ch, 'idxPriceChart', 'idxChartTitle');
+  };
+});
+
+function buildCandleSVG(pts, opts) {
+  const W = opts.width || 980, H = opts.height || 340;
+  const padL = 56, padR = 14, padT = 18, padB = 26;
+  const volH = Math.round(H * 0.19);
+  const priceBot = H - padB - volH - 12;
+  const priceH = priceBot - padT;
+  const plotW = W - padL - padR;
+  const n = pts.length;
+  if (!n) return '';
+
+  const hiArr = pts.map(x => x.high ?? x.close);
+  const loArr = pts.map(x => x.low ?? x.close);
+  if (SHOW_SMA.sma20) pts.forEach(x => { if (x.sma20 != null) { hiArr.push(x.sma20); loArr.push(x.sma20); }});
+  if (SHOW_SMA.sma50) pts.forEach(x => { if (x.sma50 != null) { hiArr.push(x.sma50); loArr.push(x.sma50); }});
+  if (SHOW_SMA.sma200) pts.forEach(x => { if (x.sma200 != null) { hiArr.push(x.sma200); loArr.push(x.sma200); }});
+  const minP = Math.min(...loArr), maxP = Math.max(...hiArr);
+  const padP = Math.max(0.05, (maxP - minP) * 0.05);
+  const pLo = minP - padP, pHi = maxP + padP;
+  const sy = v => padT + (1 - (v - pLo) / Math.max(0.01, pHi - pLo)) * priceH;
+  const step = plotW / Math.max(1, n);
+  const sx = i => padL + i * step + step * 0.5;
+  const bw = Math.max(1.8, Math.min(16, step * 0.68));
+  const maxVol = Math.max(...pts.map(x => x.volume || 0), 1);
+
+  // Horizontal gridlines
+  let grid = '';
+  for (let g = 0; g <= 4; g++) {
+    const val = pLo + (pHi - pLo) * (g / 4);
+    const y = sy(val).toFixed(1);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3,3"/>` +
+            `<text x="${padL-6}" y="${Number(y)+3}" fill="#94a3b8" font-size="10" text-anchor="end">${fmt(val, val>=1000?0:1)}</text>`;
+  }
+
+  // Date ticks
+  let xTicks = '';
+  const tickCount = Math.min(6, n);
+  for (let t = 0; t < tickCount; t++) {
+    const i = Math.round((t / Math.max(1, tickCount - 1)) * (n - 1));
+    const anchor = t === 0 ? 'start' : (t === tickCount - 1 ? 'end' : 'middle');
+    xTicks += `<text x="${sx(i).toFixed(1)}" y="${H-7}" fill="#94a3b8" font-size="10" text-anchor="${anchor}">${pts[i].date}</text>`;
+  }
+
+  // Volume bars
+  const volBase = H - padB;
+  const volBars = pts.map((x, i) => {
+    const up = (x.close >= (x.open ?? x.close));
+    const h = ((x.volume || 0) / maxVol) * volH;
+    return `<rect x="${(sx(i) - bw/2).toFixed(1)}" y="${(volBase - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5, h).toFixed(1)}" fill="${up ? 'rgba(52,211,153,0.34)' : 'rgba(248,113,113,0.34)'}"/>`;
+  }).join('');
+
+  // Candles vs Line
+  let series = '';
+  if (CANDLE_MODE === 'candle') {
+    series = pts.map((x, i) => {
+      const o = x.open ?? x.close, h = x.high ?? x.close, l = x.low ?? x.close, c = x.close;
+      const up = c >= o;
+      const col = up ? '#34d399' : '#f87171';
+      const cx = sx(i).toFixed(1);
+      const yTop = sy(Math.max(o, c)), yBot = sy(Math.min(o, c));
+      const bh = Math.max(1.5, yBot - yTop);
+      return `<line x1="${cx}" y1="${sy(h).toFixed(1)}" x2="${cx}" y2="${sy(l).toFixed(1)}" stroke="${col}" stroke-width="${Math.max(1, bw*0.18).toFixed(2)}"/>` +
+             `<rect x="${(sx(i)-bw/2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="0.6" fill="${col}"/>`;
+    }).join('');
+  } else {
+    const col = pts[n-1].close >= pts[0].close ? '#34d399' : '#f87171';
+    const line = pts.map((x,i) => `${sx(i).toFixed(1)},${sy(x.close).toFixed(1)}`).join(' ');
+    series = `<defs><linearGradient id="lg_${opts.uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.3"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>` +
+             `<polygon points="${sx(0).toFixed(1)},${priceBot} ${line} ${sx(n-1).toFixed(1)},${priceBot}" fill="url(#lg_${opts.uid})"/>` +
+             `<polyline points="${line}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
+  }
+
+  const smaPath = (key, col, dash='') => {
+    if (!SHOW_SMA[key]) return '';
     let out = '', started = false;
     pts.forEach((x,i) => { if (x[key] != null) { out += `${started?'L':'M'}${sx(i).toFixed(1)},${sy(x[key]).toFixed(1)} `; started = true; } });
-    return out;
+    return out ? `<path d="${out}" fill="none" stroke="${col}" stroke-width="1.35" ${dash} opacity="0.88"/>` : '';
   };
-  document.getElementById('priceChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}">
-    <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.32"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
-    <polygon points="${pad},${H-34} ${line} ${W-pad},${H-34}" fill="url(#pg)"/>
-    <polyline points="${line}" fill="none" stroke="${col}" stroke-width="2.3"/>
-    <path d="${smaLine('sma50')}" fill="none" stroke="#fbbf24" stroke-width="1.3" opacity="0.85"/>
-    <path d="${smaLine('sma200')}" fill="none" stroke="#60a5fa" stroke-width="1.4" opacity="0.85"/>
-    <text x="${pad}" y="16" fill="${col}" font-size="11">● Close ₹${fmt(closes[closes.length-1])}</text>
-    <text x="${pad+125}" y="16" fill="#fbbf24" font-size="11">— SMA 50</text>
-    <text x="${pad+200}" y="16" fill="#60a5fa" font-size="11">— SMA 200</text>
-    <text x="${pad}" y="${H-10}" fill="#94a3b8" font-size="10">${pts[0].date}</text>
-    <text x="${W-pad}" y="${H-10}" fill="#94a3b8" font-size="10" text-anchor="end">${pts[pts.length-1].date}</text>
-    <text x="${pad-6}" y="${sy(maxV)+4}" fill="#94a3b8" font-size="9" text-anchor="end">${fmt(maxV,0)}</text>
-    <text x="${pad-6}" y="${sy(minV)+4}" fill="#94a3b8" font-size="9" text-anchor="end">${fmt(minV,0)}</text>
+
+  return `<svg data-uid="${opts.uid}" viewBox="0 0 ${W} ${H}" style="background:#070c1a">
+    ${grid}
+    <line x1="${padL}" y1="${priceBot+6}" x2="${W-padR}" y2="${priceBot+6}" stroke="rgba(148,163,184,0.14)"/>
+    ${volBars}
+    ${series}
+    ${smaPath('sma20', '#22d3ee', 'stroke-dasharray="4,3"')}
+    ${smaPath('sma50', '#fbbf24')}
+    ${smaPath('sma200', '#60a5fa')}
+    <line class="xhair-v" x1="-10" y1="${padT}" x2="-10" y2="${volBase}" stroke="rgba(226,232,240,0.45)" stroke-dasharray="3,3" style="pointer-events:none"/>
+    <line class="xhair-h" x1="${padL}" y1="-10" x2="${W-padR}" y2="-10" stroke="rgba(226,232,240,0.3)" stroke-dasharray="3,3" style="pointer-events:none"/>
+    ${xTicks}
+    <rect class="hit-area" x="${padL}" y="${padT}" width="${plotW}" height="${H-padT-padB}" fill="transparent"/>
   </svg>`;
 }
+
+function attachCandleHover(container, pts, barEl, W, H) {
+  const padL = 56, padR = 14, padT = 18;
+  const volH = Math.round(H * 0.19);
+  const priceBot = H - 26 - volH - 12;
+  const plotW = W - padL - padR;
+  const svg = container.querySelector('svg');
+  if (!svg || !pts.length) return;
+  const xv = svg.querySelector('.xhair-v');
+  const xh = svg.querySelector('.xhair-h');
+  const fmtBar = (x, prevC) => {
+    const chg = prevC ? ((x.close - prevC) / prevC * 100) : 0;
+    const cls = x.close >= (x.open ?? x.close) ? 'pos' : 'neg';
+    const isIdx = CUR && CUR.is_index;
+    const px = isIdx ? '' : '₹';
+    return `<strong>${x.date}</strong>` +
+      `<span>O <b class="${cls}">${px}${fmt(x.open)}</b></span>` +
+      `<span>H <b class="pos">${px}${fmt(x.high)}</b></span>` +
+      `<span>L <b class="neg">${px}${fmt(x.low)}</b></span>` +
+      `<span>C <b class="${cls}">${px}${fmt(x.close)}</b> (${sfmt(chg)}%)</span>` +
+      `<span class="muted">Vol ${x.volume ? fmt(x.volume,0) : '—'}</span>` +
+      (x.sma20!=null?`<span style="color:#22d3ee">SMA20 ${fmt(x.sma20,1)}</span>`:'') +
+      (x.sma50!=null?`<span style="color:#fbbf24">SMA50 ${fmt(x.sma50,1)}</span>`:'') +
+      (x.sma200!=null?`<span style="color:#60a5fa">SMA200 ${fmt(x.sma200,1)}</span>`:'');
+  };
+  barEl.innerHTML = fmtBar(pts[pts.length - 1], pts.length > 1 ? pts[pts.length - 2].close : null);
+  const hit = svg.querySelector('.hit-area');
+  hit.addEventListener('mousemove', e => {
+    const rect = svg.getBoundingClientRect();
+    const mx = ((e.clientX - rect.left) / rect.width) * W;
+    const my = ((e.clientY - rect.top) / rect.height) * H;
+    const step = plotW / Math.max(1, pts.length);
+    const idx = Math.max(0, Math.min(pts.length - 1, Math.floor((mx - padL) / step)));
+    const cx = padL + idx * step + step * 0.5;
+    xv.setAttribute('x1', cx); xv.setAttribute('x2', cx);
+    xh.setAttribute('y1', Math.max(padT, Math.min(priceBot, my))); xh.setAttribute('y2', Math.max(padT, Math.min(priceBot, my)));
+    barEl.innerHTML = fmtBar(pts[idx], idx > 0 ? pts[idx - 1].close : null);
+  });
+  hit.addEventListener('mouseleave', () => {
+    xv.setAttribute('x1', -10); xv.setAttribute('x2', -10);
+    xh.setAttribute('y1', -10); xh.setAttribute('y2', -10);
+    barEl.innerHTML = fmtBar(pts[pts.length - 1], pts.length > 1 ? pts[pts.length - 2].close : null);
+  });
+}
+
+function renderChart(ch, targetId='priceChart', titleId='chartTitle') {
+  CUR_CHART = ch;
+  const box = document.getElementById(targetId);
+  if (!box) return;
+  const pts = (ch && ch.points) || [];
+  if (!pts.length) { box.innerHTML = '<div class="muted">No OHLC chart data available.</div>'; return; }
+  const tEl = document.getElementById(titleId);
+  if (tEl) tEl.innerHTML = `${ch.symbol} · ${ch.period.toUpperCase()} Candlestick · <span class="${ch.period_return_pct>=0?'pos':'neg'}">${sfmt(ch.period_return_pct)}%</span>`;
+  const W = 980, H = 340;
+  box.innerHTML = `<div class="candle-wrap"><div class="ohlc-bar" id="bar_${targetId}"></div>${buildCandleSVG(pts, {width:W, height:H, uid:targetId})}</div>`;
+  attachCandleHover(box, pts, document.getElementById(`bar_${targetId}`), W, H);
+}
+
+// Universal Expand Modal
+function openExpandedCandle() {
+  if (!CUR_CHART || !CUR_CHART.points?.length) return;
+  MODAL_ZOOM_BARS = CUR_CHART.points.length;
+  document.getElementById('cModalTitle').textContent = `${CUR_CHART.symbol} (${CUR_CHART.period.toUpperCase()}) · Interactive Candlestick Chart`;
+  document.getElementById('cModalControls').style.display = 'flex';
+  document.getElementById('chartModal').classList.add('open');
+  renderModalCandle();
+}
+function renderModalCandle() {
+  const all = CUR_CHART.points || [];
+  const count = Math.max(20, Math.min(all.length, MODAL_ZOOM_BARS || all.length));
+  const slice = all.slice(all.length - count);
+  const body = document.getElementById('cModalBody');
+  const W = 1480, H = 620;
+  body.innerHTML = `<div class="candle-wrap"><div class="ohlc-bar" id="bar_modal"></div>${buildCandleSVG(slice, {width:W, height:H, uid:'modal'})}</div>`;
+  attachCandleHover(body, slice, document.getElementById('bar_modal'), W, H);
+}
+function zoomModal(factor) {
+  if (!CUR_CHART) return;
+  const n = CUR_CHART.points.length;
+  if (factor === 0) MODAL_ZOOM_BARS = n;
+  else MODAL_ZOOM_BARS = Math.max(20, Math.min(n, Math.round((MODAL_ZOOM_BARS || n) * factor)));
+  renderModalCandle();
+}
+function toggleSma(k, btn) {
+  SHOW_SMA[k] = !SHOW_SMA[k];
+  btn.classList.toggle('active', SHOW_SMA[k]);
+  renderModalCandle();
+  if (CUR && CUR.is_index) renderChart(CUR_CHART, 'idxPriceChart', 'idxChartTitle');
+  else renderChart(CUR_CHART, 'priceChart', 'chartTitle');
+}
+function expandStaticChart(containerId, title) {
+  const src = document.getElementById(containerId);
+  if (!src) return;
+  const svg = src.querySelector('svg');
+  if (!svg) return;
+  document.getElementById('cModalTitle').textContent = title;
+  document.getElementById('cModalControls').style.display = 'none';
+  document.getElementById('cModalBody').innerHTML = svg.outerHTML;
+  document.getElementById('chartModal').classList.add('open');
+}
+function closeChartModal() {
+  document.getElementById('chartModal').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeChartModal(); });
 
 // Auto-load RELIANCE on open so screen is immediately rich!
 loadStock('RELIANCE');
 </script>
+<div class="cmodal" id="chartModal" onclick="if(event.target===this) closeChartModal()">
+  <div class="cmodal-inner">
+    <div class="cmodal-head">
+      <div class="cmodal-title" id="cModalTitle">Chart</div>
+      <div class="chart-ctrl" id="cModalControls">
+        <button class="tf-btn active" id="mModeCandle" onclick="setCandleMode('candle')">Candles</button>
+        <button class="tf-btn" id="mModeLine" onclick="setCandleMode('line')">Line</button>
+        <button class="tf-btn active" onclick="toggleSma('sma20', this)" style="color:#22d3ee">SMA20</button>
+        <button class="tf-btn active" onclick="toggleSma('sma50', this)" style="color:#fbbf24">SMA50</button>
+        <button class="tf-btn active" onclick="toggleSma('sma200', this)" style="color:#60a5fa">SMA200</button>
+        <button class="tf-btn" onclick="zoomModal(0.65)">+ Zoom In</button>
+        <button class="tf-btn" onclick="zoomModal(1.5)">− Zoom Out</button>
+        <button class="tf-btn" onclick="zoomModal(0)">Reset</button>
+      </div>
+      <button class="cmodal-close" onclick="closeChartModal()">✕ Close (Esc)</button>
+    </div>
+    <div class="cmodal-body" id="cModalBody"></div>
+  </div>
+</div>
 </body>
 </html>

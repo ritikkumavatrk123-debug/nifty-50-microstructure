@@ -48,6 +48,14 @@
   .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }
   .badge.bull { background: var(--green-bg); color: var(--green); border-color: rgba(74,222,128,0.35); }
   .badge.bear { background: var(--red-bg); color: var(--red); border-color: rgba(248,113,113,0.35); }
+  .ch-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+  .ch-head h2 { margin:0; }
+  .exp-btn { background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.45); color: var(--accent); padding: 4px 10px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+  .exp-btn:hover { background: var(--accent); color: #06101f; }
+  .cmodal { position:fixed; inset:0; background:rgba(2,6,16,0.92); backdrop-filter:blur(8px); z-index:9999; display:none; align-items:center; justify-content:center; padding:18px; }
+  .cmodal.open { display:flex; }
+  .cmodal-inner { width:96vw; max-width:1600px; max-height:92vh; background:#0b1220; border:1px solid rgba(56,189,248,0.45); border-radius:14px; padding:16px; overflow:auto; }
+  .cmodal-inner svg { width:100%; max-height:78vh; height:auto; }
 </style>
 </head>
 <body>
@@ -73,17 +81,17 @@
   <section id="tab-overview" class="card">
     <div class="grid-2">
       <div>
-        <h2>Dealer Net GEX by Strike (₹ Cr per 1% move)</h2>
+        <div class="ch-head"><h2>Dealer Net GEX by Strike (₹ Cr per 1% move)</h2><button class="exp-btn" onclick="expandMs('gexChart','Dealer Net GEX by Strike')">⤢ Expand</button></div>
         <div id="gexChart"></div>
       </div>
       <div>
-        <h2>Clean Forward IV Smile / Skew (%)</h2>
+        <div class="ch-head"><h2>Clean Forward IV Smile / Skew (%)</h2><button class="exp-btn" onclick="expandMs('ivChart','Clean Forward IV Smile / Skew (%)')">⤢ Expand</button></div>
         <div id="ivChart"></div>
       </div>
     </div>
     <div class="grid-2" style="margin-top:16px;">
       <div>
-        <h2>Open Interest Walls (Call vs Put OI)</h2>
+        <div class="ch-head"><h2>Open Interest Walls (Call vs Put OI)</h2><button class="exp-btn" onclick="expandMs('oiChart','Open Interest Walls (Call vs Put OI)')">⤢ Expand</button></div>
         <div id="oiChart"></div>
       </div>
       <div>
@@ -98,7 +106,10 @@
     <div class="sub" id="l3Note" style="margin-bottom:10px;"></div>
     <div class="grid-2" style="margin-bottom:16px;">
       <div class="table-wrap"><table id="secPtsTable"></table></div>
-      <div id="secBarChart"></div>
+      <div>
+        <div class="ch-head"><h3>Sector Point Contribution</h3><button class="exp-btn" onclick="expandMs('secBarChart','Sector Point Contribution')">⤢ Expand</button></div>
+        <div id="secBarChart"></div>
+      </div>
     </div>
     <h3>All 50 Constituents (Pointsᵢ,ₜ = I₀ × Wᵢ,₀ × (Pᵢ,ₜ − Pᵢ,₀) / Pᵢ,₀)</h3>
     <div class="table-wrap"><table id="pts50Table"></table></div>
@@ -330,6 +341,24 @@ document.querySelectorAll('.tab[data-tab]').forEach(btn => {
     document.querySelectorAll('section[id^="tab-"]').forEach(sec => sec.classList.toggle('hidden', sec.id !== t));
   };
 });
+function expandMs(id, title) {
+  const svg = document.getElementById(id)?.querySelector('svg');
+  if (!svg) return;
+  document.getElementById('msModalTitle').textContent = title;
+  document.getElementById('msModalBody').innerHTML = svg.outerHTML;
+  document.getElementById('msModal').classList.add('open');
+}
+function closeMs() { document.getElementById('msModal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMs(); });
 </script>
+<div class="cmodal" id="msModal" onclick="if(event.target===this) closeMs()">
+  <div class="cmodal-inner">
+    <div class="ch-head" style="margin-bottom:12px;">
+      <strong id="msModalTitle" style="font-size:1rem;">Chart</strong>
+      <button class="exp-btn" style="background:rgba(248,113,113,0.16);border-color:rgba(248,113,113,0.45);color:#fca5a5;" onclick="closeMs()">✕ Close (Esc)</button>
+    </div>
+    <div id="msModalBody"></div>
+  </div>
+</div>
 </body>
 </html>

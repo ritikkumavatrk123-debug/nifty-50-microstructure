@@ -16,7 +16,9 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
+import numpy as np
 import pandas as pd
+import requests
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -28,6 +30,43 @@ def _df_records(con: duckdb.DuckDBPyConnection, sql: str) -> list[dict[str, Any]
     df = con.execute(sql).df()
     # Replace NaN/NA with None for strict JSON
     return json.loads(df.to_json(orient="records"))
+
+
+def _fetch_nifty_ohlc() -> list[dict[str, Any]]:
+    """Fetch real daily NIFTY 50 (^NSEI) OHLCV candles from Yahoo Finance for Command Center."""
+    try:
+        j = requests.get(
+            "https://query1.finance.yahoo.com/v8/finance/chart/%5ENSEI?range=6mo&interval=1d",
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=10,
+        ).json()
+        res = j["chart"]["result"][0]
+        ts = res["timestamp"]
+        q = res["indicators"]["quote"][0]
+        pts: list[dict[str, Any]] = []
+        closes: list[float] = []
+        for i in range(len(ts)):
+            c = q["close"][i]
+            o = q["open"][i]
+            h = q["high"][i]
+            l = q["low"][i]
+            if None in (c, o, h, l):
+                continue
+            cf = round(float(c), 2)
+            closes.append(cf)
+            pts.append({
+                "date": dt.datetime.fromtimestamp(ts[i]).strftime("%Y-%m-%d"),
+                "open": round(float(o), 2),
+                "high": round(float(h), 2),
+                "low": round(float(l), 2),
+                "close": cf,
+                "volume": int(q["volume"][i] or 0),
+                "sma20": round(float(np.mean(closes[-20:])), 2) if len(closes) >= 20 else None,
+                "sma50": round(float(np.mean(closes[-50:])), 2) if len(closes) >= 50 else None,
+            })
+        return pts
+    except Exception:
+        return []
 
 
 def export_payload() -> dict[str, Any]:
@@ -112,6 +151,7 @@ def export_payload() -> dict[str, Any]:
         "gift_summary": gift_sum,
         "gift_book": gift_book,
         "gift_graph": gift_graph,
+        "nifty_ohlc": _fetch_nifty_ohlc(),
         "off50": off50,
         "whales": whales,
         "blocks": blocks,
@@ -333,6 +373,22 @@ def render_html(payload: dict[str, Any]) -> str:
   svg {{ width: 100%; height: auto; display: block; border-radius: 12px; background: rgba(7,12,26,0.7); border: 1px solid var(--border); }}
   .svg-bar {{ transform-origin: center bottom; animation: growY .85s cubic-bezier(.22,1,.36,1) both; }}
   .svg-bar-neg {{ transform-origin: center top; animation: growY .85s cubic-bezier(.22,1,.36,1) both; }}
+
+  /* Candlestick & Expandable Modal */
+  .chart-ctrl {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
+  .mini-btn {{ background: var(--card-2); border: 1px solid var(--border); color: var(--muted); padding: 4px 9px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }}
+  .mini-btn.active {{ background: var(--cyan); color: #06101f; border-color: var(--cyan); }}
+  .exp-btn {{ background: rgba(34,211,238,0.12); border: 1px solid rgba(34,211,238,0.42); color: var(--cyan); padding: 4px 10px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: .16s; }}
+  .exp-btn:hover {{ background: var(--cyan); color: #06101f; }}
+  .ohlc-bar {{ font-size: 0.74rem; font-variant-numeric: tabular-nums; color: #cbd5e1; padding: 6px 10px; background: rgba(7,12,26,0.88); border: 1px solid var(--border); border-bottom: none; border-radius: 12px 12px 0 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; min-height: 28px; }}
+  .candle-wrap svg {{ border-radius: 0 0 12px 12px; cursor: crosshair; }}
+  .cmodal {{ position: fixed; inset: 0; background: rgba(2,6,16,0.92); backdrop-filter: blur(8px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 18px; }}
+  .cmodal.open {{ display: flex; }}
+  .cmodal-inner {{ width: 96vw; max-width: 1620px; max-height: 92vh; background: #091124; border: 1px solid rgba(34,211,238,0.4); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 30px 90px rgba(0,0,0,0.75); overflow: auto; }}
+  .cmodal-head {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }}
+  .cmodal-close {{ background: rgba(248,113,113,0.16); border: 1px solid rgba(248,113,113,0.45); color: #fca5a5; padding: 5px 12px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; cursor: pointer; }}
+  .cmodal-close:hover {{ background: #f87171; color: #06101f; }}
+  .cmodal-body svg {{ width: 100%; max-height: 74vh; height: auto; }}
 </style>
 </head>
 <body>
@@ -405,6 +461,18 @@ def render_html(payload: dict[str, Any]) -> str:
     </div>
 
     <div class="panel">
+      <h2>
+        <span>NIFTY 50 Candlestick Chart (6M Daily · Gamma Flip Anchor)</span>
+        <div class="chart-ctrl">
+          <button class="mini-btn active" id="ccModeCandle" onclick="setCcMode('candle')">Candles</button>
+          <button class="mini-btn" id="ccModeLine" onclick="setCcMode('line')">Line</button>
+          <button class="exp-btn" onclick="openCcCandleModal()">⤢ Expand</button>
+        </div>
+      </h2>
+      <div id="niftyCandleChart"></div>
+    </div>
+
+    <div class="panel">
       <h2>Kautilya Research Pillars <span class="muted">Hover any card to inspect anchor data</span></h2>
       <div class="grid-3" id="agentGrid"></div>
     </div>
@@ -415,7 +483,10 @@ def render_html(payload: dict[str, Any]) -> str:
         <div id="aiVerdicts"></div>
       </div>
       <div class="panel">
-        <h2>Upcoming Catalysts &amp; GIFT Live Intraday Curve</h2>
+        <h2>
+          <span>Upcoming Catalysts &amp; GIFT Live Intraday Curve</span>
+          <button class="exp-btn" onclick="expandChart('giftSpark', 'GIFT Nifty Intraday Path')">⤢ Expand</button>
+        </h2>
         <div id="giftSpark" style="margin-bottom:12px;"></div>
         <div class="twrap"><table id="calTable"></table></div>
       </div>
@@ -426,11 +497,11 @@ def render_html(payload: dict[str, Any]) -> str:
   <section id="view-options" class="view">
     <div class="grid-2">
       <div class="panel">
-        <h2>Dealer Net GEX Profile (₹ Cr per 1% move)</h2>
+        <h2><span>Dealer Net GEX Profile (₹ Cr per 1% move)</span><button class="exp-btn" onclick="expandChart('gexSvg', 'Dealer Net GEX Profile (₹ Cr per 1% move)')">⤢ Expand</button></h2>
         <div id="gexSvg"></div>
       </div>
       <div class="panel">
-        <h2>Call vs Put Open Interest Walls</h2>
+        <h2><span>Call vs Put Open Interest Walls</span><button class="exp-btn" onclick="expandChart('oiSvg', 'Call vs Put Open Interest Walls')">⤢ Expand</button></h2>
         <div id="oiSvg"></div>
       </div>
     </div>
@@ -480,7 +551,7 @@ def render_html(payload: dict[str, Any]) -> str:
   <section id="view-macro" class="view">
     <div class="grid-2">
       <div class="panel">
-        <h2>FII vs DII Cash Flows (Last 15 Sessions, ₹ Cr)</h2>
+        <h2><span>FII vs DII Cash Flows (Last 15 Sessions, ₹ Cr)</span><button class="exp-btn" onclick="expandChart('fiiChart', 'FII vs DII Cash Flows (Last 15 Sessions, ₹ Cr)')">⤢ Expand</button></h2>
         <div id="fiiChart"></div>
       </div>
       <div class="panel">
@@ -772,7 +843,141 @@ document.querySelectorAll('.tab').forEach(btn => {{
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === tgt));
   }};
 }});
+
+// NIFTY 50 Candlestick Chart + Universal Expand Modal
+let CC_MODE = 'candle', CC_ZOOM = null;
+function setCcMode(m) {{
+  CC_MODE = m;
+  ['ccModeCandle','ccmCandle'].forEach(id => {{ const e=document.getElementById(id); if(e) e.classList.toggle('active', m==='candle'); }});
+  ['ccModeLine','ccmLine'].forEach(id => {{ const e=document.getElementById(id); if(e) e.classList.toggle('active', m==='line'); }});
+  renderCcCandles('niftyCandleChart', D.nifty_ohlc || [], 1060, 320, 'main');
+  if (document.getElementById('cModal').classList.contains('open') && document.getElementById('cModalCtrl').style.display !== 'none') {{
+    renderCcModal();
+  }}
+}}
+
+function buildCcSvg(pts, W, H, uid) {{
+  const padL=58, padR=14, padT=18, padB=26;
+  const volH=Math.round(H*0.18), pBot=H-padB-volH-10, pH=pBot-padT, plotW=W-padL-padR;
+  const n=pts.length;
+  const allHi=pts.map(x=>x.high), allLo=pts.map(x=>x.low);
+  pts.forEach(x=>{{ if(x.sma20!=null){{allHi.push(x.sma20);allLo.push(x.sma20);}} if(x.sma50!=null){{allHi.push(x.sma50);allLo.push(x.sma50);}} }});
+  if (sp.gamma_flip && sp.gamma_flip >= Math.min(...allLo)*0.96 && sp.gamma_flip <= Math.max(...allHi)*1.04) {{
+    allHi.push(sp.gamma_flip); allLo.push(sp.gamma_flip);
+  }}
+  const mn=Math.min(...allLo), mx=Math.max(...allHi), pd=Math.max(5,(mx-mn)*0.05);
+  const pLo=mn-pd, pHi=mx+pd;
+  const sy=v=>padT+(1-(v-pLo)/Math.max(1,pHi-pLo))*pH;
+  const step=plotW/Math.max(1,n), sx=i=>padL+i*step+step*0.5;
+  const bw=Math.max(2,Math.min(16,step*0.66));
+  const maxV=Math.max(...pts.map(x=>x.volume||0),1);
+  let grid='';
+  for(let g=0;g<=4;g++){{
+    const v=pLo+(pHi-pLo)*(g/4), y=sy(v).toFixed(1);
+    grid+=`<line x1="${{padL}}" y1="${{y}}" x2="${{W-padR}}" y2="${{y}}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3,3"/><text x="${{padL-6}}" y="${{Number(y)+3}}" fill="#94a3b8" font-size="10" text-anchor="end">${{fmt(v,0)}}</text>`;
+  }}
+  let xT='';
+  for(let t=0;t<Math.min(6,n);t++){{
+    const i=Math.round((t/Math.max(1,Math.min(6,n)-1))*(n-1));
+    xT+=`<text x="${{sx(i).toFixed(1)}}" y="${{H-7}}" fill="#94a3b8" font-size="10" text-anchor="${{t===0?'start':(t===Math.min(6,n)-1?'end':'middle')}}">${{pts[i].date}}</text>`;
+  }}
+  const volBase=H-padB;
+  const vols=pts.map((x,i)=>{{
+    const h=((x.volume||0)/maxV)*volH;
+    return `<rect x="${{(sx(i)-bw/2).toFixed(1)}}" y="${{(volBase-h).toFixed(1)}}" width="${{bw.toFixed(1)}}" height="${{Math.max(0.5,h).toFixed(1)}}" fill="${{x.close>=x.open?'rgba(52,211,153,0.34)':'rgba(248,113,113,0.34)'}}"/>`;
+  }}).join('');
+  let ser='';
+  if(CC_MODE==='candle'){{
+    ser=pts.map((x,i)=>{{
+      const up=x.close>=x.open, col=up?'#34d399':'#f87171', cx=sx(i).toFixed(1);
+      const y1=sy(Math.max(x.open,x.close)), y2=sy(Math.min(x.open,x.close));
+      return `<line x1="${{cx}}" y1="${{sy(x.high).toFixed(1)}}" x2="${{cx}}" y2="${{sy(x.low).toFixed(1)}}" stroke="${{col}}" stroke-width="${{Math.max(1,bw*0.18).toFixed(2)}}"/><rect x="${{(sx(i)-bw/2).toFixed(1)}}" y="${{y1.toFixed(1)}}" width="${{bw.toFixed(1)}}" height="${{Math.max(1.5,y2-y1).toFixed(1)}}" rx="0.6" fill="${{col}}"/>`;
+    }}).join('');
+  }} else {{
+    const col=pts[n-1].close>=pts[0].close?'#34d399':'#f87171';
+    const lp=pts.map((x,i)=>`${{sx(i).toFixed(1)}},${{sy(x.close).toFixed(1)}}`).join(' ');
+    ser=`<polyline points="${{lp}}" fill="none" stroke="${{col}}" stroke-width="2.2"/>`;
+  }}
+  const sma=(k,c,d='')=>{{ let s='',st=false; pts.forEach((x,i)=>{{ if(x[k]!=null){{ s+=`${{st?'L':'M'}}${{sx(i).toFixed(1)}},${{sy(x[k]).toFixed(1)}} `; st=true; }} }}); return s?`<path d="${{s}}" fill="none" stroke="${{c}}" stroke-width="1.35" ${{d}} opacity="0.88"/>`:''; }};
+  const gf=(sp.gamma_flip && sp.gamma_flip>=pLo && sp.gamma_flip<=pHi)
+    ? `<line x1="${{padL}}" y1="${{sy(sp.gamma_flip).toFixed(1)}}" x2="${{W-padR}}" y2="${{sy(sp.gamma_flip).toFixed(1)}}" stroke="#fbbf24" stroke-dasharray="5,4" stroke-width="1.2"/><text x="${{W-padR-4}}" y="${{sy(sp.gamma_flip)-4}}" fill="#fbbf24" font-size="9.5" text-anchor="end">Gamma Flip ${{fmt(sp.gamma_flip,1)}}</text>`
+    : '';
+  return `<svg data-uid="${{uid}}" viewBox="0 0 ${{W}} ${{H}}" style="background:#070c1a">${{grid}}${{vols}}${{ser}}${{sma('sma20','#22d3ee','stroke-dasharray="4,3"')}}${{sma('sma50','#fbbf24')}}${{gf}}<line class="xhv" x1="-10" y1="${{padT}}" x2="-10" y2="${{volBase}}" stroke="rgba(226,232,240,0.45)" stroke-dasharray="3,3" style="pointer-events:none"/><line class="xhh" x1="${{padL}}" y1="-10" x2="${{W-padR}}" y2="-10" stroke="rgba(226,232,240,0.3)" stroke-dasharray="3,3" style="pointer-events:none"/>${{xT}}<rect class="hit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{H-padT-padB}}" fill="transparent"/></svg>`;
+}}
+
+function renderCcCandles(targetId, pts, W, H, uid) {{
+  const box=document.getElementById(targetId);
+  if(!box || !pts.length) {{ if(box) box.innerHTML='<div class="muted">Live OHLC candles unavailable right now.</div>'; return; }}
+  box.innerHTML=`<div class="candle-wrap"><div class="ohlc-bar" id="bar_${{uid}}"></div>${{buildCcSvg(pts,W,H,uid)}}</div>`;
+  const bar=document.getElementById(`bar_${{uid}}`);
+  const svg=box.querySelector('svg');
+  const xv=svg.querySelector('.xhv'), xh=svg.querySelector('.xhh');
+  const padL=58, plotW=W-58-14, padT=18, pBot=H-26-Math.round(H*0.18)-10;
+  const fbar=(x,prev)=>{{
+    const chg=prev?((x.close-prev)/prev*100):0, c=x.close>=x.open?'pos':'neg';
+    return `<strong>${{x.date}}</strong><span>O <b class="${{c}}">${{fmt(x.open)}}</b></span><span>H <b class="pos">${{fmt(x.high)}}</b></span><span>L <b class="neg">${{fmt(x.low)}}</b></span><span>C <b class="${{c}}">${{fmt(x.close)}}</b> (${{sfmt(chg)}}%)</span>${{x.sma20!=null?`<span style="color:#22d3ee">SMA20 ${{fmt(x.sma20,0)}}</span>`:''}}${{x.sma50!=null?`<span style="color:#fbbf24">SMA50 ${{fmt(x.sma50,0)}}</span>`:''}}`;
+  }};
+  bar.innerHTML=fbar(pts[pts.length-1], pts.length>1?pts[pts.length-2].close:null);
+  const hit=svg.querySelector('.hit');
+  hit.addEventListener('mousemove', e=>{{
+    const r=svg.getBoundingClientRect();
+    const mx=((e.clientX-r.left)/r.width)*W, my=((e.clientY-r.top)/r.height)*H;
+    const step=plotW/Math.max(1,pts.length);
+    const i=Math.max(0,Math.min(pts.length-1,Math.floor((mx-padL)/step)));
+    const cx=padL+i*step+step*0.5;
+    xv.setAttribute('x1',cx); xv.setAttribute('x2',cx);
+    xh.setAttribute('y1',Math.max(padT,Math.min(pBot,my))); xh.setAttribute('y2',Math.max(padT,Math.min(pBot,my)));
+    bar.innerHTML=fbar(pts[i], i>0?pts[i-1].close:null);
+  }});
+  hit.addEventListener('mouseleave', ()=>{{ xv.setAttribute('x1',-10); xv.setAttribute('x2',-10); xh.setAttribute('y1',-10); xh.setAttribute('y2',-10); bar.innerHTML=fbar(pts[pts.length-1], pts.length>1?pts[pts.length-2].close:null); }});
+}}
+renderCcCandles('niftyCandleChart', D.nifty_ohlc || [], 1060, 320, 'main');
+
+function openCcCandleModal() {{
+  if(!(D.nifty_ohlc||[]).length) return;
+  CC_ZOOM=D.nifty_ohlc.length;
+  document.getElementById('cModalTitle').textContent='NIFTY 50 · Interactive Candlestick Chart (Real OHLCV + Gamma Flip)';
+  document.getElementById('cModalCtrl').style.display='flex';
+  document.getElementById('cModal').classList.add('open');
+  renderCcModal();
+}}
+function renderCcModal() {{
+  const all=D.nifty_ohlc||[];
+  const cnt=Math.max(20,Math.min(all.length,CC_ZOOM||all.length));
+  renderCcCandles('cModalBody', all.slice(all.length-cnt), 1480, 620, 'cmod');
+}}
+function zoomCc(f) {{
+  const n=(D.nifty_ohlc||[]).length;
+  CC_ZOOM = f===0 ? n : Math.max(20,Math.min(n,Math.round((CC_ZOOM||n)*f)));
+  renderCcModal();
+}}
+function expandChart(id, title) {{
+  const svg=document.getElementById(id)?.querySelector('svg');
+  if(!svg) return;
+  document.getElementById('cModalTitle').textContent=title;
+  document.getElementById('cModalCtrl').style.display='none';
+  document.getElementById('cModalBody').innerHTML=svg.outerHTML;
+  document.getElementById('cModal').classList.add('open');
+}}
+function closeCcModal() {{ document.getElementById('cModal').classList.remove('open'); }}
+document.addEventListener('keydown', e=>{{ if(e.key==='Escape') closeCcModal(); }});
 </script>
+<div class="cmodal" id="cModal" onclick="if(event.target===this) closeCcModal()">
+  <div class="cmodal-inner">
+    <div class="cmodal-head">
+      <strong id="cModalTitle" style="font-size:1.02rem">Chart</strong>
+      <div class="chart-ctrl" id="cModalCtrl">
+        <button class="mini-btn active" id="ccmCandle" onclick="setCcMode('candle')">Candles</button>
+        <button class="mini-btn" id="ccmLine" onclick="setCcMode('line')">Line</button>
+        <button class="mini-btn" onclick="zoomCc(0.65)">+ Zoom In</button>
+        <button class="mini-btn" onclick="zoomCc(1.5)">− Zoom Out</button>
+        <button class="mini-btn" onclick="zoomCc(0)">Reset</button>
+      </div>
+      <button class="cmodal-close" onclick="closeCcModal()">✕ Close (Esc)</button>
+    </div>
+    <div class="cmodal-body" id="cModalBody"></div>
+  </div>
+</div>
 </body>
 </html>
 """
