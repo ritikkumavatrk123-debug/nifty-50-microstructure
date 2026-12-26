@@ -385,6 +385,55 @@ def api_stock_ai_opinion(symbol: str) -> JSONResponse:
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.get("/api/live-pulse")
+def api_live_pulse() -> JSONResponse:
+    p_path = DATA_DIR / "live_pulse.json"
+    if p_path.exists():
+        return JSONResponse(json.loads(p_path.read_text(encoding="utf-8")))
+    import live_free_stream
+    return JSONResponse(live_free_stream.poll_once())
+
+
+@app.get("/constitution", response_class=HTMLResponse)
+def view_constitution() -> HTMLResponse:
+    import html as _html
+    md_path = BASE_DIR / "KAUTILYA_CONSTITUTION.md"
+    raw = md_path.read_text(encoding="utf-8") if md_path.exists() else "Constitution file not found."
+    # Lightweight clean markdown-to-HTML rendering
+    lines = []
+    for ln in raw.splitlines():
+        s = _html.escape(ln)
+        if ln.startswith("# "):
+            lines.append(f"<h1>{s[2:]}</h1>")
+        elif ln.startswith("## "):
+            lines.append(f"<h2>{s[3:]}</h2>")
+        elif ln.startswith("### "):
+            lines.append(f"<h3>{s[4:]}</h3>")
+        elif ln.startswith("> "):
+            lines.append(f"<blockquote>{s[2:]}</blockquote>")
+        elif ln.strip() == "---":
+            lines.append("<hr/>")
+        elif ln.startswith("- "):
+            lines.append(f"<li>{s[2:]}</li>")
+        elif ln.strip().startswith("|"):
+            lines.append(f"<div class='trow'>{s}</div>")
+        elif ln.strip():
+            lines.append(f"<p>{s}</p>")
+    body = "\n".join(lines).replace("**", "")
+    # Bold markdown labels lightly
+    import re as _re
+    body = _re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", "\n".join(lines))
+    body = _re.sub(r"`(.+?)`", r"<code>\1</code>", body)
+    return HTMLResponse(f"""<!DOCTYPE html><html><head><meta charset="utf-8"/><title>Kautilya Constitution</title>
+    <style>body{{margin:0;padding:28px 32px;background:#050914;color:#e2e8f0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;max-width:980px}}
+    h1{{color:#22d3ee;margin-top:0;border-bottom:2px solid rgba(34,211,238,.35);padding-bottom:8px}}
+    h2{{color:#93c5fd;margin-top:26px}} h3{{color:#fbbf24;margin-top:16px}}
+    blockquote{{margin:14px 0;padding:14px 18px;border-left:4px solid #34d399;background:rgba(52,211,153,.09);border-radius:0 10px 10px 0;color:#d1fae5;font-size:1.02rem}}
+    li{{margin:6px 0 6px 18px}} code{{background:#0f172a;color:#67e8f9;padding:2px 6px;border-radius:5px;font-size:.86em}}
+    .trow{{font-family:monospace;font-size:.82rem;color:#cbd5e1;padding:3px 0}} hr{{border:none;border-top:1px solid rgba(148,163,184,.2);margin:22px 0}}
+    </style></head><body>{body}</body></html>""")
+
+
 @app.get("/files/{filename}")
 def download_file(filename: str) -> FileResponse:
     # Restrict strictly to workspace root markdown/csv or data/*.xlsx
@@ -499,6 +548,7 @@ def portal_home() -> HTMLResponse:
     <button class="nav-btn" data-url="/heatmap">🔥 Index &amp; Sector Heatmaps</button>
     <button class="nav-btn" data-url="/sql">🗄️ Market Data Explorer</button>
     <button class="nav-btn" data-url="/downloads">📥 Reports &amp; Exports</button>
+    <button class="nav-btn" data-url="/constitution">📜 Kautilya Constitution</button>
     <div class="actions">
       <button class="act" onclick="trigger('quick')">🔄 Quick Market Refresh</button>
       <button class="act" onclick="trigger('live')">🚀 Full Data Refresh</button>
