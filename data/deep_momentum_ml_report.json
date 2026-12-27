@@ -1,0 +1,637 @@
+{
+  "ml_10y_walk_forward": {
+    "samples": 2401,
+    "features_count": 33,
+    "tasks": {
+      "Direction (UP vs DOWN)": {
+        "base_rate_pct": 53.9,
+        "models": {
+          "LogReg": {
+            "cv_auc": 0.603,
+            "cv_acc_pct": 58.1,
+            "hi_conf_>=65_n": 421,
+            "hi_conf_>=65_hit_pct": 66.7,
+            "lo_conf_<=35_n": 353,
+            "lo_conf_<=35_hit_pct": 58.1
+          },
+          "RandomForest": {
+            "cv_auc": 0.621,
+            "cv_acc_pct": 59.7,
+            "hi_conf_>=65_n": 341,
+            "hi_conf_>=65_hit_pct": 66.6,
+            "lo_conf_<=35_n": 160,
+            "lo_conf_<=35_hit_pct": 66.2
+          },
+          "HistGBM": {
+            "cv_auc": 0.591,
+            "cv_acc_pct": 56.1,
+            "hi_conf_>=65_n": 587,
+            "hi_conf_>=65_hit_pct": 64.7,
+            "lo_conf_<=35_n": 427,
+            "lo_conf_<=35_hit_pct": 55.0
+          }
+        },
+        "top_features": [
+          {
+            "feature": "p_sp500",
+            "importance_pct": 12.48
+          },
+          {
+            "feature": "p_global_risk",
+            "importance_pct": 11.06
+          },
+          {
+            "feature": "p_nasdaq",
+            "importance_pct": 9.46
+          },
+          {
+            "feature": "p_dxy",
+            "importance_pct": 4.23
+          },
+          {
+            "feature": "p_ret_2d",
+            "importance_pct": 4.05
+          },
+          {
+            "feature": "p_nifty_ret",
+            "importance_pct": 3.52
+          },
+          {
+            "feature": "p_nasdaq_abs",
+            "importance_pct": 3.13
+          },
+          {
+            "feature": "p_us10y",
+            "importance_pct": 2.75
+          },
+          {
+            "feature": "p_nifty_abs",
+            "importance_pct": 2.73
+          },
+          {
+            "feature": "p_dist_sma50",
+            "importance_pct": 2.68
+          }
+        ],
+        "best_model": "RandomForest",
+        "next_session_prob_pct": {
+          "LogReg": 65.6,
+          "RandomForest": 61.6,
+          "HistGBM": 50.3
+        },
+        "ensemble_prob_pct": 59.2
+      },
+      "Big Move (>=100 pts)": {
+        "base_rate_pct": 60.4,
+        "models": {
+          "LogReg": {
+            "cv_auc": 0.596,
+            "cv_acc_pct": 61.3,
+            "hi_conf_>=65_n": 843,
+            "hi_conf_>=65_hit_pct": 69.8,
+            "lo_conf_<=35_n": 101,
+            "lo_conf_<=35_hit_pct": 50.5
+          },
+          "RandomForest": {
+            "cv_auc": 0.612,
+            "cv_acc_pct": 62.3,
+            "hi_conf_>=65_n": 847,
+            "hi_conf_>=65_hit_pct": 71.2,
+            "lo_conf_<=35_n": 16,
+            "lo_conf_<=35_hit_pct": 62.5
+          },
+          "HistGBM": {
+            "cv_auc": 0.604,
+            "cv_acc_pct": 60.6,
+            "hi_conf_>=65_n": 963,
+            "hi_conf_>=65_hit_pct": 68.6,
+            "lo_conf_<=35_n": 207,
+            "lo_conf_<=35_hit_pct": 50.2
+          }
+        },
+        "top_features": [
+          {
+            "feature": "p_vix",
+            "importance_pct": 9.12
+          },
+          {
+            "feature": "p_ret_5d",
+            "importance_pct": 7.45
+          },
+          {
+            "feature": "p_vol20",
+            "importance_pct": 5.95
+          },
+          {
+            "feature": "p_ret_2d",
+            "importance_pct": 5.39
+          },
+          {
+            "feature": "p_dist_sma20",
+            "importance_pct": 4.68
+          },
+          {
+            "feature": "p_bb_width",
+            "importance_pct": 4.42
+          },
+          {
+            "feature": "p_rsi14",
+            "importance_pct": 4.31
+          },
+          {
+            "feature": "p_dist_sma50",
+            "importance_pct": 4.26
+          },
+          {
+            "feature": "p_vol5",
+            "importance_pct": 4.02
+          },
+          {
+            "feature": "p_ret_10d",
+            "importance_pct": 3.63
+          }
+        ],
+        "best_model": "RandomForest",
+        "next_session_prob_pct": {
+          "LogReg": 59.2,
+          "RandomForest": 63.6,
+          "HistGBM": 70.3
+        },
+        "ensemble_prob_pct": 64.4
+      },
+      "Major Move (>=200 pts)": {
+        "base_rate_pct": 31.5,
+        "models": {
+          "LogReg": {
+            "cv_auc": 0.64,
+            "cv_acc_pct": 68.7,
+            "hi_conf_>=65_n": 78,
+            "hi_conf_>=65_hit_pct": 67.9,
+            "lo_conf_<=35_n": 1375,
+            "lo_conf_<=35_hit_pct": 74.0
+          },
+          "RandomForest": {
+            "cv_auc": 0.668,
+            "cv_acc_pct": 69.0,
+            "hi_conf_>=65_n": 17,
+            "hi_conf_>=65_hit_pct": 64.7,
+            "lo_conf_<=35_n": 1212,
+            "lo_conf_<=35_hit_pct": 75.6
+          },
+          "HistGBM": {
+            "cv_auc": 0.644,
+            "cv_acc_pct": 67.6,
+            "hi_conf_>=65_n": 146,
+            "hi_conf_>=65_hit_pct": 52.7,
+            "lo_conf_<=35_n": 1294,
+            "lo_conf_<=35_hit_pct": 73.1
+          }
+        },
+        "top_features": [
+          {
+            "feature": "p_vix",
+            "importance_pct": 16.57
+          },
+          {
+            "feature": "p_vol20",
+            "importance_pct": 7.04
+          },
+          {
+            "feature": "p_dist_sma20",
+            "importance_pct": 6.03
+          },
+          {
+            "feature": "p_vol5",
+            "importance_pct": 5.18
+          },
+          {
+            "feature": "p_nasdaq_abs",
+            "importance_pct": 4.81
+          },
+          {
+            "feature": "p_dist_sma50",
+            "importance_pct": 4.67
+          },
+          {
+            "feature": "p_sp500_abs",
+            "importance_pct": 4.64
+          },
+          {
+            "feature": "p_bb_width",
+            "importance_pct": 4.55
+          },
+          {
+            "feature": "p_ret_10d",
+            "importance_pct": 3.81
+          },
+          {
+            "feature": "p_rsi14",
+            "importance_pct": 3.66
+          }
+        ],
+        "best_model": "RandomForest",
+        "next_session_prob_pct": {
+          "LogReg": 26.7,
+          "RandomForest": 27.2,
+          "HistGBM": 15.9
+        },
+        "ensemble_prob_pct": 23.3
+      }
+    }
+  },
+  "history_28y_summary": {
+    "range": "1998-01-05 -> 2026-12-21 (7141 days)",
+    "pct_days_>=50pt_eq": 82.5,
+    "pct_days_>=100pt_eq": 68.0,
+    "pct_days_>=200pt_eq": 43.7,
+    "pct_days_>=400pt_eq": 17.7,
+    "big400_after_>=200_pct": 59.2,
+    "big400_sp500_same_dir_pct": 62.6,
+    "big200_sp500_same_dir_pct": 60.6,
+    "sp500_gt_1pct_long_wr": 66.8,
+    "sp500_lt_m1pct_short_wr": 63.7
+  },
+  "all_participants_1y": {
+    "days": 254,
+    "rules_ranked": [
+      {
+        "rule": "FII 5D Cash Accumulation (>+\u20b95,000 Cr)",
+        "dir": "LONG",
+        "n": 32,
+        "wr_pct": 65.6,
+        "avg_pts": 92.1,
+        "pf": 2.42,
+        "hit_100pt": 40.6
+      },
+      {
+        "rule": "Retail(Client) Very Long (>+80k) & Pro Short (<-10k)",
+        "dir": "SHORT",
+        "n": 40,
+        "wr_pct": 55.0,
+        "avg_pts": 11.1,
+        "pf": 1.19,
+        "hit_100pt": 25.0
+      },
+      {
+        "rule": "FII 5D Heavy Distribution (<-\u20b98,000 Cr)",
+        "dir": "SHORT",
+        "n": 40,
+        "wr_pct": 57.5,
+        "avg_pts": 3.7,
+        "pf": 1.04,
+        "hit_100pt": 32.5
+      },
+      {
+        "rule": "Smart-Money Sync SELL (\u0394FII<0 & \u0394Pro<0)",
+        "dir": "SHORT",
+        "n": 47,
+        "wr_pct": 55.3,
+        "avg_pts": -2.7,
+        "pf": 0.97,
+        "hit_100pt": 23.4
+      },
+      {
+        "rule": "Smart-Money Sync BUY (\u0394FII>0 & \u0394Pro>0)",
+        "dir": "LONG",
+        "n": 46,
+        "wr_pct": 52.2,
+        "avg_pts": -7.1,
+        "pf": 0.92,
+        "hit_100pt": 26.1
+      },
+      {
+        "rule": "Pro Desk Net Call Writing (Pro Call < -100k)",
+        "dir": "SHORT",
+        "n": 28,
+        "wr_pct": 42.9,
+        "avg_pts": -44.8,
+        "pf": 0.67,
+        "hit_100pt": 17.9
+      }
+    ],
+    "latest_all_participants": {
+      "date": "2026-12-21",
+      "fii_net_cr": -9429.7,
+      "dii_net_cr": 7654.6,
+      "fut_idx_long_pct_Client": 72.0,
+      "fut_idx_long_pct_DII": 59.3,
+      "fut_idx_long_pct_FII": 23.7,
+      "fut_idx_long_pct_Pro": 34.2,
+      "fut_idx_net_Client": 112078.0,
+      "fut_idx_net_DII": 13169.0,
+      "fut_idx_net_FII": -100089.0,
+      "fut_idx_net_Pro": -25158.0,
+      "opt_idx_call_net_Client": 278174.0,
+      "opt_idx_call_net_DII": 6511.0,
+      "opt_idx_call_net_FII": -222334.0,
+      "opt_idx_call_net_Pro": -62351.0,
+      "opt_idx_put_net_Client": -499408.0,
+      "opt_idx_put_net_DII": 50160.0,
+      "opt_idx_put_net_FII": 293966.0,
+      "opt_idx_put_net_Pro": 155282.0,
+      "fii_5d_cash": 10393.4,
+      "dii_5d_cash": -890.3
+    }
+  },
+  "multi_asset_footprints": {
+    "overview": [
+      {
+        "underlying": "NIFTY",
+        "symbol": "NIFTY26DECFUT",
+        "close": 25296.0,
+        "vwap": 25296.39,
+        "poc": 25320.0,
+        "buy_pct": 46.47,
+        "final_cvd": -352885,
+        "stacked_buy": 0,
+        "stacked_sell": 2,
+        "buy_abs": 2,
+        "sell_abs": 6,
+        "bias": "BEARISH",
+        "sl_long": 25281.0,
+        "sl_short": 25415.0
+      },
+      {
+        "underlying": "BANKNIFTY",
+        "symbol": "BANKNIFTY26DECFUT",
+        "close": 62975.2,
+        "vwap": 62976.52,
+        "poc": 63000.0,
+        "buy_pct": 53.53,
+        "final_cvd": 77250,
+        "stacked_buy": 5,
+        "stacked_sell": 0,
+        "buy_abs": 2,
+        "sell_abs": 2,
+        "bias": "NEUTRAL",
+        "sl_long": 62940.0,
+        "sl_short": 63231.2
+      },
+      {
+        "underlying": "FINNIFTY",
+        "symbol": "FINNIFTY26DECFUT",
+        "close": 28299.0,
+        "vwap": 28299.0,
+        "poc": 28368.2,
+        "buy_pct": 46.48,
+        "final_cvd": -60720,
+        "stacked_buy": 0,
+        "stacked_sell": 0,
+        "buy_abs": 0,
+        "sell_abs": 0,
+        "bias": "NEUTRAL",
+        "sl_long": 28284.0,
+        "sl_short": 28373.2
+      },
+      {
+        "underlying": "HDFCBANK",
+        "symbol": "HDFCBANK26DECFUT",
+        "close": 857.95,
+        "vwap": 857.09,
+        "poc": 860.0,
+        "buy_pct": 51.53,
+        "final_cvd": 2135250,
+        "stacked_buy": 6,
+        "stacked_sell": 1,
+        "buy_abs": 4,
+        "sell_abs": 2,
+        "bias": "BULLISH",
+        "sl_long": 855.5,
+        "sl_short": 862.5
+      },
+      {
+        "underlying": "RELIANCE",
+        "symbol": "RELIANCE26DECFUT",
+        "close": 1226.7,
+        "vwap": 1226.91,
+        "poc": 1230.2,
+        "buy_pct": 46.16,
+        "final_cvd": -3739000,
+        "stacked_buy": 11,
+        "stacked_sell": 4,
+        "buy_abs": 5,
+        "sell_abs": 7,
+        "bias": "NEUTRAL",
+        "sl_long": 1226.0,
+        "sl_short": 1231.0
+      },
+      {
+        "underlying": "ICICIBANK",
+        "symbol": "ICICIBANK26DECFUT",
+        "close": 1631.4,
+        "vwap": 1630.44,
+        "poc": 1630.2,
+        "buy_pct": 38.18,
+        "final_cvd": -7936600,
+        "stacked_buy": 7,
+        "stacked_sell": 1,
+        "buy_abs": 1,
+        "sell_abs": 3,
+        "bias": "NEUTRAL",
+        "sl_long": 1629.5,
+        "sl_short": 1634.0
+      },
+      {
+        "underlying": "INFY",
+        "symbol": "INFY26DECFUT",
+        "close": 1081.3,
+        "vwap": 1081.11,
+        "poc": 1085.5,
+        "buy_pct": 52.63,
+        "final_cvd": 1211600,
+        "stacked_buy": 0,
+        "stacked_sell": 0,
+        "buy_abs": 0,
+        "sell_abs": 0,
+        "bias": "NEUTRAL",
+        "sl_long": 1077.7,
+        "sl_short": 1092.5
+      }
+    ],
+    "forward_40pt_10m_alignment_events": [
+      {
+        "time": "09:30",
+        "fwd_10m_nifty_pts": -45.0,
+        "hw_delta_aligned": "1/5",
+        "aligned_pct": 20.0,
+        "hw_signs": {
+          "BANKNIFTY": "+",
+          "HDFCBANK": "+",
+          "RELIANCE": "+",
+          "ICICIBANK": "+",
+          "INFY": "-"
+        }
+      },
+      {
+        "time": "09:35",
+        "fwd_10m_nifty_pts": -47.1,
+        "hw_delta_aligned": "2/5",
+        "aligned_pct": 40.0,
+        "hw_signs": {
+          "BANKNIFTY": "+",
+          "HDFCBANK": "-",
+          "RELIANCE": "-",
+          "ICICIBANK": "+",
+          "INFY": "+"
+        }
+      },
+      {
+        "time": "09:40",
+        "fwd_10m_nifty_pts": -40.0,
+        "hw_delta_aligned": "1/5",
+        "aligned_pct": 20.0,
+        "hw_signs": {
+          "BANKNIFTY": "+",
+          "HDFCBANK": "+",
+          "RELIANCE": "+",
+          "ICICIBANK": "-",
+          "INFY": "+"
+        }
+      },
+      {
+        "time": "10:10",
+        "fwd_10m_nifty_pts": -41.1,
+        "hw_delta_aligned": "2/5",
+        "aligned_pct": 40.0,
+        "hw_signs": {
+          "BANKNIFTY": "+",
+          "HDFCBANK": "+",
+          "RELIANCE": "+",
+          "ICICIBANK": "-",
+          "INFY": "-"
+        }
+      },
+      {
+        "time": "13:20",
+        "fwd_10m_nifty_pts": -54.0,
+        "hw_delta_aligned": "5/5",
+        "aligned_pct": 100.0,
+        "hw_signs": {
+          "BANKNIFTY": "-",
+          "HDFCBANK": "-",
+          "RELIANCE": "-",
+          "ICICIBANK": "-",
+          "INFY": "-"
+        }
+      },
+      {
+        "time": "13:25",
+        "fwd_10m_nifty_pts": -69.2,
+        "hw_delta_aligned": "4/5",
+        "aligned_pct": 80.0,
+        "hw_signs": {
+          "BANKNIFTY": "-",
+          "HDFCBANK": "-",
+          "RELIANCE": "+",
+          "ICICIBANK": "-",
+          "INFY": "-"
+        }
+      }
+    ],
+    "avg_hw_lead_alignment_pct": 50.0,
+    "n_events": 6
+  },
+  "valuation_percentiles": [
+    {
+      "metric": "P/E Ratio",
+      "current": 20.59,
+      "min_1y": 18.99,
+      "median_1y": 20.7,
+      "max_1y": 22.92,
+      "percentile_1y": 42.5,
+      "samples": 247
+    },
+    {
+      "metric": "P/B Ratio",
+      "current": 3.1,
+      "min_1y": 2.73,
+      "median_1y": 3.15,
+      "max_1y": 3.58,
+      "percentile_1y": 39.7,
+      "samples": 247
+    },
+    {
+      "metric": "Dividend Yield %",
+      "current": 1.35,
+      "min_1y": 1.25,
+      "median_1y": 1.41,
+      "max_1y": 1.62,
+      "percentile_1y": 32.4,
+      "samples": 247
+    }
+  ],
+  "top_event_analogs": [
+    {
+      "category": "VIX_CRUSH",
+      "event_trigger": "India VIX falls <= -10% (1D)",
+      "occurrences_10y": 42,
+      "prob_up_T1_pct": 59.5,
+      "avg_T1_pct": 0.03,
+      "prob_up_T5_pct": 73.8,
+      "avg_T5_pct": 1.0
+    },
+    {
+      "category": "DXY_SPIKE",
+      "event_trigger": "DXY Dollar spikes >= +0.75% (1D)",
+      "occurrences_10y": 87,
+      "prob_up_T1_pct": 31.0,
+      "avg_T1_pct": -0.36,
+      "prob_up_T5_pct": 46.5,
+      "avg_T5_pct": -0.76
+    },
+    {
+      "category": "NIFTY_SURGE",
+      "event_trigger": "Nifty rallies >= +1.5% (1D)",
+      "occurrences_10y": 120,
+      "prob_up_T1_pct": 60.0,
+      "avg_T1_pct": 0.05,
+      "prob_up_T5_pct": 62.5,
+      "avg_T5_pct": 0.75
+    },
+    {
+      "category": "GOLD_SPIKE",
+      "event_trigger": "Gold surges >= +2.0% (risk-off)",
+      "occurrences_10y": 78,
+      "prob_up_T1_pct": 65.4,
+      "avg_T1_pct": 0.45,
+      "prob_up_T5_pct": 61.0,
+      "avg_T5_pct": 0.74
+    },
+    {
+      "category": "NIFTY_SURGE",
+      "event_trigger": "Nifty rallies >= +2.0% (1D)",
+      "occurrences_10y": 48,
+      "prob_up_T1_pct": 52.1,
+      "avg_T1_pct": -0.3,
+      "prob_up_T5_pct": 58.3,
+      "avg_T5_pct": 0.69
+    },
+    {
+      "category": "VIX_SPIKE",
+      "event_trigger": "India VIX spikes >= +15% (1D)",
+      "occurrences_10y": 34,
+      "prob_up_T1_pct": 73.5,
+      "avg_T1_pct": 0.69,
+      "prob_up_T5_pct": 47.1,
+      "avg_T5_pct": -0.66
+    },
+    {
+      "category": "BRENT_SPIKE",
+      "event_trigger": "Brent Crude surges >= +5.0% (1D)",
+      "occurrences_10y": 47,
+      "prob_up_T1_pct": 48.9,
+      "avg_T1_pct": 0.1,
+      "prob_up_T5_pct": 48.9,
+      "avg_T5_pct": 0.63
+    },
+    {
+      "category": "US_EQUITY_DROP",
+      "event_trigger": "S&P 500 falls <= -2.0% (1D)",
+      "occurrences_10y": 88,
+      "prob_up_T1_pct": 30.7,
+      "avg_T1_pct": -0.64,
+      "prob_up_T5_pct": 51.1,
+      "avg_T5_pct": -0.63
+    }
+  ]
+}
