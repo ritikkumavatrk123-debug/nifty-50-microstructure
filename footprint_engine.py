@@ -556,7 +556,7 @@ def fetch_footprint(
         "updated_at": dt.datetime.now().strftime("%d-%b-%Y %H:%M IST"),
     }
 
-    if save_db and underlying.upper() in ("NIFTY", "NIFTY50") and month_offset == 0:
+    if save_db and underlying.upper() in ("NIFTY", "NIFTY50") and month_offset == 0 and mode_norm == "time" and tf_norm == "5m":
         try:
             con = duckdb.connect(str(DB_PATH))
             sdf = pd.DataFrame([summary])
