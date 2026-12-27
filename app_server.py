@@ -257,9 +257,10 @@ def view_charts_terminal() -> FileResponse:
     return _safe_file(BASE_DIR / "charts_terminal.html", "text/html")
 
 
-@app.get("/footprint", response_class=FileResponse)
-def view_footprint() -> FileResponse:
-    return _safe_file(BASE_DIR / "footprint.html", "text/html")
+@app.get("/footprint")
+def view_footprint():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="/tv?symbol=NIFTY50&tf=5m&ctype=footprint", status_code=307)
 
 
 @app.get("/api/footprint")
@@ -838,7 +839,6 @@ def portal_home() -> HTMLResponse:
     <button class="nav-btn" data-url="/tv" title="TradingView Studio (Alt+6)"><span class="ico">📺</span><span class="nlbl">TradingView Studio</span></button>
     <button class="nav-btn" data-url="/charts" title="Charts Terminal (Alt+7)"><span class="ico">📈</span><span class="nlbl">Charts Terminal</span></button>
     <button class="nav-btn" data-url="/orderbook" title="Live 5-Depth Book (Alt+8)"><span class="ico">📊</span><span class="nlbl">Live 5-Depth Book</span></button>
-    <button class="nav-btn" data-url="/footprint" title="Order-Flow Footprint"><span class="ico">👣</span><span class="nlbl">Order-Flow Footprint</span></button>
     <button class="nav-btn" data-url="/microstructure" title="Greeks, GEX & Futures"><span class="ico">🧬</span><span class="nlbl">Greeks, GEX &amp; Futures</span></button>
     <button class="nav-btn" data-url="/heatmap" title="Index & Sector Heatmaps"><span class="ico">🔥</span><span class="nlbl">Index Heatmaps</span></button>
 

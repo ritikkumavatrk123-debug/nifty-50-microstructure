@@ -51,6 +51,48 @@
   .modal-in{width:92vw;max-width:560px;background:var(--panel);border:1px solid #3c4252;border-radius:12px;padding:14px;box-shadow:0 24px 80px rgba(0,0,0,.8)}
   .dd-item{padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;font-size:.82rem}
   .dd-item:hover{background:rgba(41,98,255,.18)}
+
+  /* Embedded Footprint Candle Type (native inside TradingView canvas slot) */
+  .fp-pane{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;background:#0b0e14;overflow:hidden}
+  .fp-pane.show{display:flex}
+  .fp-mini-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;background:#101520;border-bottom:1px solid var(--border);font-size:.71rem}
+  .fp-mini-bar .lbl{color:var(--muted);text-transform:uppercase;font-size:.62rem;letter-spacing:.04em}
+  .fp-scroll{flex:1;overflow:auto;background:#0b0e14}
+  .fp-grid{border-collapse:separate;border-spacing:0;font-size:.66rem;font-variant-numeric:tabular-nums;min-width:max-content}
+  .fp-grid th{position:sticky;top:0;z-index:3;background:#131722;color:#d1d4dc;border-bottom:1px solid #2a2e39;border-right:1px solid #1e222d;padding:5px 4px;text-align:center;cursor:pointer;min-width:86px;line-height:1.25}
+  .fp-grid th:hover{background:#1e2638}
+  .fp-grid th.px-hdr{position:sticky;left:0;z-index:5;min-width:68px;background:#10141e;border-right:2px solid #363c4e}
+  .fp-grid th.sel-col{background:rgba(41,98,255,.22);border-bottom:2px solid #2962ff}
+  .fp-grid td{border-right:1px solid #141824;border-bottom:1px solid rgba(42,46,57,.42);padding:1px 3px;text-align:center;white-space:nowrap;height:18px;vertical-align:middle}
+  .fp-grid td.px-col{position:sticky;left:0;z-index:2;background:#10141e;color:#9ca3af;font-weight:700;text-align:right;padding-right:7px;border-right:2px solid #363c4e;font-size:.65rem}
+  .fp-grid tr.poc-line td.px-col{background:rgba(255,183,77,.2);color:#ffb74d;font-weight:900}
+  .fp-grid tr.poc-line td{border-top:1px solid rgba(255,183,77,.42);border-bottom:1px solid rgba(255,183,77,.42)}
+  .fp-grid tr.va-edge td{border-top:1px dashed rgba(96,165,250,.5)}
+  .cell-in{display:flex;align-items:center;justify-content:center;gap:2px;border-radius:3px;padding:0 3px;min-height:15px}
+  .cell-body-up{box-shadow:inset 3px 0 0 #26a69a}
+  .cell-body-dn{box-shadow:inset 3px 0 0 #ef5350}
+  .cell-wick{box-shadow:inset 1px 0 0 rgba(120,123,134,.55)}
+  .cell-poc{outline:1.5px solid #ffb74d;outline-offset:-1px;background:rgba(255,183,77,.12)!important}
+  .cell-zone-buy{background:rgba(38,166,154,.12)}
+  .cell-zone-sell{background:rgba(239,83,80,.12)}
+  .b-num,.a-num{padding:0 2px;border-radius:2px;min-width:28px;display:inline-block}
+  .b-num{text-align:right;color:#d1d4dc}
+  .a-num{text-align:left;color:#d1d4dc}
+  .fsep{color:#4b5563;font-size:.6rem}
+  .imb-buy-txt{background:rgba(38,166,154,.34);color:#5eead4!important;font-weight:800}
+  .imb-sell-txt{background:rgba(239,83,80,.36);color:#fca5a5!important;font-weight:800}
+  .zero-ex{outline:1px dotted #facc15;outline-offset:-1px}
+  .fp-foot td{position:sticky;bottom:0;z-index:2;background:#131722;border-top:2px solid #2a2e39;font-weight:800;font-size:.63rem;padding:4px 3px}
+  .fp-foot td.px-col{z-index:4}
+  .fp-badge{padding:1px 6px;border-radius:999px;font-size:.63rem;font-weight:800}
+  .fp-badge.bull{background:rgba(38,166,154,.2);color:#26a69a}
+  .fp-badge.bear{background:rgba(239,83,80,.2);color:#ef5350}
+  .fp-badge.amb{background:rgba(255,183,77,.2);color:#ffb74d}
+  .fp-badge.neu{background:rgba(148,163,184,.16);color:#cbd5e1}
+  .fp-note{padding:4px 10px;background:#0e131d;border-top:1px solid var(--border);font-size:.64rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .fp-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.71rem;gap:6px}
+  #fpInspectorSec{display:none}
+  #fpInspectorSec.show{display:block}
 </style>
 </head>
 <body>
@@ -68,12 +110,13 @@
     <button class="tbtn tf active" data-tf="1D">1D</button>
     <button class="tbtn tf" data-tf="5Y">5Y</button>
     <div class="sep"></div>
-    <select id="ctypeSel" onchange="setChartType(this.value)" title="Chart Style">
+    <select id="ctypeSel" onchange="setChartType(this.value)" title="Chart / Candle Type">
       <option value="candle">Candles</option>
       <option value="hollow">Hollow</option>
       <option value="bar">OHLC Bars</option>
       <option value="area">Area</option>
       <option value="line">Line</option>
+      <option value="footprint">Footprint (Bid × Ask)</option>
     </select>
     <button class="tbtn" onclick="toggleRight()" title="Indicators, Script & Alerts">fx Indicators &amp; Script</button>
     <div class="sep"></div>
@@ -102,6 +145,55 @@
           <div class="hud" id="hud1"></div>
           <div class="main-cv" id="cv1"><canvas class="draw-cv" id="ov1"></canvas></div>
           <div class="sub-cv" id="sub1"><div class="hud" id="shud1"></div></div>
+          <!-- NATIVE FOOTPRINT CANDLE LAYER (toggled via Candle Type dropdown) -->
+          <div class="fp-pane" id="fpPane">
+            <div class="fp-mini-bar">
+              <strong id="fpSymBadge" style="color:#fff">—</strong>
+              <span class="fp-badge neu" id="fpBiasBadge">—</span>
+              <span class="lbl" style="margin-left:4px">Contract</span>
+              <select id="fpMonSel" onchange="loadFootprint()">
+                <option value="0">T1 Near</option>
+                <option value="1">T2 Next</option>
+                <option value="2">T3 Far</option>
+              </select>
+              <span class="lbl">Mode</span>
+              <select id="fpModeSel" onchange="onFpModeChange()">
+                <option value="time">Time</option>
+                <option value="reversal">Reversal</option>
+              </select>
+              <input id="fpRevInp" type="number" min="2" max="150" value="15" style="width:48px;display:none" onchange="loadFootprint()"/>
+              <span id="fpRevUnit" class="lbl" style="display:none">pts</span>
+              <span class="lbl">Display</span>
+              <select id="fpDispSel" onchange="renderFpMatrix()">
+                <option value="bidask" selected>Bid × Ask</option>
+                <option value="delta">Delta (A−B)</option>
+                <option value="total">Total Vol</option>
+                <option value="pct">Bid% | Ask%</option>
+              </select>
+              <span class="lbl">Imb</span>
+              <select id="fpImbSel" onchange="loadFootprint()">
+                <option value="2.5">2.5×</option>
+                <option value="3.0" selected>3.0×</option>
+                <option value="4.0">4.0×</option>
+              </select>
+              <span class="lbl">Bars</span>
+              <select id="fpWinSel" onchange="renderFpMatrix()">
+                <option value="10">10</option>
+                <option value="14" selected>14</option>
+                <option value="20">20</option>
+                <option value="999">All</option>
+              </select>
+              <button class="tbtn" onclick="loadFootprint()" style="margin-left:auto">↻ Refresh</button>
+              <span id="fpMeta" style="color:var(--muted)"></span>
+            </div>
+            <div class="fp-scroll" id="fpScroll">
+              <div id="fpMatrix" style="padding:18px;color:var(--muted)">Select Footprint candle type to load real Bid × Ask clusters...</div>
+            </div>
+            <div class="fp-note">
+              <span><strong>Legend:</strong> Left (Bid) = Sellers Red · Right (Ask) = Buyers Green · Gold Box = Bar POC · Shaded Band = Stacked Bloc S/R Zone · Dotted Yellow = Zero-Print Exhaustion</span>
+              <span id="fpKpiStrip" class="amb"></span>
+            </div>
+          </div>
         </div>
         <!-- SECONDARY SPLIT PANE -->
         <div class="chart-slot" id="slot2" style="display:none">
@@ -123,6 +215,11 @@
 
     <!-- RIGHT INSPECTOR: INDICATORS, PINE-LIKE SCRIPT & ALERTS -->
     <div class="rpanel" id="rpanel">
+      <div class="rp-sec" id="fpInspectorSec">
+        <h3>Footprint Order-Flow <span id="fpInsDate" style="color:var(--muted);font-weight:600"></span></h3>
+        <div id="fpInsBody" style="color:var(--muted)">Loading order-flow metrics...</div>
+      </div>
+
       <div class="rp-sec">
         <h3>Indicators (Web Worker)</h3>
         <label class="chk-row"><span>EMA 9</span><input type="checkbox" id="ind_ema9" onchange="recomputeIndicators()"/></label>
@@ -315,6 +412,7 @@ let STATE = {
   candles:[], levels:{}, tool:'cursor',
   saved:{drawings:{}, alerts:[], layout:{}},
   trendPts:[], ws:null,
+  fpData:null, fpSelIdx:null,
 };
 
 function makeMainSeries(type) {
@@ -330,9 +428,170 @@ function makeMainSeries(type) {
   applyPriceLevels();
   renderSavedHLines();
 }
-function setChartType(t){ STATE.ctype=t; makeMainSeries(t); }
+
+function setChartType(t){
+  STATE.ctype = t;
+  const sel = document.getElementById('ctypeSel');
+  if (sel && sel.value !== t) sel.value = t;
+  const isFP = (t === 'footprint');
+  document.getElementById('fpPane').classList.toggle('show', isFP);
+  document.getElementById('fpInspectorSec').classList.toggle('show', isFP);
+  document.getElementById('hud1').style.display = isFP ? 'none' : '';
+  if (isFP) {
+    if (['1D', '5Y'].includes(STATE.tf)) {
+      STATE.tf = '5m';
+      document.querySelectorAll('.tf').forEach(b=>b.classList.toggle('active', b.dataset.tf==='5m'));
+    }
+    loadFootprint();
+  } else {
+    if (!STATE.candles.length) {
+      loadChart();
+      return;
+    }
+    makeMainSeries(t);
+    chart1.applyOptions({width:cv1.clientWidth, height:cv1.clientHeight});
+    chart1.timeScale().fitContent();
+  }
+}
+
+// ---------- EMBEDDED FOOTPRINT CANDLE ENGINE ----------
+const fpFmt=(n,d=1)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fpSfmt=(n)=>n==null||isNaN(n)?'—':(n>0?'+':'')+Number(n).toLocaleString('en-IN',{maximumFractionDigits:0});
+const fpKfmt=n=>{const v=Number(n||0),a=Math.abs(v);return a>=1000?(v/1000).toFixed(1)+'k':String(Math.round(v));};
+
+function fpUnderlyingFromState(){
+  const s = (STATE.symbol || 'NIFTY').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (s === 'NIFTY50' || s === 'NIFTY') return 'NIFTY';
+  if (s === 'NIFTYBANK' || s === 'BANKNIFTY') return 'BANKNIFTY';
+  if (s === 'NIFTYFINSERVICE' || s === 'FINNIFTY') return 'FINNIFTY';
+  return s;
+}
+function onFpModeChange(){
+  const m = document.getElementById('fpModeSel').value;
+  document.getElementById('fpRevInp').style.display = m==='reversal' ? '' : 'none';
+  document.getElementById('fpRevUnit').style.display = m==='reversal' ? '' : 'none';
+  loadFootprint();
+}
+async function loadFootprint(){
+  const und = fpUnderlyingFromState();
+  const mo = document.getElementById('fpMonSel').value || '0';
+  const mode = document.getElementById('fpModeSel').value || 'time';
+  const tfMap = {'1m':'1m','3m':'3m','5m':'5m','15m':'15m','30m':'30m','1H':'60m'};
+  const tf = tfMap[STATE.tf] || '5m';
+  const rev = document.getElementById('fpRevInp').value || 15;
+  const imb = document.getElementById('fpImbSel').value || 3.0;
+  document.getElementById('fpSymBadge').textContent = `${und} · loading...`;
+  document.getElementById('fpMatrix').innerHTML = '<div style="padding:18px;color:var(--muted)">Loading real Bid × Ask footprint candles...</div>';
+  try {
+    const q = new URLSearchParams({underlying:und, month_offset:mo, tf, mode, rev_pts:rev, imb_ratio:imb});
+    const j = await (await fetch('/api/footprint?'+q)).json();
+    STATE.fpData = j;
+    if (!j.summary?.available) {
+      document.getElementById('fpSymBadge').textContent = `${j.symbol||und} · N/A`;
+      document.getElementById('fpMatrix').innerHTML = `<div style="padding:18px;color:var(--red)">Footprint futures data unavailable for <b>${und}</b> (${j.error||'not an F&O contract'}). Try NIFTY50, BANKNIFTY, FINNIFTY, or any F&O stock.</div>`;
+      document.getElementById('fpInsBody').innerHTML = '<span style="color:var(--muted)">Switch to an F&amp;O underlying to view order-flow.</span>';
+      return;
+    }
+    const s = j.summary, tp = j.trade_plan || {};
+    document.getElementById('curSymLbl').textContent = s.symbol;
+    document.getElementById('fpSymBadge').textContent = `${s.symbol} · ${s.mode==='reversal'?'REV '+s.rev_pts+'pt':s.timeframe}`;
+    const bb = document.getElementById('fpBiasBadge');
+    bb.textContent = `${tp.bias||'NEUTRAL'} (${tp.score>0?'+':''}${tp.score||0})`;
+    bb.className = 'fp-badge '+(tp.bias==='BULLISH'?'bull':tp.bias==='BEARISH'?'bear':'neu');
+    document.getElementById('fpMeta').textContent = `${s.session_date} · ${s.agg_bars_count} bars · step ${s.grid_step}`;
+    document.getElementById('fpKpiStrip').textContent = `POC ${fpFmt(s.session_poc)} · VA70 [${fpFmt(s.session_val,0)}–${fpFmt(s.session_vah,0)}] · VWAP ${fpFmt(s.vwap)} · CVD ${fpSfmt(s.final_cvd)} (Buy ${s.buy_pct}%)`;
+    STATE.fpSelIdx = j.bars?.length ? j.bars[j.bars.length-1].idx : null;
+    renderFpMatrix();
+    renderFpInspector();
+  } catch (e) {
+    document.getElementById('fpMatrix').innerHTML = `<div style="padding:18px;color:var(--red)">Failed to load footprint: ${e.message}</div>`;
+  }
+}
+
+function renderFpMatrix(){
+  const D = STATE.fpData;
+  if (!D?.bars?.length) return;
+  const s = D.summary, step = s.grid_step || 5;
+  const disp = document.getElementById('fpDispSel').value;
+  const win = Number(document.getElementById('fpWinSel').value || 14);
+  const shown = D.bars.slice(-win);
+  const pxSet = new Set();
+  shown.forEach(b=>(b.levels||[]).forEach(lv=>pxSet.add(Number(lv.price))));
+  const prices = [...pxSet].sort((a,b)=>b-a);
+  const barMaps = shown.map(b=>{ const m=new Map(); (b.levels||[]).forEach(lv=>m.set(Number(lv.price), lv)); return m; });
+  const activeZones = (D.stacked_zones||[]).filter(z=>!z.mitigated);
+  const isZoneAt=(px,bIdx,side)=>activeZones.some(z=>z.side===side && bIdx>=z.bar_idx && px>=z.low_px && px<=z.high_px);
+  const nearPx=(a,b)=>Math.abs(a-b)<=(step*0.51);
+
+  let html = '<table class="fp-grid"><thead><tr><th class="px-hdr">Price</th>';
+  shown.forEach(b=>{
+    const dc=b.delta>=0?'pos':'neg';
+    const sel=b.idx===STATE.fpSelIdx?'sel-col':'';
+    html += `<th class="${sel}" onclick="selectFpBar(${b.idx})"><div>${b.time}${b.stacked_cnt?` <span class="amb">★${b.stacked_cnt}</span>`:''}</div><div class="${dc}">${fpSfmt(b.delta)}</div></th>`;
+  });
+  html += '</tr></thead><tbody>';
+  prices.forEach(px=>{
+    const isPocLine=nearPx(px, s.session_poc);
+    const isVaEdge=nearPx(px, s.session_vah)||nearPx(px, s.session_val);
+    html += `<tr class="${isPocLine?'poc-line ':''}${isVaEdge?'va-edge':''}"><td class="px-col">${fpFmt(px, step<1?2:1)}${isPocLine?' ◀':''}</td>`;
+    shown.forEach((b, ci)=>{
+      const lv=barMaps[ci].get(px);
+      const inBody=px>=Math.min(b.o,b.c)-step*0.51 && px<=Math.max(b.o,b.c)+step*0.51;
+      const inRange=px>=b.l-step*0.51 && px<=b.h+step*0.51;
+      const zBuy=isZoneAt(px,b.idx,'BUY'), zSell=isZoneAt(px,b.idx,'SELL');
+      const zCls=zBuy?'cell-zone-buy':(zSell?'cell-zone-sell':'');
+      if(!lv){ html+=`<td class="${zCls}">${inRange?'<span class="cell-wick">&nbsp;</span>':''}</td>`; return; }
+      const isBarPoc=Number(lv.price)===Number(b.poc);
+      const zEx=(lv.a===0&&lv.b>0&&nearPx(px,b.h))||(lv.b===0&&lv.a>0&&nearPx(px,b.l));
+      const bCls=inBody?(b.c>=b.o?'cell-body-up':'cell-body-dn'):(inRange?'cell-wick':'');
+      const biCls=lv.imb==='SELL'?'imb-sell-txt':'';
+      const aiCls=lv.imb==='BUY'?'imb-buy-txt':'';
+      let inner='';
+      if(disp==='bidask') inner=`<span class="b-num ${biCls}">${fpKfmt(lv.b)}</span><span class="fsep">×</span><span class="a-num ${aiCls}">${fpKfmt(lv.a)}</span>`;
+      else if(disp==='delta'){ const d=lv.a-lv.b; inner=`<span class="${d>0?'pos':(d<0?'neg':'')}" style="font-weight:700">${d>0?'+':''}${fpKfmt(d)}</span>`; }
+      else if(disp==='total') inner=`<span style="color:${lv.delta>=0?'#5eead4':'#fca5a5'};font-weight:700">${fpKfmt(lv.total)}</span>`;
+      else { const bp=lv.total>0?Math.round(lv.b/lv.total*100):50; inner=`<span class="b-num ${biCls}">${bp}%</span><span class="fsep">|</span><span class="a-num ${aiCls}">${100-bp}%</span>`; }
+      html += `<td class="${zCls}" onclick="selectFpBar(${b.idx})" style="cursor:pointer"><div class="cell-in ${bCls} ${isBarPoc?'cell-poc':''} ${zEx?'zero-ex':''}">${inner}</div></td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody><tfoot>';
+  html += '<tr class="fp-foot"><td class="px-col">Delta</td>'+shown.map(b=>`<td class="${b.delta>=0?'pos':'neg'}">${fpSfmt(b.delta)}</td>`).join('')+'</tr>';
+  html += '<tr class="fp-foot"><td class="px-col">Vol</td>'+shown.map(b=>`<td style="color:#9ca3af">${fpKfmt(b.vol)}</td>`).join('')+'</tr>';
+  html += '<tr class="fp-foot"><td class="px-col">CVD</td>'+shown.map(b=>`<td class="${b.cvd>=0?'pos':'neg'}">${fpKfmt(b.cvd)}</td>`).join('')+'</tr>';
+  html += '</tfoot></table>';
+  document.getElementById('fpMatrix').innerHTML = html;
+  const sc = document.getElementById('fpScroll');
+  sc.scrollLeft = sc.scrollWidth;
+}
+
+function selectFpBar(idx){
+  STATE.fpSelIdx = idx;
+  renderFpMatrix();
+  renderFpInspector();
+}
+
+function renderFpInspector(){
+  const D = STATE.fpData;
+  if (!D?.summary?.available) return;
+  const s = D.summary, tp = D.trade_plan || {};
+  document.getElementById('fpInsDate').textContent = s.session_date;
+  const bar = (D.bars||[]).find(b=>b.idx===STATE.fpSelIdx);
+  const absRows = (D.absorptions||[]).slice(0,4).map(a=>`<div class="fp-row"><span>${a.ts} · <b class="${a.type.includes('BUY')?'pos':a.type.includes('SELL')?'neg':'amb'}">${a.type.replace('_ABSORPTION',' ABS')}</b></span><span>${fpFmt(a.price,0)}</span></div>`).join('') || '<div style="color:var(--muted)">None flagged</div>';
+  const zRows = (D.stacked_zones||[]).filter(z=>!z.mitigated).slice(0,4).map(z=>`<div class="fp-row"><span class="${z.side==='BUY'?'pos':'neg'}"><b>${z.side==='BUY'?'SUP':'RES'}</b> ${z.time}</span><span>${fpFmt(z.low_px,0)}–${fpFmt(z.high_px,0)}</span></div>`).join('') || '<div style="color:var(--muted)">No active zones</div>';
+  document.getElementById('fpInsBody').innerHTML = `
+    <div class="fp-row"><span>Session POC</span><b class="amb">${fpFmt(s.session_poc)}</b></div>
+    <div class="fp-row"><span>VA 70%</span><b>${fpFmt(s.session_val,0)} – ${fpFmt(s.session_vah,0)}</b></div>
+    <div class="fp-row"><span>Final CVD</span><b class="${s.final_cvd>=0?'pos':'neg'}">${fpSfmt(s.final_cvd)} (${s.buy_pct}%)</b></div>
+    <div class="fp-row"><span>Long / Short SL</span><b class="amb">${fpFmt(tp.sl_long_ref,0)} / ${fpFmt(tp.sl_short_ref,0)}</b></div>
+    ${bar?`<div class="fp-row"><span>Bar ${bar.time}</span><b class="${bar.delta>=0?'pos':'neg'}">Δ ${fpSfmt(bar.delta)} · V ${fpKfmt(bar.vol)}</b></div>`:''}
+    <div style="margin-top:7px;font-size:.66rem;color:#93c5fd;font-weight:700">ACTIVE STACKED ZONES</div>${zRows}
+    <div style="margin-top:7px;font-size:.66rem;color:#93c5fd;font-weight:700">WHALE ABSORPTIONS (1m)</div>${absRows}
+    <div style="margin-top:5px;font-size:.64rem;color:var(--muted)">Zero-Print Exhaustions: <b style="color:#fff">${s.exhaustion_count}</b></div>`;
+}
 
 async function loadChart(){
+  if (STATE.ctype === 'footprint') { loadFootprint(); return; }
   document.getElementById('curSymLbl').textContent = STATE.identifier || STATE.symbol;
   const q = new URLSearchParams({symbol:STATE.symbol, tf:STATE.tf, kind:STATE.kind, identifier:STATE.identifier});
   const j = await (await fetch('/api/tv/candles?'+q)).json();
@@ -636,7 +895,11 @@ async function saveState(silent=false){
     document.querySelectorAll('.tf').forEach(b=>b.classList.toggle('active', b.dataset.tf===STATE.tf));
   }
   renderAlerts();
-  loadChart();
+  if (sp.get('ctype') === 'footprint') {
+    setChartType('footprint');
+  } else {
+    loadChart();
+  }
 })();
 </script>
 </body>
