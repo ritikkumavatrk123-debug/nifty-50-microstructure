@@ -49,25 +49,45 @@ HEADERS = {
 }
 
 
+_EXPIRY_CACHE: dict[str, Any] = {"ts": 0.0, "exps": []}
+
+
 def resolve_active_expiries() -> list[dt.date]:
-    """Read upcoming active monthly expiry dates dynamically from DuckDB (calendar fallback)."""
+    """Read upcoming active monthly expiry dates dynamically from DuckDB (cached + conflict-safe)."""
+    import time
+    now_ts = time.time()
+    if _EXPIRY_CACHE["exps"] and (now_ts - _EXPIRY_CACHE["ts"]) < 900:
+        return list(_EXPIRY_CACHE["exps"])
+
     today = dt.date.today()
     exps: list[dt.date] = []
     if DB_PATH.exists():
-        con = duckdb.connect(str(DB_PATH), read_only=True)
-        try:
-            tbls = {t[0] for t in con.execute("SHOW TABLES").fetchall()}
-            if "futures_term_struct" in tbls:
-                rows = con.execute("SELECT expiry_date FROM futures_term_struct").fetchall()
-                for (ed,) in rows:
-                    try:
-                        d = dt.datetime.strptime(str(ed), "%d-%b-%Y").date()
-                        if d >= today:
-                            exps.append(d)
-                    except Exception:
-                        pass
-        finally:
-            con.close()
+        con = None
+        for ro in (True, False):
+            try:
+                con = duckdb.connect(str(DB_PATH), read_only=ro)
+                break
+            except Exception:
+                continue
+        if con is not None:
+            try:
+                tbls = {t[0] for t in con.execute("SHOW TABLES").fetchall()}
+                if "futures_term_struct" in tbls:
+                    rows = con.execute("SELECT expiry_date FROM futures_term_struct").fetchall()
+                    for (ed,) in rows:
+                        try:
+                            d = dt.datetime.strptime(str(ed), "%d-%b-%Y").date()
+                            if d >= today:
+                                exps.append(d)
+                        except Exception:
+                            pass
+            except Exception:
+                pass
+            finally:
+                try:
+                    con.close()
+                except Exception:
+                    pass
     exps = sorted(set(exps))
     if len(exps) < 3:
         y, m = today.year, today.month
@@ -77,7 +97,10 @@ def resolve_active_expiries() -> list[dt.date]:
             d = dt.date(yy, mm, 25)
             if d not in exps:
                 exps.append(d)
-    return sorted(exps)[:3]
+    final_exps = sorted(exps)[:3]
+    _EXPIRY_CACHE["ts"] = now_ts
+    _EXPIRY_CACHE["exps"] = final_exps
+    return list(final_exps)
 
 
 def build_futures_symbol(underlying: str = "NIFTY", month_offset: int = 0) -> str:
