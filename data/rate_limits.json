@@ -61,6 +61,16 @@
       "max_retries": 1,
       "backoff_base_sec": 2.0,
       "backoff_cap_sec": 10.0
+    },
+    "niftytrader": {
+      "official_per_sec": 1,
+      "official_per_min": 12,
+      "official_per_30m": 180,
+      "min_interval_sec": 2.0,
+      "cache_ttl_sec": 12,
+      "max_retries": 2,
+      "backoff_base_sec": 2.0,
+      "backoff_cap_sec": 30.0
     }
   },
   "llm_daily_caps": {

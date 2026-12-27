@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Kautilya · Order-Flow Footprint Terminal</title>
+<link rel="stylesheet" href="/static/kautilya.css"/>
+<style>
+  body{margin:0;padding:16px 20px 36px;background:var(--k-bg);color:var(--k-text);font-family:var(--k-font)}
+  .wrap{max-width:1460px;margin:0 auto}
+  .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .head h1{margin:0;font-size:1.3rem;color:#fff}
+  .sub{font-size:.75rem;color:var(--k-muted)}
+  .ctrl{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  select,input{background:var(--k-s2);border:1px solid var(--k-border);color:var(--k-text);border-radius:7px;padding:6px 10px;font-size:.8rem;font-weight:700}
+  .btn{background:var(--k-s2);border:1px solid var(--k-border);color:var(--k-text);border-radius:7px;padding:6px 12px;font-size:.76rem;font-weight:700;cursor:pointer}
+  .btn.pri{background:linear-gradient(135deg,#4f8cff,#2bd4e8);color:#06101f;border:none}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-bottom:12px}
+  .kpi{background:var(--k-s1);border:1px solid var(--k-border);border-radius:11px;padding:10px 13px}
+  .kpi .l{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--k-muted)}
+  .kpi .v{font-size:1.1rem;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+  .grid-2{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:12px}
+  @media(max-width:1000px){.grid-2{grid-template-columns:1fr}}
+  .panel{background:var(--k-s1);border:1px solid var(--k-border);border-radius:12px;padding:13px 15px;margin-bottom:12px}
+  .panel h2{margin:0 0 9px;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  svg{width:100%;height:auto;display:block;background:#070c1a;border-radius:9px;border:1px solid var(--k-border)}
+  .pos{color:var(--k-pos)} .neg{color:var(--k-neg)} .amb{color:var(--k-warn)}
+  .twrap{overflow:auto;max-height:360px}
+  table{width:100%;border-collapse:collapse;font-size:.76rem}
+  th,td{padding:5px 8px;border-bottom:1px solid var(--k-border);white-space:nowrap}
+  th{background:var(--k-s2);color:var(--k-muted);position:sticky;top:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .poc-row{background:rgba(240,180,76,.18)!important;border:1px solid rgba(240,180,76,.45)}
+  .imb-buy{background:rgba(34,197,146,.22)}
+  .imb-sell{background:rgba(239,91,108,.22)}
+  .badge{padding:2px 7px;border-radius:999px;font-size:.66rem;font-weight:800}
+  .badge.bull{background:var(--k-pos-bg);color:var(--k-pos)} .badge.bear{background:var(--k-neg-bg);color:var(--k-neg)} .badge.amb{background:var(--k-warn-bg);color:var(--k-warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Kautilya · Institutional Order-Flow Footprint</h1>
+      <div class="sub">Real 1-minute Bid × Ask footprint levels · Dynamic futures roll (never hardcoded!) · Session POC, VAH/VAL, CVD &amp; Whale Absorption</div>
+    </div>
+    <div class="ctrl">
+      <select id="undSel" onchange="loadFP(0)">
+        <option value="NIFTY">NIFTY</option>
+        <option value="BANKNIFTY">BANKNIFTY</option>
+        <option value="FINNIFTY">FINNIFTY</option>
+        <option value="HDFCBANK">HDFCBANK</option>
+        <option value="RELIANCE">RELIANCE</option>
+        <option value="ICICIBANK">ICICIBANK</option>
+        <option value="INFY">INFY</option>
+        <option value="TCS">TCS</option>
+        <option value="SBIN">SBIN</option>
+        <option value="ETERNAL">ETERNAL</option>
+      </select>
+      <select id="monSel" onchange="loadFP(Number(this.value))">
+        <option value="0">T1 (Near)</option>
+        <option value="1">T2 (Next)</option>
+        <option value="2">T3 (Far)</option>
+      </select>
+      <button class="btn pri" onclick="loadFP(Number(document.getElementById('monSel').value))">↻ Refresh</button>
+      <button class="btn" onclick="openInTV()" style="border-color:rgba(79,140,255,.5);color:#93c5fd">📺 TradingView</button>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid-2">
+    <div class="panel"><h2><span>Cumulative Volume Delta (CVD) &amp; Price</span><span id="symTag" class="badge amb"></span></h2><div id="cvdSvg"></div></div>
+    <div class="panel"><h2><span>Session Volume Profile (POC · VAH · VAL)</span></h2><div id="vpSvg"></div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2><span>1-Min Bid × Ask Footprint Ladder <span id="barTimeLbl" class="amb"></span></span><span class="sub">Gold = POC · Green = Ask Lift · Red = Bid Hit</span></h2>
+      <div class="twrap"><table id="ladderTbl"></table></div>
+    </div>
+    <div class="panel">
+      <h2><span>Whale Absorption Bars (Click bar to inspect ladder)</span></h2>
+      <div class="twrap"><table id="absTbl"></table></div>
+      <h3 style="font-size:.8rem;color:var(--k-muted);margin:12px 0 6px">Recent 1-Minute Bars (Click any row)</h3>
+      <div class="twrap" style="max-height:190px"><table id="barsTbl"></table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const fmt=(n,d=2)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sfmt=(n,d=0)=>n==null||isNaN(n)?'—':(n>0?'+':'')+Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+let DATA = null;
+
+function openInTV(){
+  const und=document.getElementById('undSel').value;
+  const sym=und==='NIFTY'?'NIFTY50':und;
+  const url=`/tv?symbol=${sym}&tf=5m`;
+  if(window.parent && window.parent!==window && typeof window.parent.goNav==='function') window.parent.goNav(url);
+  else location.href=url;
+}
+
+async function loadFP(monthOffset=0){
+  const und=document.getElementById('undSel').value;
+  document.getElementById('kpis').innerHTML='<div class="kpi"><div class="l">Status</div><div class="v">Loading real footprint...</div></div>';
+  const j=await (await fetch(`/api/footprint?underlying=${encodeURIComponent(und)}&month_offset=${monthOffset}`)).json();
+  DATA=j;
+  if(!j.summary?.available){
+    document.getElementById('kpis').innerHTML=`<div class="kpi"><div class="l">Error</div><div class="v neg">${j.error||'Unavailable'}</div></div>`;
+    return;
+  }
+  const s=j.summary;
+  document.getElementById('symTag').textContent=`${s.symbol} · ${s.session_date} (${s.bars_count} bars)`;
+  document.getElementById('kpis').innerHTML=[
+    ['Close / VWAP', `${fmt(s.close)} / ${fmt(s.vwap)}`, s.close>=s.vwap?'pos':'neg'],
+    ['Session POC', fmt(s.session_poc), 'amb'],
+    ['Value Area (70%)', `${fmt(s.session_val,0)} – ${fmt(s.session_vah,0)}`, ''],
+    ['Final CVD', sfmt(s.final_cvd), s.final_cvd>=0?'pos':'neg'],
+    ['Buy % vs Sell %', `${s.buy_pct}% / ${(100-s.buy_pct).toFixed(2)}%`, s.buy_pct>=50?'pos':'neg'],
+    ['Absorption Bars', s.absorption_count, 'amb'],
+  ].map(([l,v,c])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('');
+
+  // CVD + Close dual chart
+  const bars=j.bars||[];
+  const W=620, H=230, pad=44;
+  const cvds=bars.map(b=>b.cvd||0);
+  const cMin=Math.min(...cvds), cMax=Math.max(...cvds);
+  const sx=i=>pad+(i/Math.max(1,bars.length-1))*(W-2*pad);
+  const syC=v=>H-26-((v-cMin)/Math.max(1,cMax-cMin))*(H-54);
+  const y0=syC(0);
+  const cLine=bars.map((b,i)=>`${sx(i).toFixed(1)},${syC(b.cvd||0).toFixed(1)}`).join(' ');
+  const cl=bars[bars.length-1].cvd>=0?'#22c592':'#ef5b6c';
+  document.getElementById('cvdSvg').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+    <line x1="${pad}" y1="${y0}" x2="${W-pad}" y2="${y0}" stroke="#334155" stroke-dasharray="3,3"/>
+    <polyline points="${cLine}" fill="none" stroke="${cl}" stroke-width="2.1"/>
+    <text x="${pad}" y="16" fill="${cl}" font-size="10.5">— Cumulative Volume Delta (Final: ${sfmt(s.final_cvd)})</text>
+    <text x="${pad}" y="${H-7}" fill="#94a3b8" font-size="9">${bars[0].time}</text>
+    <text x="${W-pad}" y="${H-7}" fill="#94a3b8" font-size="9" text-anchor="end">${bars[bars.length-1].time}</text>
+  </svg>`;
+
+  // Volume Profile horizontal histogram
+  const prof=(j.profile||[]).slice().reverse();
+  const maxP=Math.max(...prof.map(p=>p.total),1);
+  const Hp=Math.max(230, prof.length*9+28);
+  document.getElementById('vpSvg').innerHTML=`<svg viewBox="0 0 540 ${Hp}">
+    ${prof.map((p,i)=>{
+      const y=18+i*((Hp-26)/prof.length), bh=Math.max(4, (Hp-36)/prof.length-1);
+      const wb=(p.bid/maxP)*370, wa=(p.ask/maxP)*370;
+      const isPoc=Math.abs(p.price-s.session_poc)<=Math.abs((prof[0]?.price||0)-(prof[1]?.price||1));
+      return `<text x="72" y="${y+bh-1}" fill="${isPoc?'#f0b44c':'#94a3b8'}" font-size="8" text-anchor="end" font-weight="${isPoc?800:400}">${fmt(p.price,1)}</text>
+        <rect x="80" y="${y}" width="${wb}" height="${bh}" fill="#ef5b6c" opacity="0.82"/>
+        <rect x="${80+wb}" y="${y}" width="${wa}" height="${bh}" fill="#22c592" opacity="0.82"/>`;
+    }).join('')}
+    <text x="80" y="12" fill="#ef5b6c" font-size="9.5">■ Bid Vol</text>
+    <text x="145" y="12" fill="#22c592" font-size="9.5">■ Ask Vol</text>
+    <text x="220" y="12" fill="#f0b44c" font-size="9.5">POC ${fmt(s.session_poc)}</text>
+  </svg>`;
+
+  // Absorptions table
+  document.getElementById('absTbl').innerHTML=(j.absorptions||[]).length
+    ? `<thead><tr><th>Time</th><th>Type</th><th class="num">Px</th><th class="num">Vol</th><th class="num">Delta</th></tr></thead><tbody>${
+      j.absorptions.map(a=>`<tr style="cursor:pointer" onclick="showBarByTime('${a.ts}')"><td><strong>${a.ts}</strong></td><td><span class="badge ${a.type.includes('BUY')?'bull':a.type.includes('SELL')?'bear':'amb'}">${a.type}</span></td><td class="num">${fmt(a.price)}</td><td class="num">${fmt(a.vol,0)}</td><td class="num ${a.delta>=0?'pos':'neg'}">${sfmt(a.delta)}</td></tr>`).join('')
+    }</tbody>`
+    : '<tbody><tr><td class="sub">No extreme whale absorption bars flagged this session.</td></tr></tbody>';
+
+  // Recent bars selector
+  const rec=[...bars].slice(-25).reverse();
+  document.getElementById('barsTbl').innerHTML=`<thead><tr><th>Time</th><th class="num">Close</th><th class="num">Vol</th><th class="num">Delta</th><th class="num">POC</th></tr></thead><tbody>${
+    rec.map(b=>`<tr style="cursor:pointer" onclick="showBarByTime('${b.time}')"><td><strong>${b.time}</strong></td><td class="num">${fmt(b.c)}</td><td class="num">${fmt(b.vol,0)}</td><td class="num ${b.delta>=0?'pos':'neg'}">${sfmt(b.delta)}</td><td class="num amb">${fmt(b.poc)}</td></tr>`).join('')
+  }</tbody>`;
+
+  if(bars.length) showBar(bars[bars.length-1]);
+}
+
+function showBarByTime(t){
+  const b=(DATA?.bars||[]).find(x=>x.time===t);
+  if(b) showBar(b);
+}
+function showBar(b){
+  document.getElementById('barTimeLbl').textContent=`${b.time} (Δ ${sfmt(b.delta)} · Vol ${fmt(b.vol,0)})`;
+  document.getElementById('ladderTbl').innerHTML=`<thead><tr><th class="num">Bid Qty (Sell)</th><th class="num">Price</th><th class="num">Ask Qty (Buy)</th><th class="num">Imb</th></tr></thead><tbody>${
+    (b.levels||[]).map(lv=>{
+      const isPoc=Number(lv.price)===Number(b.poc);
+      const buyImb=lv.a>0 && lv.a>=Math.max(130,lv.b*3);
+      const sellImb=lv.b>0 && lv.b>=Math.max(130,lv.a*3);
+      return `<tr class="${isPoc?'poc-row':''}"><td class="num ${sellImb?'imb-sell neg':''}">${fmt(lv.b,0)}</td><td class="num"><strong>${fmt(lv.price)}</strong>${isPoc?' ★':''}</td><td class="num ${buyImb?'imb-buy pos':''}">${fmt(lv.a,0)}</td><td class="num">${buyImb?'<span class="pos">BUY 3×</span>':sellImb?'<span class="neg">SELL 3×</span>':'—'}</td></tr>`;
+    }).join('')
+  }</tbody>`;
+}
+
+loadFP(0);
+</script>
+</body>
+</html>
