@@ -148,6 +148,7 @@ def _evaluate_signal_and_pick_contract(con: duckdb.DuckDBPyConnection, cfg: dict
     reg = con.execute("SELECT * FROM market_regime_latest").df().iloc[0].to_dict() if "market_regime_latest" in tbls else {}
     ivr = con.execute("SELECT * FROM india_vix_iv_rank").df().iloc[0].to_dict() if "india_vix_iv_rank" in tbls else {}
     futs = con.execute("SELECT * FROM futures_term_struct LIMIT 1").df().iloc[0].to_dict() if "futures_term_struct" in tbls else {}
+    fp = con.execute("SELECT * FROM footprint_summary_latest LIMIT 1").df().iloc[0].to_dict() if "footprint_summary_latest" in tbls else {}
     opts = con.execute("SELECT strike, ce_ltp, pe_ltp, ce_oi, pe_oi, ce_delta, pe_delta FROM option_chain_gex ORDER BY strike").df() if "option_chain_gex" in tbls else pd.DataFrame()
     ms = json.loads((DATA_DIR / "microstructure" / "microstructure_summary.json").read_text(encoding="utf-8"))
     expiry = ms["layer_5_options_greeks_gex"]["expiry_date"]
@@ -207,6 +208,29 @@ def _evaluate_signal_and_pick_contract(con: duckdb.DuckDBPyConnection, cfg: dict
         "gate": "Multi-Factor Confluence (≥2 of 3 aligned)",
         "passed": side is not None,
         "detail": f"Score {score:+d} → {side or 'NO_EDGE'} ({'; '.join(reasons)})",
+    })
+
+    # Gate 5: Order-Flow Footprint Confluence (CVD + Stacked Imbalance Zones + Absorption)
+    fp_bias = str(fp.get("orderflow_bias") or "UNAVAILABLE").upper()
+    if fp and side:
+        fp_conflict = (side == "CE" and fp_bias == "BEARISH") or (side == "PE" and fp_bias == "BULLISH")
+        fp_ok = not fp_conflict
+        fp_sl = fp.get("sl_long") if side == "CE" else fp.get("sl_short")
+        fp_detail = (
+            f"{fp.get('symbol')} bias={fp_bias} · CVD {int(fp.get('final_cvd') or 0):+,} · "
+            f"Zones +{int(fp.get('stacked_buy_zones') or 0)}/-{int(fp.get('stacked_sell_zones') or 0)} · "
+            f"Fut SL {fp_sl}"
+        )
+    elif fp:
+        fp_ok = True
+        fp_detail = f"{fp.get('symbol')} bias={fp_bias} · CVD {int(fp.get('final_cvd') or 0):+,} (waiting for direction)"
+    else:
+        fp_ok = True
+        fp_detail = "Footprint snapshot pending (open /footprint to refresh)"
+    gates.append({
+        "gate": "Footprint Order-Flow Gate (Blocks counter-flow buys)",
+        "passed": fp_ok,
+        "detail": fp_detail,
     })
 
     proposal = None

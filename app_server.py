@@ -266,8 +266,21 @@ def view_footprint() -> FileResponse:
 def api_footprint(
     underlying: str = Query("NIFTY", max_length=25),
     month_offset: int = Query(0, ge=0, le=2),
+    tf: str = Query("5m", max_length=6),
+    mode: str = Query("time", max_length=12),
+    rev_pts: float = Query(15.0, ge=1.0, le=200.0),
+    imb_ratio: float = Query(3.0, ge=1.5, le=10.0),
 ) -> JSONResponse:
-    return JSONResponse(footprint_engine.fetch_footprint(underlying, month_offset=month_offset))
+    return JSONResponse(
+        footprint_engine.fetch_footprint(
+            underlying,
+            month_offset=month_offset,
+            tf=tf,
+            mode=mode,
+            rev_pts=rev_pts,
+            imb_ratio=imb_ratio,
+        )
+    )
 
 
 @app.get("/api/charts-bundle")
