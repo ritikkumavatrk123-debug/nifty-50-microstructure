@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Kautilya · Profit Desk (NIFTY 50 Option Buying)</title>
+<link rel="stylesheet" href="/static/kautilya.css"/>
+<style>
+  body{margin:0;padding:14px 18px 42px;background:var(--k-bg);color:var(--k-text);font-family:var(--k-font)}
+  .wrap{max-width:1520px;margin:0 auto}
+  .banner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 18px;border-radius:12px;border:1px solid var(--k-border);margin-bottom:12px;background:linear-gradient(135deg,#0f172a,#111b33)}
+  .banner.ready-ce{border-color:rgba(34,197,146,.65);background:linear-gradient(135deg,rgba(16,185,129,.16),#0f172a)}
+  .banner.ready-pe{border-color:rgba(239,91,108,.65);background:linear-gradient(135deg,rgba(239,68,68,.16),#0f172a)}
+  .banner.halted{border-color:rgba(245,158,11,.7);background:linear-gradient(135deg,rgba(245,158,11,.15),#0f172a)}
+  .dec-pill{font-size:1.25rem;font-weight:900;letter-spacing:-.01em}
+  .sub{font-size:.73rem;color:var(--k-muted);margin-top:3px}
+  .mode-tag{font-size:.66rem;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(240,180,76,.18);color:#fbbf24;border:1px solid rgba(240,180,76,.4);margin-left:8px;vertical-align:middle}
+  .ctrl{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .btn{background:var(--k-s2);border:1px solid var(--k-border);color:var(--k-text);border-radius:7px;padding:7px 12px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:#4f8cff}
+  .btn.pri{background:linear-gradient(135deg,#4f8cff,#2bd4e8);color:#06101f;border:none}
+  .btn.bull{background:linear-gradient(135deg,#10b981,#22c592);color:#041b13;border:none}
+  .btn.bear{background:linear-gradient(135deg,#ef4444,#f87171);color:#fff;border:none}
+  .btn.warn{background:rgba(245,158,11,.18);color:#fbbf24;border-color:rgba(245,158,11,.5)}
+  select,input{background:var(--k-s2);border:1px solid var(--k-border);color:var(--k-text);border-radius:6px;padding:5px 8px;font-size:.75rem;font-weight:700}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-bottom:12px}
+  .kpi{background:var(--k-s1);border:1px solid var(--k-border);border-radius:11px;padding:10px 13px}
+  .kpi .l{font-size:.63rem;text-transform:uppercase;letter-spacing:.05em;color:var(--k-muted)}
+  .kpi .v{font-size:1.18rem;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+  .kpi .h{font-size:.67rem;color:var(--k-muted);margin-top:2px}
+  .pos{color:var(--k-pos)} .neg{color:var(--k-neg)} .amb{color:var(--k-warn)}
+
+  .grid-main{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:12px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  @media(max-width:1050px){.grid-main,.grid-2{grid-template-columns:1fr}}
+  .panel{background:var(--k-s1);border:1px solid var(--k-border);border-radius:12px;padding:13px 15px;margin-bottom:12px}
+  .panel h2{margin:0 0 10px;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+  .layer{display:grid;grid-template-columns:200px 1fr 78px;gap:8px;align-items:center;padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.05);font-size:.75rem}
+  .layer:last-child{border-bottom:none}
+  .badge{padding:2px 8px;border-radius:999px;font-size:.65rem;font-weight:800;text-align:center}
+  .badge.bull{background:var(--k-pos-bg);color:var(--k-pos)}
+  .badge.bear{background:var(--k-neg-bg);color:var(--k-neg)}
+  .badge.amb{background:var(--k-warn-bg);color:var(--k-warn)}
+  .badge.neu{background:rgba(148,163,184,.16);color:#cbd5e1}
+
+  .meter{height:10px;border-radius:999px;background:#111a2e;overflow:hidden;border:1px solid var(--k-border);margin:6px 0 4px}
+  .meter-fill{height:100%;transition:width .35s ease}
+  .tkt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+  .tkt-box{background:var(--k-s2);border:1px solid var(--k-border);border-radius:8px;padding:8px 10px}
+  .tkt-box .l{font-size:.62rem;text-transform:uppercase;color:var(--k-muted)}
+  .tkt-box .v{font-size:.98rem;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+  .blk-list{margin:8px 0 0;padding:8px 11px;border-radius:8px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);font-size:.72rem;color:#fde68a}
+  .cfg-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end}
+  .cfg-row label{display:flex;flex-direction:column;gap:3px;font-size:.65rem;color:var(--k-muted);text-transform:uppercase}
+
+  .twrap{overflow:auto;max-height:290px}
+  table{width:100%;border-collapse:collapse;font-size:.73rem}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--k-border);white-space:nowrap}
+  th{background:var(--k-s2);color:var(--k-muted);position:sticky;top:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  svg{width:100%;height:auto;display:block;background:#070c1a;border-radius:9px;border:1px solid var(--k-border)}
+  .disc{font-size:.68rem;color:var(--k-muted);padding:8px 12px;border-radius:8px;background:rgba(148,163,184,.06);border:1px solid var(--k-border);margin-top:8px}
+  .pos-bar{position:relative;height:14px;background:#111a2e;border-radius:999px;border:1px solid var(--k-border);margin:10px 0}
+  .pos-pin{position:absolute;top:-3px;width:4px;height:20px;border-radius:3px;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- MASTER DECISION BANNER -->
+  <div class="banner" id="decBanner">
+    <div>
+      <div class="dec-pill" id="decTitle">LOADING DECISION ENGINE... <span class="mode-tag">PAPER MODE · SAFE</span></div>
+      <div class="sub" id="decSub">Aligning all 7 market, ML, options, institutional &amp; live Bid × Ask footprint layers...</div>
+    </div>
+    <div class="ctrl">
+      <button class="btn pri" onclick="runCycle(false)">↻ Scan All 7 Layers</button>
+      <button class="btn bull" id="execBtn" onclick="runCycle(true, false)">⚡ Auto-Trade (If Ready)</button>
+      <button class="btn warn" onclick="toggleKill()" id="killBtn">🛑 Kill-Switch: OFF</button>
+      <button class="btn" onclick="openTV()" style="border-color:rgba(79,140,255,.5);color:#93c5fd">📺 Footprint Chart</button>
+    </div>
+  </div>
+
+  <!-- LIVE P&L & RISK METRICS -->
+  <div class="kpis" id="kpis"></div>
+
+  <!-- CONFLUENCE RADAR + EXACT TRADE TICKET -->
+  <div class="grid-main">
+    <div class="panel">
+      <h2>
+        <span>7-Layer Live Decision Matrix</span>
+        <span id="convTag" class="badge neu">—</span>
+      </h2>
+      <div class="meter"><div class="meter-fill" id="convBar" style="width:0%;background:#4f8cff"></div></div>
+      <div id="layersBox"></div>
+      <div id="blocksBox"></div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span>Exact Option-Buying Trade Ticket</span>
+        <span id="rrBadge" class="badge amb">FY 2026–27 Net-of-Cost</span>
+      </h2>
+      <div id="ticketBox"><div class="sub">Computing optimal ATM contract, stop-loss, breakeven lock &amp; FY 2026–27 STT...</div></div>
+      <div style="margin-top:10px;border-top:1px solid var(--k-border);padding-top:10px">
+        <div style="font-size:.69rem;font-weight:800;color:#93c5fd;margin-bottom:6px">CUSTOM CAPITAL, RISK &amp; BROKER SETTINGS</div>
+        <div class="cfg-row">
+          <label>Capital (₹)<input id="cfgCap" type="number" step="5000" min="10000"/></label>
+          <label>Risk / Trade %<input id="cfgRisk" type="number" step="0.25" min="0.5" max="3"/></label>
+          <label>Min Net R:R<input id="cfgRR" type="number" step="0.1" min="1.1" max="4"/></label>
+          <label>Broker
+            <select id="cfgBroker">
+              <option value="Flattrade">Flattrade (₹0)</option>
+              <option value="Shoonya">Shoonya (₹5)</option>
+              <option value="Kotak Neo (Trade Free)">Kotak Neo (₹10)</option>
+              <option value="Zerodha">Zerodha (₹20)</option>
+              <option value="Dhan">Dhan (₹20)</option>
+              <option value="Angel One">Angel One (₹20)</option>
+              <option value="Groww">Groww (₹20)</option>
+            </select>
+          </label>
+          <label>Auto-Trail &amp; Exit
+            <select id="cfgAuto">
+              <option value="true">ON (Smart Lock)</option>
+              <option value="false">OFF (Manual)</option>
+            </select>
+          </label>
+          <button class="btn pri" onclick="saveCfg()">Save Rules</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPEN POSITION LIVE MONITOR + EQUITY CURVE -->
+  <div class="grid-2">
+    <div class="panel">
+      <h2>
+        <span>Open Position Monitor (Dynamic Trader Brain)</span>
+        <span class="sub">Breakeven @ +0.8R · Trail 65% @ +1.2R · Early Exit on Flow Flip</span>
+      </h2>
+      <div id="openBox"><div class="sub">No open position — capital protected in cash.</div></div>
+    </div>
+    <div class="panel">
+      <h2>
+        <span>Cumulative Net P&amp;L Equity Curve (After STT &amp; Slippage)</span>
+        <span id="eqMeta" class="sub"></span>
+      </h2>
+      <div id="eqSvg"></div>
+    </div>
+  </div>
+
+  <!-- COMPLETE TRADE JOURNAL + DECISION AUDIT LOG -->
+  <div class="grid-2">
+    <div class="panel">
+      <h2><span>Complete Paper Trade Journal (All Real Charges Deducted)</span></h2>
+      <div class="twrap"><table id="jrnTbl"></table></div>
+    </div>
+    <div class="panel">
+      <h2><span>Trader Decision Audit Log (Why Entered / Skipped / Exited)</span></h2>
+      <div class="twrap"><table id="logTbl"></table></div>
+    </div>
+  </div>
+
+  <div class="disc">
+    <strong>Transparency &amp; Risk Disclaimer:</strong> Runs strictly in <strong>PAPER_ONLY</strong> simulation mode — zero autonomous real-money broker orders are placed. No system can guarantee zero losses; real profitability comes from strict Stop-Losses, skipping low-edge chop, locking breakeven/trailing gains early when order-flow flips, and enforcing positive Net R:R after exact FY 2026–27 Finance Act STT (0.15% sell), exchange charges, IPFT, GST, stamp duty &amp; slippage. <em>Analytical/educational decision-support only — NOT SEBI-registered investment advice.</em>
+  </div>
+</div>
+
+<script>
+const inr=(n,d=0)=>n==null||isNaN(n)?'—':(n<0?'-₹':'₹')+Math.abs(Number(n)).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sinr=(n,d=0)=>n==null||isNaN(n)?'—':(n>0?'+₹':n<0?'-₹':'₹')+Math.abs(Number(n)).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+let STATE=null;
+let autoTimer=null;
+
+function openTV(){
+  const url='/tv?symbol=NIFTY50&tf=5m&ctype=footprint';
+  if(window.parent && window.parent!==window && typeof window.parent.goNav==='function') window.parent.goNav(url);
+  else location.href=url;
+}
+
+async function loadState(){
+  const j=await (await fetch('/api/trader/status')).json();
+  STATE=j;
+  renderAll(j);
+}
+
+async function runCycle(execIfReady=false, manualOverride=false){
+  const j=await (await fetch('/api/trader/cycle',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({execute_if_ready:execIfReady, manual_override:manualOverride})
+  })).json();
+  STATE=j;
+  renderAll(j);
+  if(j.entered_trade_id) alert('Paper trade opened: '+j.entered_trade_id);
+}
+
+async function closeNow(tid){
+  const j=await (await fetch('/api/trader/close',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({trade_id:tid, reason:'MANUAL_PROFIT_BOOK'})
+  })).json();
+  if(j.ok) loadState();
+  else alert(j.error||'Failed to close');
+}
+
+async function saveCfg(){
+  const body={
+    capital_rs:Number(document.getElementById('cfgCap').value),
+    risk_pct:Number(document.getElementById('cfgRisk').value),
+    min_net_rr:Number(document.getElementById('cfgRR').value),
+    broker:document.getElementById('cfgBroker').value,
+    auto_manage:document.getElementById('cfgAuto').value==='true',
+  };
+  await fetch('/api/trader/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  loadState();
+}
+
+async function toggleKill(){
+  const cur=Boolean(STATE?.config?.kill_switch);
+  await fetch('/api/trader/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kill_switch:!cur})});
+  loadState();
+}
+
+function renderAll(j){
+  const c=j.config, s=j.stats, ev=j.evaluation;
+  // Populate settings
+  document.getElementById('cfgCap').value=c.capital_rs;
+  document.getElementById('cfgRisk').value=c.risk_pct;
+  document.getElementById('cfgRR').value=c.min_net_rr;
+  document.getElementById('cfgBroker').value=c.broker;
+  document.getElementById('cfgAuto').value=String(Boolean(c.auto_manage));
+  document.getElementById('killBtn').textContent=c.kill_switch?'🛑 Kill-Switch: ON (HALTED)':'🛑 Kill-Switch: OFF';
+
+  // Decision banner
+  const b=document.getElementById('decBanner');
+  b.className='banner';
+  let titleTxt='';
+  if(s.halted_reason){ b.classList.add('halted'); titleTxt=`HALTED · ${s.halted_reason}`; }
+  else if(s.open_count>0){ b.classList.add(j.open_positions[0].side==='CE'?'ready-ce':'ready-pe'); titleTxt=`ACTIVE ${j.open_positions[0].side} TRADE · DYNAMIC TRADER MONITORING`; }
+  else if(ev.decision==='READY_BUY_CE'){ b.classList.add('ready-ce'); titleTxt=`🚀 READY: BUY ${ev.ticket?.instrument||'NIFTY CE'}`; }
+  else if(ev.decision==='READY_BUY_PE'){ b.classList.add('ready-pe'); titleTxt=`🔻 READY: BUY ${ev.ticket?.instrument||'NIFTY PE'}`; }
+  else { titleTxt=`WAIT · PROTECT CAPITAL (${ev.bias})`; }
+  document.getElementById('decTitle').innerHTML=`${titleTxt} <span class="mode-tag">PAPER ONLY · SAFE</span>`;
+  document.getElementById('decSub').textContent=`${ev.summary} · Updated ${ev.evaluated_at}`;
+
+  // KPIs
+  document.getElementById('kpis').innerHTML=[
+    ['Account Equity', inr(s.equity_now_rs), `Start ${inr(s.capital_start_rs)}`, s.total_net_pnl_rs>=0?'pos':'neg'],
+    ['Total Net P&L', sinr(s.total_net_pnl_rs), `Realized ${sinr(s.realized_net_pnl_rs)} · Open ${sinr(s.unrealized_net_pnl_rs)}`, s.total_net_pnl_rs>=0?'pos':'neg'],
+    ['Today Net P&L', sinr(s.day_net_pnl_rs), `Daily Cap -${inr(s.daily_loss_cap_rs)} · ${s.trades_today}/${c.max_trades_per_day} trades`, s.day_net_pnl_rs>=0?'pos':'neg'],
+    ['Win Rate / PF', `${s.win_rate_pct}% / ${s.profit_factor}`, `${s.win_count}W · ${s.loss_count}L (${s.total_closed} closed)`, s.profit_factor>=1.5?'pos':(s.total_closed?'amb':'')],
+    ['Avg Win / Loss', `${inr(s.avg_win_rs)} / ${inr(s.avg_loss_rs)}`, `Max DD ${inr(s.max_drawdown_rs)}`, ''],
+    ['STT + Fees Paid', inr(s.total_drag_paid_rs,2), `${c.broker} · FY 2026–27 rates`, 'amb'],
+  ].map(([l,v,h,cl])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${cl}">${v}</div><div class="h">${h}</div></div>`).join('');
+
+  // Conviction meter & 7 layers
+  const ct=document.getElementById('convTag');
+  ct.textContent=`${ev.bias} · ${ev.conviction_score}/100`;
+  ct.className='badge '+(ev.side==='CE'?'bull':ev.side==='PE'?'bear':'neu');
+  const cb=document.getElementById('convBar');
+  cb.style.width=`${Math.min(100,ev.conviction_score)}%`;
+  cb.style.background=ev.side==='CE'?'#22c592':(ev.side==='PE'?'#ef5b6c':'#64748b');
+
+  document.getElementById('layersBox').innerHTML=(ev.layers||[]).map(ly=>{
+    const bc=ly.vote==='BULL'||ly.vote==='READY'?'bull':(ly.vote==='BEAR'||ly.vote==='BLOCK'?'bear':'amb');
+    return `<div class="layer"><div><strong>${ly.layer}</strong> <span class="sub">(${ly.weight}%)</span></div><div style="color:#cbd5e1">${ly.reading}</div><span class="badge ${bc}">${ly.vote}</span></div>`;
+  }).join('');
+
+  document.getElementById('blocksBox').innerHTML=(ev.blocks||[]).length
+    ? `<div class="blk-list"><strong>Protection Guards Active (${ev.blocks.length}):</strong><br/>• ${ev.blocks.join('<br/>• ')}</div>`
+    : `<div class="blk-list" style="background:rgba(34,197,146,.1);border-color:rgba(34,197,146,.4);color:#a7f3d0"><strong>All Profit &amp; Risk Gates PASSED!</strong> Trade ticket is ready for disciplined execution.</div>`;
+
+  // Trade Ticket
+  const t=ev.ticket;
+  if(!t){
+    document.getElementById('ticketBox').innerHTML='<div class="sub">No directional option edge right now — holding 100% cash.</div>';
+  } else {
+    document.getElementById('rrBadge').textContent=`Net R:R 1:${t.net_rr} (${t.broker})`;
+    document.getElementById('ticketBox').innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <strong style="font-size:1.02rem;color:#fff">${t.instrument} <span class="sub">(${t.qty} qty · 1 lot)</span></strong>
+        <span class="badge ${t.side==='CE'?'bull':'bear'}">LOT COST ${inr(t.lot_cost_rs)}</span>
+      </div>
+      <div class="tkt-grid">
+        <div class="tkt-box"><div class="l">Entry LTP</div><div class="v">₹${t.entry_ltp}</div></div>
+        <div class="tkt-box"><div class="l">Hard Stop-Loss</div><div class="v neg">₹${t.initial_sl} <span class="sub">(-${t.sl_pts})</span></div></div>
+        <div class="tkt-box"><div class="l">Profit Target</div><div class="v pos">₹${t.target_price} <span class="sub">(+${t.tgt_pts})</span></div></div>
+        <div class="tkt-box"><div class="l">Breakeven Lock</div><div class="v amb">₹${t.breakeven_px} <span class="sub">(+${t.be_pts})</span></div></div>
+        <div class="tkt-box"><div class="l">Net Win (after STT)</div><div class="v pos">+${inr(t.net_win_rs)}</div></div>
+        <div class="tkt-box"><div class="l">Net Loss (incl. drag)</div><div class="v neg">-${inr(t.net_loss_rs)}</div></div>
+      </div>
+      <div class="sub"><strong>Exact Trigger:</strong> ${t.fut_trigger_note} · Futures Invalidation: <b>${t.fut_invalidation}</b></div>
+      <div class="sub" style="margin-top:4px"><strong>FY 2026–27 Drag Breakdown:</strong> STT ₹${t.stt_rs} · Brokerage ₹${t.brokerage_rs} · Slippage ₹${t.slippage_rs} · Total Drag <b>₹${t.drag_win_rs}</b></div>
+      <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">
+        <button class="btn ${t.side==='CE'?'bull':'bear'}" onclick="runCycle(true, true)" title="Opens simulated paper position ignoring market-closed guard for testing">📝 Test Paper Entry (${t.side})</button>
+        <span class="sub" style="align-self:center">(Paper simulation only — never places real orders)</span>
+      </div>`;
+  }
+
+  // Open Position Monitor
+  const op=j.open_positions||[];
+  if(!op.length){
+    document.getElementById('openBox').innerHTML='<div class="sub">No active trade open. Waiting for high-conviction edge with ≥4/5 heavyweight alignment.</div>';
+  } else {
+    const r=op[0];
+    const span=Math.max(1, r.target_price-r.initial_sl);
+    const pct=Math.max(0,Math.min(100,((r.current_ltp-r.initial_sl)/span)*100));
+    const slPct=Math.max(0,Math.min(100,((r.active_sl-r.initial_sl)/span)*100));
+    const bePct=Math.max(0,Math.min(100,((r.breakeven_px-r.initial_sl)/span)*100));
+    document.getElementById('openBox').innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <strong style="color:#fff">${r.instrument}</strong>
+        <span class="badge ${r.net_pnl_rs>=0?'bull':'bear'}">NET ${sinr(r.net_pnl_rs,2)} (${r.r_multiple>=0?'+':''}${r.r_multiple}R)</span>
+      </div>
+      <div class="tkt-grid">
+        <div class="tkt-box"><div class="l">Entry / Live / Peak</div><div class="v">₹${r.entry_ltp} / ₹${r.current_ltp} / ₹${r.peak_ltp}</div></div>
+        <div class="tkt-box"><div class="l">Active SL (${r.sl_stage})</div><div class="v amb">₹${r.active_sl}</div></div>
+        <div class="tkt-box"><div class="l">Target</div><div class="v pos">₹${r.target_price}</div></div>
+      </div>
+      <div class="pos-bar">
+        <div class="pos-pin" style="left:${slPct}%;background:#fbbf24" title="Active SL"></div>
+        <div class="pos-pin" style="left:${bePct}%;background:#60a5fa" title="Breakeven"></div>
+        <div class="pos-pin" style="left:${pct}%;background:#22c592;width:6px" title="Live LTP"></div>
+      </div>
+      <div class="sub">${r.trader_note||''}</div>
+      <div style="margin-top:9px;display:flex;gap:8px">
+        <button class="btn warn" onclick="closeNow('${r.trade_id}')">💰 Close Now &amp; Book P&amp;L</button>
+        <button class="btn" onclick="runCycle(false)">↻ Update Trail / Check Flow Flip</button>
+      </div>`;
+  }
+
+  // Equity Curve SVG
+  const curve=s.equity_curve||[];
+  const vals=curve.map(x=>x.equity);
+  const mn=Math.min(...vals)-200, mx=Math.max(...vals)+200;
+  const W=580, H=175, pad=46;
+  const sx=i=>pad+(i/Math.max(1,curve.length-1))*(W-2*pad);
+  const sy=v=>H-22-((v-mn)/Math.max(1,mx-mn))*(H-44);
+  const pts=curve.map((x,i)=>`${sx(i).toFixed(1)},${sy(x.equity).toFixed(1)}`).join(' ');
+  const cl=s.total_net_pnl_rs>=0?'#22c592':'#ef5b6c';
+  document.getElementById('eqMeta').textContent=`${curve.length-1} closed trade(s)`;
+  document.getElementById('eqSvg').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+    <line x1="${pad}" y1="${sy(s.capital_start_rs)}" x2="${W-pad}" y2="${sy(s.capital_start_rs)}" stroke="#334155" stroke-dasharray="3,3"/>
+    <polyline points="${pts}" fill="none" stroke="${cl}" stroke-width="2.4"/>
+    ${curve.map((x,i)=>`<circle cx="${sx(i).toFixed(1)}" cy="${sy(x.equity).toFixed(1)}" r="3.2" fill="${cl}"/>`).join('')}
+    <text x="${pad}" y="14" fill="${cl}" font-size="10">Equity ${inr(s.equity_now_rs)} (Net ${sinr(s.total_net_pnl_rs)})</text>
+    <text x="${pad-6}" y="${sy(s.capital_start_rs)+3}" fill="#64748b" font-size="8.5" text-anchor="end">${inr(s.capital_start_rs)}</text>
+  </svg>`;
+
+  // Journal table
+  const jr=j.journal||[];
+  document.getElementById('jrnTbl').innerHTML=jr.length
+    ? `<thead><tr><th>ID</th><th>Contract</th><th>Status</th><th class="num">Entry</th><th class="num">Exit/LTP</th><th class="num">Drag</th><th class="num">Net P&amp;L</th><th>Reason</th></tr></thead><tbody>${
+      jr.map(r=>`<tr><td>${r.trade_id}</td><td><strong>${r.instrument}</strong></td><td><span class="badge ${r.status==='OPEN'?'amb':(r.net_pnl_rs>=0?'bull':'bear')}">${r.status}</span></td><td class="num">₹${r.entry_ltp}</td><td class="num">₹${r.exit_ltp||r.current_ltp}</td><td class="num">₹${Number(r.total_drag_rs||0).toFixed(0)}</td><td class="num ${r.net_pnl_rs>=0?'pos':'neg'}"><strong>${sinr(r.net_pnl_rs)}</strong></td><td>${r.exit_reason||r.sl_stage||'—'}</td></tr>`).join('')
+    }</tbody>`
+    : '<tbody><tr><td class="sub">No paper trades yet — capital 100% intact.</td></tr></tbody>';
+
+  // Decisions audit log
+  const dl=j.decisions_log||[];
+  document.getElementById('logTbl').innerHTML=dl.length
+    ? `<thead><tr><th>Time</th><th>Decision</th><th class="num">Score</th><th>Reasoning</th></tr></thead><tbody>${
+      dl.map(x=>`<tr><td>${x.ts.slice(0,17)}</td><td><span class="badge ${x.decision.includes('ENTER')||x.decision.includes('READY')?'bull':(x.decision.includes('SKIP')||x.decision.includes('WAIT')?'amb':'neu')}">${x.decision}</span></td><td class="num">${x.score}</td><td style="white-space:normal;min-width:220px">${x.summary}</td></tr>`).join('')
+    }</tbody>`
+    : '<tbody><tr><td class="sub">Click "Scan All 7 Layers" to log first decision.</td></tr></tbody>';
+}
+
+loadState();
+autoTimer=setInterval(loadState, 30000);
+</script>
+</body>
+</html>

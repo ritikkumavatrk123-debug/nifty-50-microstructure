@@ -26,11 +26,12 @@ from typing import Any
 
 import duckdb
 import uvicorn
-from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import Body, FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 import alerts_notifier
+import auto_trader_engine
 import cost_and_sizing
 import deriv_charts
 import footprint_engine
@@ -379,6 +380,41 @@ def api_scalper_config(payload: dict[str, Any]) -> JSONResponse:
 @app.post("/api/scalper/scan")
 def api_scalper_scan(execute: bool = Query(False)) -> JSONResponse:
     return JSONResponse(option_scalper.scan_and_paper_execute(force_preview_only=not execute))
+
+
+@app.get("/trader", response_class=FileResponse)
+def view_trader_desk() -> FileResponse:
+    return _safe_file(BASE_DIR / "trader_desk.html", "text/html")
+
+
+@app.get("/api/trader/status")
+def api_trader_status() -> JSONResponse:
+    return JSONResponse(auto_trader_engine.get_dashboard_state())
+
+
+@app.post("/api/trader/config")
+def api_trader_config(payload: dict = Body(...)) -> JSONResponse:
+    return JSONResponse(auto_trader_engine.save_config(payload))
+
+
+@app.post("/api/trader/cycle")
+def api_trader_cycle(payload: dict = Body(default={})) -> JSONResponse:
+    return JSONResponse(
+        auto_trader_engine.run_cycle(
+            execute_if_ready=bool(payload.get("execute_if_ready", False)),
+            manual_override=bool(payload.get("manual_override", False)),
+        )
+    )
+
+
+@app.post("/api/trader/close")
+def api_trader_close(payload: dict = Body(...)) -> JSONResponse:
+    return JSONResponse(
+        auto_trader_engine.manual_close(
+            str(payload.get("trade_id", "")),
+            str(payload.get("reason", "MANUAL_PROFIT_BOOK")),
+        )
+    )
 
 
 @app.get("/api/pro-desk")
@@ -822,6 +858,7 @@ def portal_home() -> HTMLResponse:
 
     <div class="grp">Desk</div>
     <button class="nav-btn active" data-url="/command-center" title="Kautilya Desk (Alt+1)"><span class="ico">⚡</span><span class="nlbl">Kautilya Desk</span></button>
+    <button class="nav-btn" data-url="/trader" title="Profit Desk (NIFTY 50 Option Buying)"><span class="ico">🎯</span><span class="nlbl">Profit Desk</span></button>
     <button class="nav-btn" data-url="/pro-desk" title="Quant Gate & Filings (Alt+2)"><span class="ico">🛡</span><span class="nlbl">Quant Gate &amp; Filings</span></button>
 
     <div class="grp">Research</div>

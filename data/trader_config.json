@@ -1,0 +1,15 @@
+{
+  "mode": "PAPER_ONLY",
+  "capital_rs": 50000.0,
+  "risk_pct": 1.5,
+  "daily_loss_cap_mult": 2.0,
+  "max_trades_per_day": 5,
+  "max_consecutive_losses": 2,
+  "min_net_rr": 1.5,
+  "min_confluence_score": 55,
+  "broker": "Flattrade",
+  "slippage_pts": 0.5,
+  "lot_size": 65,
+  "auto_manage": true,
+  "kill_switch": false
+}
