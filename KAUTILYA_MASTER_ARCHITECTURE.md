@@ -1,10 +1,10 @@
 # Kautilya Market Intelligence — Master Architecture & Complete Data Inventory
 
-**Audited Live:** `26-Dec-2026 IST` · **Repository:** `https://github.com/ritikkumavatrk123-debug/nifty-50-microstructure` (`main`) · **Single Hub URL:** `http://127.0.0.1:8080`
+**Audited Live:** `27-Dec-2026 IST` · **Repository:** `https://github.com/ritikkumavatrk123-debug/nifty-50-microstructure` (`main`) · **Single Hub URL:** `http://127.0.0.1:8080`
 
 > [!IMPORTANT]
 > **Live Totals (Verified Directly from Disk & DuckDB):**
-> **`83` DuckDB Tables** · **`71,442` Real Rows** · **`39` Python Modules** · **`10` Web Workspaces** · **`38` HTTP/WebSocket Routes** · **`9` Excel Workbooks** · **`4` Scheduled Automations** · **Zero simulated / fake / demo rows.**
+> **`91` DuckDB Tables** · **`79,256` Real Rows** · **`47` Python Modules** · **`10` Web Workspaces** · **`43+` HTTP/WebSocket Routes** · **`9` Excel Workbooks** · **`4` Scheduled Automations** · **Zero simulated / fake / demo rows.**
 
 ---
 
@@ -18,28 +18,29 @@ flowchart LR
     ARC["NSE Archives (EQUITY_L, fo_secban, combineoi.zip, fao_participant_oi)"]
     NIDX["Nifty Indices & NSDL & MSCI (Factsheet PDF, Rebalancing, FPI Flows)"]
     YF["Yahoo Finance (OHLCV, India VIX 1Y, DXY, Audited Statements, Officers)"]
+    NT["NiftyTrader SignalR v2 (1-min Bid×Ask Footprint Clusters, Dynamic Auto-Roll)"]
     NEWS["News Feeds (NewsData, Polygon, 6 RSS Feeds)"]
   end
 
-  subgraph ING["2. Python Ingestion, NLP & Math Engines (39 Modules)"]
-    FAIL["data_failover.py + live_free_stream.py"]
-    QUANT["orderbook_engine.py + microstructure_engine.py + deriv_charts.py"]
+  subgraph ING["2. Python Ingestion, NLP, Resilience & Math Engines (47 Modules)"]
+    FAIL["data_failover.py + live_free_stream.py + rate_limiter.py + upstox_stream_v3.py"]
+    QUANT["orderbook_engine.py + microstructure_engine.py + deriv_charts.py + footprint_engine.py"]
     EDGE["fetch_quant_edge.py + ingest_user_downloads.py + filings_nlp.py"]
     FUND["stock_research.py + stock_snowflake.py + stock_opinion.py + build_screener_cache.py"]
-    GATE["cost_and_sizing.py (FY26-27 STT/IPFT, Regime Gate, Attribution)"]
-    AI["ai_failover_router.py (CPU num_gpu=0: Qwen3 / DeepSeek-R1 + backups)"]
+    GATE["cost_and_sizing.py (FY26-27 STT/IPFT, Regime Gate) + option_scalper.py (6 Gates incl. Footprint)"]
+    AI["ai_failover_router.py + llm_guard.py (CPU num_gpu=0: Qwen3 / DeepSeek-R1 + backups)"]
   end
 
   subgraph STORE["3. Local Persistence Layer"]
-    DB["DuckDB (83 Tables, 71,442 Rows)"]
+    DB["DuckDB (91 Tables, 79,256 Rows — Single-Writer tick_writer.py)"]
     XLSX["9 Excel Master Workbooks"]
-    JSON["JSON State (statutory_rates, tv_user_state, shadow_weights, live_pulse)"]
+    JSON["JSON State (statutory_rates, rate_limits, scalper_config, tv_user_state, shadow_weights)"]
     CONST["KAUTILYA_CONSTITUTION.md v1.0"]
   end
 
   subgraph SERVE["4. FastAPI Hub + Hardware-Accelerated UI (Port 8080)"]
-    API["app_server.py (37 REST + 1 WebSocket /ws/chart)"]
-    UI1["/tv TradingView Canvas Studio (Lightweight Charts + Web Worker)"]
+    API["app_server.py (REST + /api/footprint + /api/scalper + /api/health + WS /ws/chart)"]
+    UI1["/tv TradingView Canvas Studio (Candles/Hollow/Bars/Area/Line + Native Canvas Footprint Bid×Ask!)"]
     UI2["/stock 5-Zone Fundamental Research + Kautilya Opinion"]
     UI3["/screener & /portfolio (Snowflake, Peer Matrix, X-Ray)"]
     UI4["/pro-desk (Regime Gate, Custom-Capital Cost Calc, Reg 30 NLP)"]
@@ -62,7 +63,7 @@ flowchart LR
 |---|---|---:|---|
 | `/` | `app_server.py` (Portal Shell) | 40 KB | Persistent sidebar, **Ctrl+K Universal Search**, **FX/Units Toggle (`₹ Cr / ₹ Lakh / $ M`)**, live Spot/GIFT/Depth/Datasets bar, background refresh buttons |
 | `/command-center` | [nifty_command_center.html](file:///d:/nifty%2050%20fno/nifty_command_center.html) | 119.8 KB | 4-tab Kautilya Desk: `NIFTY 50` 126-candle chart w/ Gamma Flip, Pillar cards, Strategist Notes, GEX/OI, Top-20 Heatmap, GIFT 5-Depth, FII/DII & Event Probs *(all charts expandable)* |
-| `/tv` | [tv_studio.html](file:///d:/nifty%2050%20fno/tv_studio.html) | 34.8 KB | **TradingView-grade HTML5 `<canvas>` Studio** (`lightweight-charts.js` v4.2.1), Web Worker `Float64Array` indicators (EMA/SMA/BB/VWAP/RSI/MACD), Options levels, Drawing tools, Alerts, Custom Script box, Dual Split `1×2`, live `/ws/chart` |
+| `/tv` | [tv_studio.html](file:///d:/nifty%2050%20fno/tv_studio.html) | Native Canvas | **TradingView-grade HTML5 `<canvas>` Studio** (`lightweight-charts.js` v4.2.1 + **native 60-FPS Canvas `Footprint (Bid × Ask)` candle type** with mouse-wheel X/Y zoom, 2D pan, pinch-zoom, crosshair pills, adaptive LOD heatmap→numbers, stacked S/R zones, POC/VAH/VAL/VWAP/GEX overlays, zero-print exhaustions & reversal mode — **no separate Footprint tab/link!**), Web Worker indicators, drawings, alerts, custom script, split `1×2`, live `/ws/chart` |
 | `/pro-desk` | [pro_desk.html](file:///d:/nifty%2050%20fno/pro_desk.html) | 15.1 KB | **Market Regime Execution Gate**, Custom-Capital **FY 2026–27 Broker Cost/STT Calculator (7 brokers)**, Multi-Index GEX (`NIFTY/BANKNIFTY/FINNIFTY`), **India VIX IV Rank**, **F&O Ban & MWPL**, Pre-Open, **SEBI Reg 30 Filings NLP**, Rebalancing & Attribution |
 | `/stock` | [stock_search.html](file:///d:/nifty%2050%20fno/stock_search.html) | 69.1 KB | **5-Zone Simply Wall St-style Fundamental Research**: Sticky Header, **5-Axis Snowflake (`/30`)**, Rewards vs Risks, **DCF Fair Value Gauge & Interactive Sandbox**, 5 Pillar Cards (Chart + 6-item Checklists), Ownership Donut, Officers, Insider/Whales, Peers, Collapsible Statements + **`⚖️ Kautilya Opinion`** + Candlesticks + Click-to-Candle Stock F&O |
 | `/screener` | [screener.html](file:///d:/nifty%2050%20fno/screener.html) | 18.8 KB | **50-Stock Nifty Screener**: 7 Presets, custom sliders, Watchlist (`localStorage`), CSV Export, **4-Stock Snowflake Overlay Peer Comparison** |
@@ -107,6 +108,10 @@ flowchart LR
 | `fo_secban` | 5 | 3 | Daily NSE F&O Ban list (`AMBUJACEM`, `BANDHANBNK`, `KAYNES`, `MANAPPURAM`, `SAIL`) |
 | `fo_mwpl_combineoi` | 218 | 10 | Daily `combineoi.zip` MWPL % utilization (parsed in RAM) |
 | `market_regime_latest` | 1 | 13 | Active Execution Gate (`PINNING` / `TREND` / `EVENT_SHOCK` / `TRANSITION`) |
+| `footprint_summary_latest` | 1 | 36 | Canonical `5m` Order-Flow Footprint snapshot (dynamic futures symbol, POC/VAH/VAL, CVD, active stacked zones, exhaustions, SL refs, order-flow bias for **Scalper Gate #5**) |
+| `scalper_paper_journal` | live | 22 | Paper-only Option Buying scalper trade journal (custom capital, FY26-27 STT/slippage, Net R:R, exit reason) |
+| `raw_ticks` / `bars_1s` / `bars_1m` | live | — | Always-on tick persistence managed by single-writer `tick_writer.py` (30D raw ticks, permanent bars) |
+| `llm_usage` / `llm_cache` / `llm_job_queue` | live | — | Guarded AI quota/cache/queue tables (`llm_guard.py`) |
 | `risk_rules_50k` | 10 | 4 | Core 10-rule risk checklist |
 | `option_candidates_50k` | 26 | 18 | Screened long option candidates & stop levels |
 | `debit_spreads_50k` | 4 | 11 | Defined-risk debit spreads with net R:R & theta savings |
@@ -176,7 +181,8 @@ flowchart LR
   - `GET /api/charts-bundle`, `GET /api/deriv-chart`
   - `GET /api/screener`, `GET /api/compare`
   - `GET /api/pro-desk`, `GET /api/cost-calc`
-  - `GET /api/tv/candles`, `GET /api/tv/state`, `POST /api/tv/state`
+  - `GET /api/tv/candles`, `GET /api/tv/state`, `POST /api/tv/state`, **`GET /api/footprint`** *(internal feed for `/tv` Footprint candle type — NO separate HTML page/tab)*
+  - `GET /api/scalper/status`, `POST /api/scalper/config`, `POST /api/scalper/scan`, `GET /api/health`
 - **Real-Time Streaming (1):** `WS /ws/chart`
 - **Static & Downloads (2):** `GET /static/{filename}`, `GET /files/{filename}`
 
@@ -186,7 +192,8 @@ flowchart LR
 
 - **Core Hub & Delivery:** `app_server.py`, `autopush_github.py`, `kautilya_9am_brief.py`
 - **Live Data & Failover:** `data_failover.py`, `live_free_stream.py`, `live_depth_poller.py`, `fetch_nifty_data.py`, `fetch_official_nse_50.py`, `fetch_gift_nifty.py`, `fetch_flows_macro.py`, `fetch_microstructure.py`, `fetch_quant_edge.py`, `fetch_fundamentals.py`
-- **Engines & Analytics:** `orderbook_engine.py`, `run_orderbook_lab.py`, `microstructure_engine.py`, `run_microstructure.py`, `deriv_charts.py`, `whale_detector.py`, `risk_desk_50k.py`, `cost_and_sizing.py`, `event_radar.py`, `filings_nlp.py`
+- **Engines & Analytics:** `orderbook_engine.py`, `run_orderbook_lab.py`, `microstructure_engine.py`, `run_microstructure.py`, `deriv_charts.py`, **`footprint_engine.py`** (v2), **`option_scalper.py`** (6-gate paper scalper), `whale_detector.py`, `risk_desk_50k.py`, `cost_and_sizing.py`, `event_radar.py`, `filings_nlp.py`
+- **Always-On Resilience:** `rate_limiter.py`, `tick_writer.py`, `llm_guard.py`, `alerts_notifier.py`, `upstox_stream_v3.py`, `test_always_on_proofs.py`
 - **Fundamental & Research:** `stock_research.py`, `stock_snowflake.py`, `stock_opinion.py`, `build_screener_cache.py`
 - **Historical & Master Builders:** `build_dataset.py`, `build_master_store.py`, `build_event_study.py`, `build_news_and_excel.py`, `build_archive_1998_2026.py`, `fill_all_gaps.py`, `ingest_user_downloads.py`, `build_command_center.py`
 - **AI Routing:** `ai_failover_router.py`, `deepseek_r1_arbiter.py`

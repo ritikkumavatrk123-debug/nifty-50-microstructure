@@ -257,12 +257,6 @@ def view_charts_terminal() -> FileResponse:
     return _safe_file(BASE_DIR / "charts_terminal.html", "text/html")
 
 
-@app.get("/footprint")
-def view_footprint():
-    from fastapi.responses import RedirectResponse
-    return RedirectResponse(url="/tv?symbol=NIFTY50&tf=5m&ctype=footprint", status_code=307)
-
-
 @app.get("/api/footprint")
 def api_footprint(
     underlying: str = Query("NIFTY", max_length=25),

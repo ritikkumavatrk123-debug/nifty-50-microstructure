@@ -52,44 +52,21 @@
   .dd-item{padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;font-size:.82rem}
   .dd-item:hover{background:rgba(41,98,255,.18)}
 
-  /* Embedded Footprint Candle Type (native inside TradingView canvas slot) */
-  .fp-pane{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;background:#0b0e14;overflow:hidden}
+  /* Embedded HTML5 Canvas Footprint Candle Type (native inside TradingView canvas slot) */
+  .fp-pane{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;background:#0b0e14;overflow:hidden;user-select:none;-webkit-user-select:none}
   .fp-pane.show{display:flex}
-  .fp-mini-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;background:#101520;border-bottom:1px solid var(--border);font-size:.71rem}
-  .fp-mini-bar .lbl{color:var(--muted);text-transform:uppercase;font-size:.62rem;letter-spacing:.04em}
-  .fp-scroll{flex:1;overflow:auto;background:#0b0e14}
-  .fp-grid{border-collapse:separate;border-spacing:0;font-size:.66rem;font-variant-numeric:tabular-nums;min-width:max-content}
-  .fp-grid th{position:sticky;top:0;z-index:3;background:#131722;color:#d1d4dc;border-bottom:1px solid #2a2e39;border-right:1px solid #1e222d;padding:5px 4px;text-align:center;cursor:pointer;min-width:86px;line-height:1.25}
-  .fp-grid th:hover{background:#1e2638}
-  .fp-grid th.px-hdr{position:sticky;left:0;z-index:5;min-width:68px;background:#10141e;border-right:2px solid #363c4e}
-  .fp-grid th.sel-col{background:rgba(41,98,255,.22);border-bottom:2px solid #2962ff}
-  .fp-grid td{border-right:1px solid #141824;border-bottom:1px solid rgba(42,46,57,.42);padding:1px 3px;text-align:center;white-space:nowrap;height:18px;vertical-align:middle}
-  .fp-grid td.px-col{position:sticky;left:0;z-index:2;background:#10141e;color:#9ca3af;font-weight:700;text-align:right;padding-right:7px;border-right:2px solid #363c4e;font-size:.65rem}
-  .fp-grid tr.poc-line td.px-col{background:rgba(255,183,77,.2);color:#ffb74d;font-weight:900}
-  .fp-grid tr.poc-line td{border-top:1px solid rgba(255,183,77,.42);border-bottom:1px solid rgba(255,183,77,.42)}
-  .fp-grid tr.va-edge td{border-top:1px dashed rgba(96,165,250,.5)}
-  .cell-in{display:flex;align-items:center;justify-content:center;gap:2px;border-radius:3px;padding:0 3px;min-height:15px}
-  .cell-body-up{box-shadow:inset 3px 0 0 #26a69a}
-  .cell-body-dn{box-shadow:inset 3px 0 0 #ef5350}
-  .cell-wick{box-shadow:inset 1px 0 0 rgba(120,123,134,.55)}
-  .cell-poc{outline:1.5px solid #ffb74d;outline-offset:-1px;background:rgba(255,183,77,.12)!important}
-  .cell-zone-buy{background:rgba(38,166,154,.12)}
-  .cell-zone-sell{background:rgba(239,83,80,.12)}
-  .b-num,.a-num{padding:0 2px;border-radius:2px;min-width:28px;display:inline-block}
-  .b-num{text-align:right;color:#d1d4dc}
-  .a-num{text-align:left;color:#d1d4dc}
-  .fsep{color:#4b5563;font-size:.6rem}
-  .imb-buy-txt{background:rgba(38,166,154,.34);color:#5eead4!important;font-weight:800}
-  .imb-sell-txt{background:rgba(239,83,80,.36);color:#fca5a5!important;font-weight:800}
-  .zero-ex{outline:1px dotted #facc15;outline-offset:-1px}
-  .fp-foot td{position:sticky;bottom:0;z-index:2;background:#131722;border-top:2px solid #2a2e39;font-weight:800;font-size:.63rem;padding:4px 3px}
-  .fp-foot td.px-col{z-index:4}
-  .fp-badge{padding:1px 6px;border-radius:999px;font-size:.63rem;font-weight:800}
+  .fp-mini-bar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:5px 9px;background:#101520;border-bottom:1px solid var(--border);font-size:.7rem;z-index:2}
+  .fp-mini-bar .lbl{color:var(--muted);text-transform:uppercase;font-size:.6rem;letter-spacing:.04em}
+  .fp-mini-bar select,.fp-mini-bar input{padding:3px 6px;font-size:.71rem}
+  .fp-cv-wrap{flex:1;position:relative;min-height:0;overflow:hidden;background:#0b0e14}
+  #fpCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+  .fp-hud{position:absolute;top:7px;left:10px;z-index:4;pointer-events:none;font-size:.71rem;display:flex;flex-wrap:wrap;gap:9px;align-items:center;text-shadow:0 1px 4px rgba(0,0,0,.95);background:rgba(11,14,20,.65);padding:3px 8px;border-radius:6px}
+  .fp-badge{padding:1px 6px;border-radius:999px;font-size:.62rem;font-weight:800}
   .fp-badge.bull{background:rgba(38,166,154,.2);color:#26a69a}
   .fp-badge.bear{background:rgba(239,83,80,.2);color:#ef5350}
   .fp-badge.amb{background:rgba(255,183,77,.2);color:#ffb74d}
   .fp-badge.neu{background:rgba(148,163,184,.16);color:#cbd5e1}
-  .fp-note{padding:4px 10px;background:#0e131d;border-top:1px solid var(--border);font-size:.64rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .fp-note{padding:3px 10px;background:#0e131d;border-top:1px solid var(--border);font-size:.63rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
   .fp-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.71rem;gap:6px}
   #fpInspectorSec{display:none}
   #fpInspectorSec.show{display:block}
@@ -176,21 +153,20 @@
                 <option value="3.0" selected>3.0×</option>
                 <option value="4.0">4.0×</option>
               </select>
-              <span class="lbl">Bars</span>
-              <select id="fpWinSel" onchange="renderFpMatrix()">
-                <option value="10">10</option>
-                <option value="14" selected>14</option>
-                <option value="20">20</option>
-                <option value="999">All</option>
-              </select>
-              <button class="tbtn" onclick="loadFootprint()" style="margin-left:auto">↻ Refresh</button>
+              <div class="sep" style="height:16px"></div>
+              <button class="tbtn" onclick="fpZoomX(1.25)" title="Zoom In (or Mouse Wheel Up)">＋</button>
+              <button class="tbtn" onclick="fpZoomX(0.8)" title="Zoom Out (or Mouse Wheel Down)">－</button>
+              <button class="tbtn active" id="fpAutoBtn" onclick="fpToggleAutoY()" title="Auto-Scale Price Axis">Auto</button>
+              <button class="tbtn" onclick="fpResetView()" title="Fit Latest Candles (R / Double-click Price Axis)">⊡ Fit</button>
+              <button class="tbtn" onclick="loadFootprint()" style="margin-left:auto">↻</button>
               <span id="fpMeta" style="color:var(--muted)"></span>
             </div>
-            <div class="fp-scroll" id="fpScroll">
-              <div id="fpMatrix" style="padding:18px;color:var(--muted)">Select Footprint candle type to load real Bid × Ask clusters...</div>
+            <div class="fp-cv-wrap" id="fpCvWrap">
+              <div class="fp-hud" id="fpHud">Select <b>Footprint (Bid × Ask)</b> to load real order-flow clusters.</div>
+              <canvas id="fpCanvas"></canvas>
             </div>
             <div class="fp-note">
-              <span><strong>Legend:</strong> Left (Bid) = Sellers Red · Right (Ask) = Buyers Green · Gold Box = Bar POC · Shaded Band = Stacked Bloc S/R Zone · Dotted Yellow = Zero-Print Exhaustion</span>
+              <span><strong>Controls:</strong> Scroll = Zoom Time · Drag = Pan · Drag/Scroll Right Axis = Zoom Price · Double-click Axis / <code>R</code> = Auto-Fit · Bid (Red) × Ask (Green)</span>
               <span id="fpKpiStrip" class="amb"></span>
             </div>
           </div>
@@ -454,10 +430,25 @@ function setChartType(t){
   }
 }
 
-// ---------- EMBEDDED FOOTPRINT CANDLE ENGINE ----------
+// ---------- NATIVE 60-FPS HTML5 CANVAS FOOTPRINT ENGINE (Zoom / Pan / Crosshair / LOD) ----------
 const fpFmt=(n,d=1)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fpSfmt=(n)=>n==null||isNaN(n)?'—':(n>0?'+':'')+Number(n).toLocaleString('en-IN',{maximumFractionDigits:0});
 const fpKfmt=n=>{const v=Number(n||0),a=Math.abs(v);return a>=1000?(v/1000).toFixed(1)+'k':String(Math.round(v));};
+
+const FP = {
+  barW: 94,         // px per candle column (smoothly zoomed 16px..180px!)
+  rightOff: 0,      // right-edge pan offset in bars
+  autoY: true,      // auto-fit visible high/low price range
+  minP: 0, maxP: 1, // current price axis bounds
+  hoverX: null, hoverY: null,
+  drag: null,       // {mode:'pan'|'yscale', sx, sy, startOff, startMin, startMax}
+  pinchDist: null,
+  raf: false,
+  STATUS: '',
+  // Layout constants
+  AXIS_R: 72,
+  AXIS_B: 66,       // includes Delta / Vol / CVD footer + time axis
+};
 
 function fpUnderlyingFromState(){
   const s = (STATE.symbol || 'NIFTY').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -472,6 +463,55 @@ function onFpModeChange(){
   document.getElementById('fpRevUnit').style.display = m==='reversal' ? '' : 'none';
   loadFootprint();
 }
+function fpToggleAutoY(){
+  FP.autoY = !FP.autoY;
+  document.getElementById('fpAutoBtn').classList.toggle('active', FP.autoY);
+  fpScheduleDraw();
+}
+function fpResetView(){
+  FP.barW = 94;
+  FP.rightOff = 0;
+  FP.autoY = true;
+  document.getElementById('fpAutoBtn').classList.toggle('active', true);
+  fpScheduleDraw();
+}
+function fpZoomX(factor, anchorPx){
+  const cv = document.getElementById('fpCanvas');
+  const W = cv.clientWidth || 800;
+  const plotW = Math.max(100, W - FP.AXIS_R);
+  const ax = anchorPx != null ? Math.min(plotW, Math.max(0, anchorPx)) : plotW;
+  const bars = STATE.fpData?.bars || [];
+  const oldW = FP.barW;
+  const newW = Math.max(16, Math.min(185, oldW * factor));
+  if (Math.abs(newW - oldW) < 0.01) return;
+  const barsFromRight = (plotW - ax) / oldW;
+  const idxAtAnchor = bars.length - 1 - FP.rightOff - barsFromRight;
+  FP.barW = newW;
+  const newBarsFromRight = (plotW - ax) / newW;
+  FP.rightOff = Math.max(-5, Math.min(Math.max(0, bars.length - 2), bars.length - 1 - idxAtAnchor - newBarsFromRight));
+  fpScheduleDraw();
+}
+function fpZoomY(factor, anchorPy){
+  const cv = document.getElementById('fpCanvas');
+  const H = cv.clientHeight || 500;
+  const plotH = Math.max(100, H - FP.AXIS_B);
+  FP.autoY = false;
+  document.getElementById('fpAutoBtn').classList.toggle('active', false);
+  const rng = Math.max(1, FP.maxP - FP.minP);
+  const ratio = anchorPy != null ? Math.max(0, Math.min(1, anchorPy / plotH)) : 0.5;
+  const anchorP = FP.maxP - ratio * rng;
+  const newRng = Math.max((STATE.fpData?.summary?.grid_step || 5) * 6, Math.min(rng * 10, rng * factor));
+  FP.maxP = anchorP + ratio * newRng;
+  FP.minP = anchorP - (1 - ratio) * newRng;
+  fpScheduleDraw();
+}
+function fpScheduleDraw(){
+  if (FP.raf) return;
+  FP.raf = true;
+  requestAnimationFrame(() => { FP.raf = false; drawFpCanvas(); });
+}
+function renderFpMatrix(){ fpScheduleDraw(); }
+
 async function loadFootprint(){
   const und = fpUnderlyingFromState();
   const mo = document.getElementById('fpMonSel').value || '0';
@@ -481,95 +521,479 @@ async function loadFootprint(){
   const rev = document.getElementById('fpRevInp').value || 15;
   const imb = document.getElementById('fpImbSel').value || 3.0;
   document.getElementById('fpSymBadge').textContent = `${und} · loading...`;
-  document.getElementById('fpMatrix').innerHTML = '<div style="padding:18px;color:var(--muted)">Loading real Bid × Ask footprint candles...</div>';
+  FP.STATUS = `Loading real ${und} footprint clusters...`;
+  fpScheduleDraw();
   try {
     const q = new URLSearchParams({underlying:und, month_offset:mo, tf, mode, rev_pts:rev, imb_ratio:imb});
     const j = await (await fetch('/api/footprint?'+q)).json();
     STATE.fpData = j;
     if (!j.summary?.available) {
       document.getElementById('fpSymBadge').textContent = `${j.symbol||und} · N/A`;
-      document.getElementById('fpMatrix').innerHTML = `<div style="padding:18px;color:var(--red)">Footprint futures data unavailable for <b>${und}</b> (${j.error||'not an F&O contract'}). Try NIFTY50, BANKNIFTY, FINNIFTY, or any F&O stock.</div>`;
-      document.getElementById('fpInsBody').innerHTML = '<span style="color:var(--muted)">Switch to an F&amp;O underlying to view order-flow.</span>';
+      FP.STATUS = `Footprint futures unavailable for ${und} (${j.error||'non-F&O'}). Try NIFTY50, BANKNIFTY, FINNIFTY, HDFCBANK, RELIANCE.`;
+      document.getElementById('fpInsBody').innerHTML = '<span style="color:var(--muted)">Switch to an F&amp;O symbol for live order-flow.</span>';
+      fpScheduleDraw();
       return;
     }
+    FP.STATUS = '';
     const s = j.summary, tp = j.trade_plan || {};
     document.getElementById('curSymLbl').textContent = s.symbol;
     document.getElementById('fpSymBadge').textContent = `${s.symbol} · ${s.mode==='reversal'?'REV '+s.rev_pts+'pt':s.timeframe}`;
     const bb = document.getElementById('fpBiasBadge');
     bb.textContent = `${tp.bias||'NEUTRAL'} (${tp.score>0?'+':''}${tp.score||0})`;
     bb.className = 'fp-badge '+(tp.bias==='BULLISH'?'bull':tp.bias==='BEARISH'?'bear':'neu');
-    document.getElementById('fpMeta').textContent = `${s.session_date} · ${s.agg_bars_count} bars · step ${s.grid_step}`;
-    document.getElementById('fpKpiStrip').textContent = `POC ${fpFmt(s.session_poc)} · VA70 [${fpFmt(s.session_val,0)}–${fpFmt(s.session_vah,0)}] · VWAP ${fpFmt(s.vwap)} · CVD ${fpSfmt(s.final_cvd)} (Buy ${s.buy_pct}%)`;
+    document.getElementById('fpMeta').textContent = `${s.session_date} · ${s.agg_bars_count} bars`;
+    document.getElementById('fpKpiStrip').textContent = `POC ${fpFmt(s.session_poc)} · VA70 [${fpFmt(s.session_val,0)}–${fpFmt(s.session_vah,0)}] · VWAP ${fpFmt(s.vwap)} · CVD ${fpSfmt(s.final_cvd)} (${s.buy_pct}%)`;
     STATE.fpSelIdx = j.bars?.length ? j.bars[j.bars.length-1].idx : null;
-    renderFpMatrix();
+    FP.rightOff = 0;
+    FP.autoY = true;
+    document.getElementById('fpAutoBtn').classList.toggle('active', true);
     renderFpInspector();
+    fpScheduleDraw();
   } catch (e) {
-    document.getElementById('fpMatrix').innerHTML = `<div style="padding:18px;color:var(--red)">Failed to load footprint: ${e.message}</div>`;
+    FP.STATUS = `Error loading footprint: ${e.message}`;
+    fpScheduleDraw();
   }
 }
 
-function renderFpMatrix(){
-  const D = STATE.fpData;
-  if (!D?.bars?.length) return;
-  const s = D.summary, step = s.grid_step || 5;
+function fpAutoFitRange(visBars, step){
+  let lo = Infinity, hi = -Infinity;
+  visBars.forEach(b => { if (b.l < lo) lo = b.l; if (b.h > hi) hi = b.h; });
+  if (!isFinite(lo) || !isFinite(hi)) return;
+  const pad = Math.max(step * 2, (hi - lo) * 0.12);
+  FP.minP = lo - pad;
+  FP.maxP = hi + pad;
+}
+
+function drawFpCanvas(){
+  const cv = document.getElementById('fpCanvas');
+  if (!cv || !document.getElementById('fpPane').classList.contains('show')) return;
+  const wrap = document.getElementById('fpCvWrap');
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  if (W < 40 || H < 40) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0b0e14';
+  ctx.fillRect(0, 0, W, H);
+
+  if (FP.STATUS || !STATE.fpData?.bars?.length) {
+    ctx.fillStyle = FP.STATUS.startsWith('Error') || FP.STATUS.includes('unavailable') ? '#ef5350' : '#9ca3af';
+    ctx.font = '600 13px -apple-system,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(FP.STATUS || 'No footprint data yet.', W / 2, H / 2);
+    return;
+  }
+
+  const D = STATE.fpData, s = D.summary, bars = D.bars;
+  const step = s.grid_step || 5;
   const disp = document.getElementById('fpDispSel').value;
-  const win = Number(document.getElementById('fpWinSel').value || 14);
-  const shown = D.bars.slice(-win);
-  const pxSet = new Set();
-  shown.forEach(b=>(b.levels||[]).forEach(lv=>pxSet.add(Number(lv.price))));
-  const prices = [...pxSet].sort((a,b)=>b-a);
-  const barMaps = shown.map(b=>{ const m=new Map(); (b.levels||[]).forEach(lv=>m.set(Number(lv.price), lv)); return m; });
-  const activeZones = (D.stacked_zones||[]).filter(z=>!z.mitigated);
-  const isZoneAt=(px,bIdx,side)=>activeZones.some(z=>z.side===side && bIdx>=z.bar_idx && px>=z.low_px && px<=z.high_px);
-  const nearPx=(a,b)=>Math.abs(a-b)<=(step*0.51);
+  const plotW = Math.max(80, W - FP.AXIS_R);
+  const plotH = Math.max(80, H - FP.AXIS_B);
+  const bw = FP.barW;
 
-  let html = '<table class="fp-grid"><thead><tr><th class="px-hdr">Price</th>';
-  shown.forEach(b=>{
-    const dc=b.delta>=0?'pos':'neg';
-    const sel=b.idx===STATE.fpSelIdx?'sel-col':'';
-    html += `<th class="${sel}" onclick="selectFpBar(${b.idx})"><div>${b.time}${b.stacked_cnt?` <span class="amb">★${b.stacked_cnt}</span>`:''}</div><div class="${dc}">${fpSfmt(b.delta)}</div></th>`;
+  // Determine visible bar index window based on rightOff & zoom
+  const nVis = Math.ceil(plotW / bw) + 3;
+  const lastIdxF = bars.length - 1 - FP.rightOff;
+  const iEnd = Math.min(bars.length - 1, Math.ceil(lastIdxF) + 1);
+  const iStart = Math.max(0, Math.floor(lastIdxF - nVis));
+  const visBars = bars.slice(iStart, iEnd + 1);
+  if (FP.autoY && visBars.length) fpAutoFitRange(visBars, step);
+
+  const pSpan = Math.max(step, FP.maxP - FP.minP);
+  const xOf = idx => plotW - (lastIdxF - idx + 0.5) * bw;
+  const yOf = px => ((FP.maxP - px) / pSpan) * plotH;
+  const pxOfY = y => FP.maxP - (y / plotH) * pSpan;
+  const rowH = Math.max(2, (step / pSpan) * plotH);
+
+  // Subtle grid lines aligned to clean price step
+  const targetLines = Math.max(5, Math.floor(plotH / 38));
+  const rawTick = pSpan / targetLines;
+  const gridStep = Math.max(step, Math.ceil(rawTick / step) * step);
+  const firstTick = Math.ceil(FP.minP / gridStep) * gridStep;
+  ctx.lineWidth = 1;
+  ctx.font = '10px -apple-system,sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  for (let p = firstTick; p <= FP.maxP; p += gridStep) {
+    const y = Math.round(yOf(p)) + 0.5;
+    ctx.strokeStyle = 'rgba(42,46,57,0.45)';
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+    ctx.fillStyle = '#787b86';
+    ctx.fillText(fpFmt(p, step < 1 ? 2 : 1), plotW + 6, y);
+  }
+
+  // Clip main plot area
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, plotW, plotH); ctx.clip();
+
+  // Stacked Bloc Imbalance S&R Zones (projected forward to right edge!)
+  const activeZones = (D.stacked_zones || []).filter(z => !z.mitigated);
+  activeZones.forEach(z => {
+    const x0 = Math.max(0, xOf(z.bar_idx) - bw / 2);
+    const yTop = yOf(z.high_px + step / 2);
+    const yBot = yOf(z.low_px - step / 2);
+    const zh = Math.max(4, yBot - yTop);
+    ctx.fillStyle = z.side === 'BUY' ? 'rgba(38,166,154,0.13)' : 'rgba(239,83,80,0.13)';
+    ctx.fillRect(x0, yTop, plotW - x0, zh);
+    ctx.strokeStyle = z.side === 'BUY' ? 'rgba(38,166,154,0.42)' : 'rgba(239,83,80,0.42)';
+    ctx.strokeRect(x0, yTop, plotW - x0, zh);
+    ctx.fillStyle = z.side === 'BUY' ? '#5eead4' : '#fca5a5';
+    ctx.font = '700 9px -apple-system,sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${z.side==='BUY'?'SUP':'RES'} ${z.count}L`, plotW - 6, yTop + zh / 2);
   });
-  html += '</tr></thead><tbody>';
-  prices.forEach(px=>{
-    const isPocLine=nearPx(px, s.session_poc);
-    const isVaEdge=nearPx(px, s.session_vah)||nearPx(px, s.session_val);
-    html += `<tr class="${isPocLine?'poc-line ':''}${isVaEdge?'va-edge':''}"><td class="px-col">${fpFmt(px, step<1?2:1)}${isPocLine?' ◀':''}</td>`;
-    shown.forEach((b, ci)=>{
-      const lv=barMaps[ci].get(px);
-      const inBody=px>=Math.min(b.o,b.c)-step*0.51 && px<=Math.max(b.o,b.c)+step*0.51;
-      const inRange=px>=b.l-step*0.51 && px<=b.h+step*0.51;
-      const zBuy=isZoneAt(px,b.idx,'BUY'), zSell=isZoneAt(px,b.idx,'SELL');
-      const zCls=zBuy?'cell-zone-buy':(zSell?'cell-zone-sell':'');
-      if(!lv){ html+=`<td class="${zCls}">${inRange?'<span class="cell-wick">&nbsp;</span>':''}</td>`; return; }
-      const isBarPoc=Number(lv.price)===Number(b.poc);
-      const zEx=(lv.a===0&&lv.b>0&&nearPx(px,b.h))||(lv.b===0&&lv.a>0&&nearPx(px,b.l));
-      const bCls=inBody?(b.c>=b.o?'cell-body-up':'cell-body-dn'):(inRange?'cell-wick':'');
-      const biCls=lv.imb==='SELL'?'imb-sell-txt':'';
-      const aiCls=lv.imb==='BUY'?'imb-buy-txt':'';
-      let inner='';
-      if(disp==='bidask') inner=`<span class="b-num ${biCls}">${fpKfmt(lv.b)}</span><span class="fsep">×</span><span class="a-num ${aiCls}">${fpKfmt(lv.a)}</span>`;
-      else if(disp==='delta'){ const d=lv.a-lv.b; inner=`<span class="${d>0?'pos':(d<0?'neg':'')}" style="font-weight:700">${d>0?'+':''}${fpKfmt(d)}</span>`; }
-      else if(disp==='total') inner=`<span style="color:${lv.delta>=0?'#5eead4':'#fca5a5'};font-weight:700">${fpKfmt(lv.total)}</span>`;
-      else { const bp=lv.total>0?Math.round(lv.b/lv.total*100):50; inner=`<span class="b-num ${biCls}">${bp}%</span><span class="fsep">|</span><span class="a-num ${aiCls}">${100-bp}%</span>`; }
-      html += `<td class="${zCls}" onclick="selectFpBar(${b.idx})" style="cursor:pointer"><div class="cell-in ${bCls} ${isBarPoc?'cell-poc':''} ${zEx?'zero-ex':''}">${inner}</div></td>`;
+
+  // Session POC, VAH/VAL 70% lines
+  const drawHRef = (px, color, dash, tag) => {
+    if (px < FP.minP - step || px > FP.maxP + step) return;
+    const y = Math.round(yOf(px)) + 0.5;
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+    ctx.fillStyle = color; ctx.font = '700 9px -apple-system,sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(tag, 6, y - 6); ctx.restore();
+  };
+  drawHRef(s.session_vah, 'rgba(96,165,250,0.75)', [4, 4], `VAH ${fpFmt(s.session_vah,0)}`);
+  drawHRef(s.session_val, 'rgba(96,165,250,0.75)', [4, 4], `VAL ${fpFmt(s.session_val,0)}`);
+  drawHRef(s.session_poc, '#ffb74d', [2, 2], `POC ${fpFmt(s.session_poc,1)}`);
+
+  // Optional VWAP curve (controlled by right-panel VWAP checkbox)
+  if (document.getElementById('ind_vwap')?.checked) {
+    ctx.save(); ctx.strokeStyle = 'rgba(167,139,250,0.8)'; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    let started = false;
+    for (let i = iStart; i <= iEnd; i++) {
+      const b = bars[i]; if (!b || !b.vwap) continue;
+      const x = xOf(i), y = yOf(b.vwap);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  // Optional GEX / Options key levels overlay inside Footprint canvas
+  if (document.getElementById('ind_gex')?.checked && STATE.levels) {
+    const lv = STATE.levels;
+    if (lv.gamma_flip) drawHRef(Number(lv.gamma_flip), '#fbbf24', [5, 3], `Flip ${fpFmt(lv.gamma_flip,0)}`);
+    if (lv.call_wall) drawHRef(Number(lv.call_wall), '#ef5350', [5, 3], `Call Wall ${fpFmt(lv.call_wall,0)}`);
+    if (lv.put_wall) drawHRef(Number(lv.put_wall), '#26a69a', [5, 3], `Put Wall ${fpFmt(lv.put_wall,0)}`);
+  }
+
+  // Adaptive Detail Level (LOD): text only when cell wide & tall enough!
+  const showText = (bw >= 56 && rowH >= 11);
+  const fontSize = Math.min(10.5, Math.max(7.5, Math.min(rowH - 2, bw / 10.2)));
+  ctx.textBaseline = 'middle';
+
+  // Render each visible Footprint candle
+  for (let i = iStart; i <= iEnd; i++) {
+    const b = bars[i]; if (!b) continue;
+    const cx = xOf(i);
+    const xL = cx - bw / 2;
+    if (xL > plotW || xL + bw < 0) continue;
+
+    // Selected bar highlight
+    if (b.idx === STATE.fpSelIdx) {
+      ctx.fillStyle = 'rgba(41,98,255,0.06)';
+      ctx.fillRect(xL, 0, bw, plotH);
+    }
+
+    // Subtle vertical column divider
+    ctx.strokeStyle = 'rgba(42,46,57,0.28)';
+    ctx.beginPath(); ctx.moveTo(Math.round(xL) + 0.5, 0); ctx.lineTo(Math.round(xL) + 0.5, plotH); ctx.stroke();
+
+    // Candle Wick & Body strip on left edge of column
+    const bull = b.c >= b.o;
+    const cColor = bull ? '#26a69a' : '#ef5350';
+    const yH = yOf(b.h), yL = yOf(b.l), yO = yOf(b.o), yC = yOf(b.c);
+    ctx.strokeStyle = bull ? 'rgba(38,166,154,0.5)' : 'rgba(239,83,80,0.5)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(xL + 3, yH); ctx.lineTo(xL + 3, yL); ctx.stroke();
+    ctx.fillStyle = cColor;
+    ctx.fillRect(xL + 1.5, Math.min(yO, yC), 3.5, Math.max(2, Math.abs(yC - yO)));
+
+    // Max cell volume inside this bar for heatmap scaling
+    const maxLvVol = Math.max(1, ...(b.levels || []).map(lv => lv.total));
+    const innerX = xL + 6, innerW = bw - 8;
+
+    (b.levels || []).forEach(lv => {
+      const yMid = yOf(lv.price);
+      const yTop = yMid - rowH / 2;
+      if (yTop > plotH || yTop + rowH < 0) return;
+      const cellH = Math.max(1.5, rowH - 1);
+      const volRatio = lv.total / maxLvVol;
+      const isBarPoc = Number(lv.price) === Number(b.poc);
+      const isZeroHigh = lv.a === 0 && lv.b > 0 && Math.abs(lv.price - b.h) <= step * 0.55;
+      const isZeroLow = lv.b === 0 && lv.a > 0 && Math.abs(lv.price - b.l) <= step * 0.55;
+
+      if (!showText) {
+        // LOD Zoomed-Out Mode: Delta-colored volume heatmap histogram bar!
+        const wBar = Math.max(2, innerW * volRatio);
+        ctx.fillStyle = lv.delta >= 0
+          ? `rgba(38,166,154,${0.25 + 0.65 * volRatio})`
+          : `rgba(239,83,80,${0.25 + 0.65 * volRatio})`;
+        ctx.fillRect(innerX, yTop + 0.5, wBar, cellH);
+        if (isBarPoc) { ctx.strokeStyle = '#ffb74d'; ctx.lineWidth = 1.2; ctx.strokeRect(innerX, yTop + 0.5, innerW, cellH); }
+        return;
+      }
+
+      // LOD Zoomed-In Mode: Full Bid × Ask cluster cell!
+      const halfW = (innerW - 2) / 2;
+      // Background heatmap tint
+      if (lv.imb === 'SELL') ctx.fillStyle = 'rgba(239,83,80,0.40)';
+      else ctx.fillStyle = `rgba(239,83,80,${0.04 + 0.14 * (lv.b / maxLvVol)})`;
+      ctx.fillRect(innerX, yTop + 0.5, halfW, cellH);
+
+      if (lv.imb === 'BUY') ctx.fillStyle = 'rgba(38,166,154,0.40)';
+      else ctx.fillStyle = `rgba(38,166,154,${0.04 + 0.14 * (lv.a / maxLvVol)})`;
+      ctx.fillRect(innerX + halfW + 2, yTop + 0.5, halfW, cellH);
+
+      // Text
+      ctx.font = `${(lv.imb || isBarPoc) ? '700' : '500'} ${fontSize.toFixed(1)}px -apple-system,monospace`;
+      if (disp === 'bidask') {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = lv.imb === 'SELL' ? '#fecaca' : '#d1d4dc';
+        ctx.fillText(fpKfmt(lv.b), innerX + halfW - 2, yMid);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = lv.imb === 'BUY' ? '#99f6e4' : '#d1d4dc';
+        ctx.fillText(fpKfmt(lv.a), innerX + halfW + 4, yMid);
+      } else if (disp === 'delta') {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = lv.delta > 0 ? '#5eead4' : (lv.delta < 0 ? '#fca5a5' : '#9ca3af');
+        ctx.fillText((lv.delta > 0 ? '+' : '') + fpKfmt(lv.delta), innerX + innerW / 2, yMid);
+      } else if (disp === 'total') {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = lv.delta >= 0 ? '#99f6e4' : '#fecaca';
+        ctx.fillText(fpKfmt(lv.total), innerX + innerW / 2, yMid);
+      } else {
+        const bp = lv.total > 0 ? Math.round((lv.b / lv.total) * 100) : 50;
+        ctx.textAlign = 'right'; ctx.fillStyle = lv.imb === 'SELL' ? '#fecaca' : '#d1d4dc';
+        ctx.fillText(bp + '%', innerX + halfW - 2, yMid);
+        ctx.textAlign = 'left'; ctx.fillStyle = lv.imb === 'BUY' ? '#99f6e4' : '#d1d4dc';
+        ctx.fillText((100 - bp) + '%', innerX + halfW + 4, yMid);
+      }
+
+      if (isBarPoc) {
+        ctx.strokeStyle = '#ffb74d'; ctx.lineWidth = 1.4;
+        ctx.strokeRect(innerX, yTop + 0.5, innerW, cellH);
+      } else if (isZeroHigh || isZeroLow) {
+        ctx.save(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
+        ctx.strokeRect(innerX, yTop + 0.5, innerW, cellH); ctx.restore();
+      }
     });
-    html += '</tr>';
-  });
-  html += '</tbody><tfoot>';
-  html += '<tr class="fp-foot"><td class="px-col">Delta</td>'+shown.map(b=>`<td class="${b.delta>=0?'pos':'neg'}">${fpSfmt(b.delta)}</td>`).join('')+'</tr>';
-  html += '<tr class="fp-foot"><td class="px-col">Vol</td>'+shown.map(b=>`<td style="color:#9ca3af">${fpKfmt(b.vol)}</td>`).join('')+'</tr>';
-  html += '<tr class="fp-foot"><td class="px-col">CVD</td>'+shown.map(b=>`<td class="${b.cvd>=0?'pos':'neg'}">${fpKfmt(b.cvd)}</td>`).join('')+'</tr>';
-  html += '</tfoot></table>';
-  document.getElementById('fpMatrix').innerHTML = html;
-  const sc = document.getElementById('fpScroll');
-  sc.scrollLeft = sc.scrollWidth;
+  }
+  ctx.restore();
+
+  // Bottom aligned Footer (Delta / Vol / CVD / Time)
+  ctx.fillStyle = '#131722';
+  ctx.fillRect(0, plotH, W, FP.AXIS_B);
+  ctx.strokeStyle = '#2a2e39'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, plotH + 0.5); ctx.lineTo(W, plotH + 0.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(plotW + 0.5, 0); ctx.lineTo(plotW + 0.5, H); ctx.stroke();
+
+  const rowY = [plotH + 11, plotH + 25, plotH + 39, plotH + 55];
+  ctx.textAlign = 'left'; ctx.font = '700 9.5px -apple-system,sans-serif'; ctx.fillStyle = '#787b86';
+  ['Δ Delta', 'Vol', 'CVD', 'Time'].forEach((lbl, k) => ctx.fillText(lbl, plotW + 6, rowY[k]));
+
+  const minLblGap = Math.max(1, Math.ceil(46 / bw));
+  ctx.textAlign = 'center';
+  for (let i = iStart; i <= iEnd; i++) {
+    const b = bars[i]; if (!b) continue;
+    const cx = xOf(i);
+    if (cx < 10 || cx > plotW - 10) continue;
+    if (bw >= 36) {
+      ctx.font = '700 9.5px -apple-system,monospace';
+      ctx.fillStyle = b.delta >= 0 ? '#26a69a' : '#ef5350';
+      ctx.fillText((b.delta > 0 ? '+' : '') + fpKfmt(b.delta), cx, rowY[0]);
+      ctx.fillStyle = '#9ca3af'; ctx.fillText(fpKfmt(b.vol), cx, rowY[1]);
+      ctx.fillStyle = b.cvd >= 0 ? '#5eead4' : '#fca5a5';
+      ctx.fillText(fpKfmt(b.cvd), cx, rowY[2]);
+    }
+    if ((i % minLblGap) === 0) {
+      ctx.font = '600 9.5px -apple-system,sans-serif'; ctx.fillStyle = '#9ca3af';
+      ctx.fillText(b.time, cx, rowY[3]);
+    }
+  }
+
+  // Right-axis LIVE Session POC pill
+  const pyPoc = yOf(s.session_poc);
+  if (pyPoc >= 0 && pyPoc <= plotH) {
+    ctx.fillStyle = '#ffb74d'; ctx.fillRect(plotW, pyPoc - 8, FP.AXIS_R, 16);
+    ctx.fillStyle = '#0b0e14'; ctx.font = '800 9.5px -apple-system,sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(fpFmt(s.session_poc, 1), plotW + 6, pyPoc);
+  }
+
+  // Crosshair & Hover Axis Pills + Top-Left OHLC/Order-Flow HUD
+  let hudBar = bars[bars.length - 1];
+  if (FP.hoverX != null && FP.hoverY != null && FP.hoverX < plotW && FP.hoverY < plotH) {
+    ctx.save(); ctx.strokeStyle = 'rgba(148,163,184,0.55)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(0, FP.hoverY + 0.5); ctx.lineTo(plotW, FP.hoverY + 0.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(FP.hoverX + 0.5, 0); ctx.lineTo(FP.hoverX + 0.5, plotH); ctx.stroke();
+    ctx.restore();
+    // Price pill
+    const hp = pxOfY(FP.hoverY);
+    ctx.fillStyle = '#2962ff'; ctx.fillRect(plotW, FP.hoverY - 9, FP.AXIS_R, 18);
+    ctx.fillStyle = '#fff'; ctx.font = '700 10px -apple-system,sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(fpFmt(hp, step < 1 ? 2 : 1), plotW + 6, FP.hoverY);
+    // Hovered bar
+    const hIdx = Math.round(lastIdxF - (plotW - FP.hoverX) / bw + 0.5);
+    if (hIdx >= 0 && hIdx < bars.length) {
+      hudBar = bars[hIdx];
+      const hx = xOf(hIdx);
+      ctx.fillStyle = '#2962ff'; ctx.fillRect(hx - 24, plotH + 47, 48, 16);
+      ctx.fillStyle = '#fff'; ctx.font = '700 9.5px -apple-system,sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(hudBar.time, hx, plotH + 55);
+    }
+  }
+  if (hudBar) {
+    const cls = hudBar.c >= hudBar.o ? 'pos' : 'neg';
+    const dCls = hudBar.delta >= 0 ? 'pos' : 'neg';
+    document.getElementById('fpHud').innerHTML =
+      `<strong style="color:#fff">${s.symbol}</strong> <span style="color:#9ca3af">${hudBar.time}</span>` +
+      `<span>O <b class="${cls}">${fpFmt(hudBar.o,1)}</b></span>` +
+      `<span>H <b class="pos">${fpFmt(hudBar.h,1)}</b></span>` +
+      `<span>L <b class="neg">${fpFmt(hudBar.l,1)}</b></span>` +
+      `<span>C <b class="${cls}">${fpFmt(hudBar.c,1)}</b></span>` +
+      `<span>Δ <b class="${dCls}">${fpSfmt(hudBar.delta)}</b></span>` +
+      `<span>V <b>${fpKfmt(hudBar.vol)}</b></span>` +
+      `<span>POC <b class="amb">${fpFmt(hudBar.poc,1)}</b></span>` +
+      (showText ? '' : `<span class="amb">[Zoom in for Bid×Ask]</span>`);
+  }
 }
 
-function selectFpBar(idx){
-  STATE.fpSelIdx = idx;
-  renderFpMatrix();
-  renderFpInspector();
-}
+// Bind native TradingView-style mouse, wheel, touch, drag & keyboard interactions
+(function initFpInteractions(){
+  const cv = document.getElementById('fpCanvas');
+  if (!cv) return;
+  const wrap = document.getElementById('fpCvWrap');
+  new ResizeObserver(() => fpScheduleDraw()).observe(wrap);
+
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const rect = cv.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const plotW = rect.width - FP.AXIS_R;
+    const factor = e.deltaY < 0 ? 1.16 : 0.86;
+    if (mx >= plotW || e.shiftKey) {
+      // Price axis zoom!
+      fpZoomY(e.deltaY < 0 ? 0.86 : 1.16, my);
+    } else {
+      // Time axis zoom anchored right at mouse cursor!
+      fpZoomX(factor, mx);
+    }
+  }, { passive: false });
+
+  cv.addEventListener('mousedown', e => {
+    const rect = cv.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const plotW = rect.width - FP.AXIS_R;
+    if (mx >= plotW) {
+      FP.drag = { mode: 'yscale', sx: mx, sy: my, startMin: FP.minP, startMax: FP.maxP };
+      cv.style.cursor = 'ns-resize';
+    } else {
+      FP.drag = { mode: 'pan', sx: mx, sy: my, startOff: FP.rightOff, startMin: FP.minP, startMax: FP.maxP, moved: false };
+      cv.style.cursor = 'grabbing';
+    }
+  });
+
+  window.addEventListener('mousemove', e => {
+    const rect = cv.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    FP.hoverX = (mx >= 0 && mx <= rect.width) ? mx : null;
+    FP.hoverY = (my >= 0 && my <= rect.height) ? my : null;
+    if (FP.drag) {
+      const bars = STATE.fpData?.bars || [];
+      if (FP.drag.mode === 'pan') {
+        const dx = mx - FP.drag.sx, dy = my - FP.drag.sy;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) FP.drag.moved = true;
+        FP.rightOff = Math.max(-5, Math.min(Math.max(0, bars.length - 2), FP.drag.startOff + dx / FP.barW));
+        if (!FP.autoY) {
+          const plotH = Math.max(80, rect.height - FP.AXIS_B);
+          const dP = (dy / plotH) * (FP.drag.startMax - FP.drag.startMin);
+          FP.minP = FP.drag.startMin + dP;
+          FP.maxP = FP.drag.startMax + dP;
+        }
+      } else if (FP.drag.mode === 'yscale') {
+        const dy = my - FP.drag.sy;
+        const scale = Math.exp(dy * 0.006);
+        const mid = (FP.drag.startMin + FP.drag.startMax) / 2;
+        const half = Math.max(5, (FP.drag.startMax - FP.drag.startMin) / 2 * scale);
+        FP.autoY = false;
+        document.getElementById('fpAutoBtn').classList.toggle('active', false);
+        FP.minP = mid - half; FP.maxP = mid + half;
+      }
+    } else if (mx >= rect.width - FP.AXIS_R && mx <= rect.width) {
+      cv.style.cursor = 'ns-resize';
+    } else {
+      cv.style.cursor = 'crosshair';
+    }
+    fpScheduleDraw();
+  });
+
+  window.addEventListener('mouseup', e => {
+    if (!FP.drag) return;
+    // Click (no drag) selects candle in right inspector
+    if (FP.drag.mode === 'pan' && !FP.drag.moved && STATE.fpData?.bars?.length) {
+      const rect = cv.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const plotW = rect.width - FP.AXIS_R;
+      const bars = STATE.fpData.bars;
+      const lastIdxF = bars.length - 1 - FP.rightOff;
+      const idx = Math.round(lastIdxF - (plotW - mx) / FP.barW + 0.5);
+      if (idx >= 0 && idx < bars.length) {
+        STATE.fpSelIdx = bars[idx].idx;
+        renderFpInspector();
+      }
+    }
+    FP.drag = null;
+    cv.style.cursor = 'crosshair';
+    fpScheduleDraw();
+  });
+
+  cv.addEventListener('dblclick', e => {
+    const rect = cv.getBoundingClientRect();
+    if (e.clientX - rect.left >= rect.width - FP.AXIS_R) {
+      FP.autoY = true;
+      document.getElementById('fpAutoBtn').classList.toggle('active', true);
+    } else {
+      fpResetView();
+    }
+    fpScheduleDraw();
+  });
+
+  cv.addEventListener('mouseleave', () => { FP.hoverX = FP.hoverY = null; fpScheduleDraw(); });
+
+  // Touch pinch-to-zoom & single-finger pan
+  cv.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      FP.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      FP.drag = null;
+    } else if (e.touches.length === 1) {
+      FP.drag = { mode: 'pan', sx: e.touches[0].clientX, sy: e.touches[0].clientY, startOff: FP.rightOff, startMin: FP.minP, startMax: FP.maxP, moved: true };
+    }
+  }, { passive: true });
+  cv.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (e.touches.length === 2 && FP.pinchDist) {
+      const nd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      fpZoomX(nd / FP.pinchDist);
+      FP.pinchDist = nd;
+    } else if (e.touches.length === 1 && FP.drag) {
+      const bars = STATE.fpData?.bars || [];
+      const dx = e.touches[0].clientX - FP.drag.sx;
+      FP.rightOff = Math.max(-5, Math.min(Math.max(0, bars.length - 2), FP.drag.startOff + dx / FP.barW));
+      fpScheduleDraw();
+    }
+  }, { passive: false });
+  cv.addEventListener('touchend', () => { FP.drag = null; FP.pinchDist = null; });
+
+  window.addEventListener('keydown', e => {
+    if (STATE.ctype !== 'footprint' || ['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)) return;
+    if (e.key === '+' || e.key === '=') fpZoomX(1.2);
+    else if (e.key === '-') fpZoomX(0.82);
+    else if (e.key.toLowerCase() === 'r') fpResetView();
+  });
+})();
 
 function renderFpInspector(){
   const D = STATE.fpData;
@@ -622,6 +1046,7 @@ chart1.subscribeCrosshairMove(param => {
 
 // Indicators via Web Worker
 function recomputeIndicators(){
+  if (STATE.ctype === 'footprint') { fpScheduleDraw(); return; }
   if(!STATE.candles.length) return;
   const flags = {
     ema9: document.getElementById('ind_ema9').checked,
@@ -682,6 +1107,7 @@ indWorker.onmessage = (e)=>{
 };
 
 function applyPriceLevels(){
+  if (STATE.ctype === 'footprint') { fpScheduleDraw(); }
   priceLines.forEach(l=>mainSeries?.removePriceLine(l)); priceLines=[];
   if(!mainSeries || !document.getElementById('ind_gex').checked) return;
   const lv=STATE.levels||{};

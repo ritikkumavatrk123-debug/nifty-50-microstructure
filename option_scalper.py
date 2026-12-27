@@ -226,7 +226,7 @@ def _evaluate_signal_and_pick_contract(con: duckdb.DuckDBPyConnection, cfg: dict
         fp_detail = f"{fp.get('symbol')} bias={fp_bias} · CVD {int(fp.get('final_cvd') or 0):+,} (waiting for direction)"
     else:
         fp_ok = True
-        fp_detail = "Footprint snapshot pending (open /footprint to refresh)"
+        fp_detail = "Footprint snapshot pending (pick Footprint candle in /tv to refresh)"
     gates.append({
         "gate": "Footprint Order-Flow Gate (Blocks counter-flow buys)",
         "passed": fp_ok,
