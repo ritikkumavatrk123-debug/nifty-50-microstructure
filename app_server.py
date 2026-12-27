@@ -419,7 +419,15 @@ def api_trader_close(payload: dict = Body(...)) -> JSONResponse:
 
 @app.get("/api/pro-desk")
 def api_pro_desk() -> JSONResponse:
-    con = duckdb.connect(str(DB_PATH), read_only=True)
+    con = None
+    for ro in (True, False):
+        try:
+            con = duckdb.connect(str(DB_PATH), read_only=ro)
+            break
+        except Exception:
+            pass
+    if con is None:
+        raise HTTPException(status_code=503, detail="Database temporarily busy")
     try:
         tables = {t[0] for t in con.execute("SHOW TABLES").fetchall()}
         def _recs(tbl: str, sql: str | None = None) -> list[dict[str, Any]]:
@@ -452,6 +460,9 @@ def api_pro_desk() -> JSONResponse:
             "mwpl_top": _recs("fo_mwpl_combineoi", "SELECT * FROM fo_mwpl_combineoi LIMIT 12"),
             "val_percentiles": _recs("nifty50_val_percentiles"),
             "filings": _recs("filings_nlp_signals", "SELECT * FROM filings_nlp_signals LIMIT 30"),
+            "governance_filings": _recs("nse_integrated_governance", "SELECT * FROM nse_integrated_governance ORDER BY is_nifty50 DESC, is_revised DESC LIMIT 25"),
+            "early_announcements": _recs("nse_early_announcements", "SELECT * FROM nse_early_announcements ORDER BY is_nifty50 DESC LIMIT 20"),
+            "data_gov_status": (_recs("data_gov_in_status") or [{}])[0],
             "rebalancing": _recs("index_rebalancing_calendar"),
             "attribution": cost_and_sizing.ensure_attribution_tables(read_only=True),
             "brokers": cost_and_sizing.broker_adapter_status(),

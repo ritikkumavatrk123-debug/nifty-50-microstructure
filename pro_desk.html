@@ -110,6 +110,17 @@
 
   <div class="grid-2">
     <div class="panel">
+      <h2><span>Integrated Filing – Governance (iXBRL Early Alerts)</span><span id="dgovBadge" class="badge info">—</span></h2>
+      <div class="twrap"><table id="govTable"></table></div>
+    </div>
+    <div class="panel">
+      <h2><span>Live Corporate Announcements (Early Signals)</span></h2>
+      <div class="twrap"><table id="annTable"></table></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
       <h2><span>Index Rebalancing Calendar (Nifty Indices &amp; MSCI)</span></h2>
       <div class="twrap"><table id="rebalTable"></table></div>
     </div>
@@ -187,6 +198,23 @@ async function calcCosts(){
       d.filings.map(f=>`<tr><td>${f.timestamp}</td><td><strong>${f.symbol}</strong></td><td><span class="badge info">${f.event_type}</span></td><td><span class="badge ${f.sentiment==='BULLISH'?'bull':f.sentiment==='BEARISH'?'bear':'amb'}">${f.sentiment}</span></td><td class="num">${f.extracted_value_cr!=null?fmt(f.extracted_value_cr,1):'—'}</td><td>${f.pdf_parsed?'✓':'—'}</td><td style="white-space:normal;max-width:420px">${f.summary}</td></tr>`).join('')
     }</tbody>`
     : '<tbody><tr><td class="muted">No material filings detected in latest window.</td></tr></tbody>';
+
+  const dgs=d.data_gov_status||{};
+  const dbEl=document.getElementById('dgovBadge');
+  dbEl.textContent=`Open Govt Data: ${dgs.status||'CONFIGURED'}`;
+  dbEl.className='badge '+(dgs.status==='ONLINE'?'bull':'amb');
+
+  document.getElementById('govTable').innerHTML=(d.governance_filings||[]).length
+    ? `<thead><tr><th>Symbol</th><th>Company</th><th>Qtr End</th><th>Filed</th><th>Flag</th><th>iXBRL</th></tr></thead><tbody>${
+      d.governance_filings.map(g=>`<tr><td><strong>${g.symbol}</strong>${g.is_nifty50?' <span class="badge bull">N50</span>':''}</td><td style="max-width:170px;overflow:hidden;text-overflow:ellipsis">${g.company_name}</td><td>${g.quarter_end}</td><td>${(g.filing_date||'').slice(0,11)}</td><td>${g.is_revised?'<span class="badge amb">REVISED</span>':'<span class="badge info">ORIGINAL</span>'}</td><td>${g.ixbrl_url?`<a href="${g.ixbrl_url}" target="_blank" style="color:#60a5fa">View</a>`:'—'}</td></tr>`).join('')
+    }</tbody>`
+    : '<tbody><tr><td class="muted">Run early_insights_ingester.py to load governance filings.</td></tr></tbody>';
+
+  document.getElementById('annTable').innerHTML=(d.early_announcements||[]).length
+    ? `<thead><tr><th>Symbol</th><th>Signal</th><th>Tag</th><th>Time</th><th>PDF</th></tr></thead><tbody>${
+      d.early_announcements.map(a=>`<tr><td><strong>${a.symbol}</strong>${a.is_nifty50?' <span class="badge bull">N50</span>':''}</td><td><span class="badge ${a.early_signal==='BULLISH_CATALYST'?'bull':(a.early_signal==='GOVERNANCE_WATCH'?'bear':'amb')}">${a.early_signal}</span></td><td>${a.event_tag}</td><td>${(a.announced_at||'').slice(0,17)}</td><td>${a.pdf_url?`<a href="${a.pdf_url}" target="_blank" style="color:#60a5fa">PDF</a>`:'—'}</td></tr>`).join('')
+    }</tbody>`
+    : '<tbody><tr><td class="muted">No announcements loaded yet.</td></tr></tbody>';
 
   document.getElementById('rebalTable').innerHTML=`<thead><tr><th>Source</th><th>Schedule Entry</th></tr></thead><tbody>${
     (d.rebalancing||[]).slice(0,20).map(r=>`<tr><td><span class="badge info">${r.source}</span></td><td style="white-space:normal">${r.item}</td></tr>`).join('')
