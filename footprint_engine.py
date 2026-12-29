@@ -90,12 +90,19 @@ def resolve_active_expiries() -> list[dt.date]:
                     pass
     exps = sorted(set(exps))
     if len(exps) < 3:
+        import calendar
         y, m = today.year, today.month
-        for offset in range(3):
+        offset = 0
+        while len(exps) < 3 and offset < 8:
             mm = ((m - 1 + offset) % 12) + 1
             yy = y + ((m - 1 + offset) // 12)
-            d = dt.date(yy, mm, 25)
-            if d not in exps:
+            offset += 1
+            # Last Tuesday of the month (matches NSE monthly expiry calendar fallback)
+            last_day = calendar.monthrange(yy, mm)[1]
+            d = dt.date(yy, mm, last_day)
+            while d.weekday() != 1:  # 1 = Tuesday
+                d -= dt.timedelta(days=1)
+            if d >= today and all((x.year, x.month) != (yy, mm) for x in exps):
                 exps.append(d)
     final_exps = sorted(exps)[:3]
     _EXPIRY_CACHE["ts"] = now_ts
